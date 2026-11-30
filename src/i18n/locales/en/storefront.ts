@@ -89,8 +89,9 @@ export const storefront = {
   packageBook: 'Book this package',
   packageBookNote:
     'The vendor confirms your date before any payment is collected.',
-  addonsTitle: 'Optional add-ons',
-  addonsSubtitle: 'Extras you can request from this vendor when you book.',
+  addonsTitle: 'Optional paid add-ons',
+  addonsSubtitle:
+    'Separate from base inclusions — add only the optional extras you want (zero platform commission).',
   packagesEmpty: 'No packages are published yet. Check back soon.',
   packagesIncludes: 'Includes',
 
@@ -159,7 +160,13 @@ export const storefront = {
   pdpIncludedIntro:
     'Everything below arrives with your booking, with nothing to arrange yourself.',
   pdpIncludedChip: 'Included',
-  pdpRelated: 'You may also like',
+  pdpRelated: 'Complete your celebration',
+  pdpRelatedSubtitle:
+    'Recommended add-ons and complementary services that pair cleanly with this setup.',
+  pdpCustomizeColours: 'Customize Colours',
+  pdpCustomizeHint: 'Preview your preferred colours before booking',
+  pdpColorDisclaimer:
+    'Visual preview only — final colour shades and material availability must be confirmed by the service provider.',
   pdpTotalPrice: 'Total price',
   pdpPaymentMethod: 'Payment method',
   pdpBookingAmount: 'Booking Amount',

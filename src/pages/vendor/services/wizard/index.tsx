@@ -106,6 +106,30 @@ export default function ServiceWizardPage() {
     setImages(res.data ?? []);
   };
 
+  const handleUpdateImageMeta = async (
+    imageId: string,
+    payload: {
+      is_color_customizable?: boolean;
+      customizable_elements?: string[];
+    },
+  ) => {
+    if (!wizard.serviceId) return;
+    const res = await vendorService.updateServiceImage(
+      wizard.serviceId,
+      imageId,
+      payload,
+    );
+    if (res.error || !res.data) {
+      message.error(
+        res.error ?? 'Could not update image customization settings',
+      );
+      return;
+    }
+    setImages(prev =>
+      prev.map(img => (img.id === imageId ? { ...img, ...res.data! } : img)),
+    );
+  };
+
   const handleClose = () => {
     if (wizard.title || wizard.price) {
       Modal.confirm({
@@ -208,6 +232,7 @@ export default function ServiceWizardPage() {
             onUpload={handleUpload}
             onDelete={handleDelete}
             onReorder={handleReorder}
+            onUpdateMeta={handleUpdateImageMeta}
           />
         )}
         {wizard.step === 6 && <PoliciesStep wizard={wizard} />}

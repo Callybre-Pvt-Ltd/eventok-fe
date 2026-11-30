@@ -1,4 +1,5 @@
-import { Input, InputNumber, Select, message } from 'antd';
+import { useState } from 'react';
+import { Button, Input, InputNumber, Select, Switch, message } from 'antd';
 import {
   Baby,
   Building2,
@@ -12,6 +13,7 @@ import {
   Flower,
   Flower2,
   Gem,
+  Gift,
   Heart,
   Home,
   ImagePlus,
@@ -19,30 +21,48 @@ import {
   Lightbulb,
   Palette,
   PartyPopper,
+  Plus,
   Sparkles,
   Star,
   Tent,
   Trash2,
+  UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { Field, FieldLabel } from '@/components/ui/form-modal';
 import { ListBuilder } from '@/components/vendor/list-builder';
 import { ServiceAddons } from '@/components/vendor/service-addons';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import {
+  CUSTOMIZABLE_ELEMENT_PRESETS,
+  ITEM_CATEGORY_OPTIONS,
+  STRUCTURED_ITEM_PRESETS,
+} from '@/constants/servicePresets';
+import type { IncludedItem } from '@/types/catalog';
 import type { ServiceWizard } from './helper';
 import {
+  AddItemForm,
   CharCount,
   DeletePhotoBtn,
   EstimateNote,
   FieldHint,
+  IncludedBuilderWrap,
   PhotoBtn,
+  PhotoCard,
   PhotoControlGroup,
   PhotoControls,
   PhotoGrid,
+  PhotoMetaPanel,
+  PhotoMetaRow,
   PhotoTag,
   PhotoTile,
   PolicySection,
   PolicySubhead,
   PolicyWindowSelector,
+  PresetChip,
+  PresetChipGrid,
+  PresetGroup,
+  PresetGroupLabel,
   PriceInputWrap,
   PricePanel,
   PriceRow,
@@ -60,6 +80,8 @@ import {
   StepHeading,
   StepIntro,
   StepLead,
+  StructuredItemList,
+  StructuredItemRow,
   SuccessIcon,
   SuccessWrap,
   UploadHint,
@@ -67,7 +89,8 @@ import {
   WindowOptionBtn,
 } from './styled';
 
-const DESCRIPTION_LIMIT = 300;
+const DESCRIPTION_LIMIT = 2000;
+const MAX_INCLUDED_ITEMS = 20;
 const MAX_FILE_SIZE_MB = 5;
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -87,6 +110,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
   Palette,
   Camera,
   Home,
+  Gift,
+  UtensilsCrossed,
 };
 
 export function BasicsStep({ wizard }: { wizard: ServiceWizard }) {
@@ -170,15 +195,18 @@ export function BasicsStep({ wizard }: { wizard: ServiceWizard }) {
       </Field>
 
       <Field>
-        <FieldLabel>Short description</FieldLabel>
+        <FieldLabel>Service description</FieldLabel>
         <Input.TextArea
           value={wizard.description}
           onChange={e =>
             wizard.setDescription(e.target.value.slice(0, DESCRIPTION_LIMIT))
           }
-          placeholder="Describe what makes this service special…"
-          rows={4}
+          placeholder="Describe the theme colours, setup materials, venue requirements, and what makes this service stand out…"
+          rows={5}
         />
+        <FieldHint>
+          Customers see this complete description before booking.
+        </FieldHint>
         <CharCount>
           {wizard.description.length} / {DESCRIPTION_LIMIT}
         </CharCount>
@@ -263,23 +291,220 @@ export function PricingStep({ wizard }: { wizard: ServiceWizard }) {
 
 export function IncludedStep({ wizard }: { wizard: ServiceWizard }) {
   const { palette } = usePortalPalette();
+  const [draftName, setDraftName] = useState('');
+  const [draftQty, setDraftQty] = useState('');
+  const [draftCategory, setDraftCategory] = useState<string>(
+    ITEM_CATEGORY_OPTIONS[0],
+  );
+
+  const items = wizard.includedItems;
+
+  const hasItem = (name: string) =>
+    items.some(
+      existing => existing.name.trim().toLowerCase() === name.toLowerCase(),
+    );
+
+  const handleAddPreset = (preset: {
+    name: string;
+    quantity: string;
+    category: string;
+  }) => {
+    if (hasItem(preset.name)) {
+      wizard.setIncludedItems(
+        items.filter(
+          existing =>
+            existing.name.trim().toLowerCase() !== preset.name.toLowerCase(),
+        ),
+      );
+      return;
+    }
+    if (items.length >= MAX_INCLUDED_ITEMS) {
+      message.warning(`You can add up to ${MAX_INCLUDED_ITEMS} included items`);
+      return;
+    }
+    wizard.setIncludedItems([...items, { ...preset }]);
+  };
+
+  const handleAddCustom = () => {
+    const clean = draftName.trim();
+    if (!clean) return;
+    if (hasItem(clean)) {
+      message.warning('That item is already listed — edit its row below.');
+      return;
+    }
+    if (items.length >= MAX_INCLUDED_ITEMS) {
+      message.warning(`You can add up to ${MAX_INCLUDED_ITEMS} included items`);
+      return;
+    }
+    wizard.setIncludedItems([
+      ...items,
+      {
+        name: clean,
+        quantity: draftQty.trim() || null,
+        category: draftCategory || null,
+      },
+    ]);
+    setDraftName('');
+    setDraftQty('');
+  };
+
+  const handleUpdateRow = (index: number, patch: Partial<IncludedItem>) => {
+    const next = items.map((row, idx) =>
+      idx === index ? { ...row, ...patch } : row,
+    );
+    wizard.setIncludedItems(next);
+  };
+
+  const handleRemoveRow = (index: number) => {
+    wizard.setIncludedItems(items.filter((_, idx) => idx !== index));
+  };
+
   return (
     <>
       <StepIntro>
         <StepHeading $palette={palette}>What's included?</StepHeading>
         <StepLead $palette={palette}>
-          Tell customers exactly what they'll receive. Break down the elements
-          of your setup.
+          Add individual items, quantities, and facilities so customers know
+          exactly what they are paying for before booking.
         </StepLead>
       </StepIntro>
-      <ListBuilder
-        label="Inclusions"
-        hint="One item per row. Reorder or edit any item."
-        placeholder="e.g. Complete theme & colour setup"
-        emptyText="Nothing added yet — type an inclusion above and press +."
-        items={wizard.whatsIncluded}
-        onChange={wizard.setWhatsIncluded}
-      />
+
+      <IncludedBuilderWrap>
+        <PresetGroup>
+          <PresetGroupLabel>
+            Quick-add decoration & setup items
+          </PresetGroupLabel>
+          <PresetChipGrid>
+            {STRUCTURED_ITEM_PRESETS.map(preset => {
+              const added = hasItem(preset.name);
+              return (
+                <PresetChip
+                  key={preset.name}
+                  type="button"
+                  $added={added}
+                  onClick={() => handleAddPreset(preset)}
+                >
+                  {added ? '✓ ' : '+ '}
+                  {preset.name}
+                  {preset.quantity ? ` (${preset.quantity})` : ''}
+                </PresetChip>
+              );
+            })}
+          </PresetChipGrid>
+        </PresetGroup>
+
+        <PresetGroup>
+          <PresetGroupLabel>Add a custom item</PresetGroupLabel>
+          <AddItemForm>
+            <Input
+              value={draftName}
+              onChange={e => setDraftName(e.target.value)}
+              onPressEnter={e => {
+                e.preventDefault();
+                handleAddCustom();
+              }}
+              placeholder="Item name (e.g. Floral Arch / Marigold Backdrop)"
+            />
+            <Input
+              value={draftQty}
+              onChange={e => setDraftQty(e.target.value)}
+              onPressEnter={e => {
+                e.preventDefault();
+                handleAddCustom();
+              }}
+              placeholder="Qty (e.g. 200 pcs)"
+            />
+            <Select
+              value={draftCategory}
+              onChange={setDraftCategory}
+              options={ITEM_CATEGORY_OPTIONS.map(cat => ({
+                value: cat,
+                label: cat,
+              }))}
+            />
+            <Button
+              type="primary"
+              icon={<Plus size={14} />}
+              onClick={handleAddCustom}
+              disabled={!draftName.trim()}
+            >
+              Add item
+            </Button>
+          </AddItemForm>
+        </PresetGroup>
+
+        <PresetGroup>
+          <PresetGroupLabel>
+            Included items shown to customers ({items.length}/
+            {MAX_INCLUDED_ITEMS})
+          </PresetGroupLabel>
+          {items.length > 0 ? (
+            <StructuredItemList>
+              {items.map((row, idx) => {
+                const categoryOptions = [
+                  { value: '', label: 'General' },
+                  ...ITEM_CATEGORY_OPTIONS.map(cat => ({
+                    value: cat,
+                    label: cat,
+                  })),
+                  ...(row.category &&
+                  !ITEM_CATEGORY_OPTIONS.includes(
+                    row.category as (typeof ITEM_CATEGORY_OPTIONS)[number],
+                  )
+                    ? [{ value: row.category, label: row.category }]
+                    : []),
+                ];
+                return (
+                  <StructuredItemRow key={idx}>
+                    <Select
+                      size="small"
+                      aria-label={`Item ${idx + 1} category`}
+                      value={row.category ?? ''}
+                      onChange={val =>
+                        handleUpdateRow(idx, { category: val || null })
+                      }
+                      options={categoryOptions}
+                    />
+                    <Input
+                      size="small"
+                      aria-label={`Item ${idx + 1} name`}
+                      status={!row.name.trim() ? 'error' : undefined}
+                      value={row.name}
+                      onChange={e =>
+                        handleUpdateRow(idx, { name: e.target.value })
+                      }
+                      placeholder="Item name (e.g. Floral Arch)"
+                    />
+                    <Input
+                      size="small"
+                      aria-label={`Item ${idx + 1} quantity`}
+                      value={row.quantity ?? ''}
+                      onChange={e =>
+                        handleUpdateRow(idx, {
+                          quantity: e.target.value || null,
+                        })
+                      }
+                      placeholder="Qty / size"
+                    />
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<X size={14} />}
+                      aria-label={`Remove ${row.name || `item ${idx + 1}`}`}
+                      onClick={() => handleRemoveRow(idx)}
+                    />
+                  </StructuredItemRow>
+                );
+              })}
+            </StructuredItemList>
+          ) : (
+            <FieldHint>
+              Click quick-add presets above or type a custom item to start
+              listing what is included.
+            </FieldHint>
+          )}
+        </PresetGroup>
+      </IncludedBuilderWrap>
     </>
   );
 }
@@ -308,6 +533,13 @@ export function AddonsStep({ wizard }: { wizard: ServiceWizard }) {
   );
 }
 
+export interface WizardImageItem {
+  id: string;
+  image_url: string;
+  is_color_customizable?: boolean;
+  customizable_elements?: string[];
+}
+
 export function PhotosStep({
   wizard,
   images,
@@ -315,13 +547,21 @@ export function PhotosStep({
   onUpload,
   onDelete,
   onReorder,
+  onUpdateMeta,
 }: {
   wizard: ServiceWizard;
-  images: { id: string; image_url: string }[];
+  images: WizardImageItem[];
   uploading: boolean;
   onUpload: (files: File[]) => void;
   onDelete: (imageId: string) => void;
   onReorder: (newOrderIds: string[]) => void;
+  onUpdateMeta?: (
+    imageId: string,
+    payload: {
+      is_color_customizable?: boolean;
+      customizable_elements?: string[];
+    },
+  ) => void;
 }) {
   const { palette } = usePortalPalette();
 
@@ -368,49 +608,92 @@ export function PhotosStep({
       <PhotoGrid>
         {images.map((img, index) => {
           const isCover = index === 0;
+          const customizable = img.is_color_customizable !== false;
+          const elements = img.customizable_elements ?? [];
           return (
-            <PhotoTile key={img.id}>
-              <img src={img.image_url} alt="" />
-              <PhotoTag $cover={isCover}>
-                {isCover ? 'Cover Photo' : `Photo ${index + 1}`}
-              </PhotoTag>
-              <PhotoControls>
-                <PhotoControlGroup>
-                  {!isCover && (
+            <PhotoCard key={img.id}>
+              <PhotoTile>
+                <img src={img.image_url} alt="" />
+                <PhotoTag $cover={isCover}>
+                  {isCover ? 'Cover Photo' : `Photo ${index + 1}`}
+                </PhotoTag>
+                <PhotoControls>
+                  <PhotoControlGroup>
+                    {!isCover && (
+                      <PhotoBtn
+                        type="button"
+                        title="Set as Cover"
+                        onClick={() => handleSetCover(img.id)}
+                      >
+                        <Star size={11} />
+                      </PhotoBtn>
+                    )}
                     <PhotoBtn
                       type="button"
-                      title="Set as Cover"
-                      onClick={() => handleSetCover(img.id)}
+                      title="Move left"
+                      disabled={index === 0}
+                      onClick={() => handleMove(index, -1)}
                     >
-                      <Star size={11} />
+                      <ChevronLeft size={11} />
                     </PhotoBtn>
-                  )}
-                  <PhotoBtn
+                    <PhotoBtn
+                      type="button"
+                      title="Move right"
+                      disabled={index === images.length - 1}
+                      onClick={() => handleMove(index, 1)}
+                    >
+                      <ChevronRight size={11} />
+                    </PhotoBtn>
+                  </PhotoControlGroup>
+                  <DeletePhotoBtn
                     type="button"
-                    title="Move left"
-                    disabled={index === 0}
-                    onClick={() => handleMove(index, -1)}
+                    title="Remove photo"
+                    onClick={() => onDelete(img.id)}
                   >
-                    <ChevronLeft size={11} />
-                  </PhotoBtn>
-                  <PhotoBtn
-                    type="button"
-                    title="Move right"
-                    disabled={index === images.length - 1}
-                    onClick={() => handleMove(index, 1)}
+                    <Trash2 size={11} />
+                  </DeletePhotoBtn>
+                </PhotoControls>
+              </PhotoTile>
+
+              <PhotoMetaPanel>
+                <PhotoMetaRow>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.3rem',
+                    }}
                   >
-                    <ChevronRight size={11} />
-                  </PhotoBtn>
-                </PhotoControlGroup>
-                <DeletePhotoBtn
-                  type="button"
-                  title="Remove photo"
-                  onClick={() => onDelete(img.id)}
-                >
-                  <Trash2 size={11} />
-                </DeletePhotoBtn>
-              </PhotoControls>
-            </PhotoTile>
+                    <Palette size={12} /> Colour preview
+                  </span>
+                  <Switch
+                    size="small"
+                    checked={customizable}
+                    onChange={checked =>
+                      onUpdateMeta?.(img.id, { is_color_customizable: checked })
+                    }
+                  />
+                </PhotoMetaRow>
+                {customizable ? (
+                  <Select
+                    mode="tags"
+                    size="small"
+                    style={{ width: '100%' }}
+                    placeholder="Editable objects (e.g. Balloons)"
+                    value={elements}
+                    onChange={vals =>
+                      onUpdateMeta?.(img.id, {
+                        customizable_elements: vals.slice(0, 8),
+                      })
+                    }
+                    options={CUSTOMIZABLE_ELEMENT_PRESETS.map(el => ({
+                      value: el,
+                      label: el,
+                    }))}
+                  />
+                ) : null}
+              </PhotoMetaPanel>
+            </PhotoCard>
           );
         })}
 
@@ -500,7 +783,7 @@ export function ReviewStep({
   images,
 }: {
   wizard: ServiceWizard;
-  images: { id: string; image_url: string }[];
+  images: WizardImageItem[];
 }) {
   const { palette } = usePortalPalette();
   const pricing = wizard.authoritativePricing || wizard.pricePreview;
@@ -578,11 +861,31 @@ export function ReviewStep({
         <ReviewBlock>
           <ReviewLabel>What's included</ReviewLabel>
           <ReviewValue $palette={palette}>
-            {wizard.whatsIncluded.length > 0
-              ? wizard.whatsIncluded.map(item => `✓  ${item}`).join('\n')
+            {wizard.includedItems.length > 0
+              ? wizard.includedItems
+                  .map(
+                    item =>
+                      `✓  ${item.name}${
+                        item.quantity ? ` (${item.quantity})` : ''
+                      }${item.category ? ` — ${item.category}` : ''}`,
+                  )
+                  .join('\n')
               : 'No inclusions listed.'}
           </ReviewValue>
         </ReviewBlock>
+
+        {images.length > 0 && (
+          <ReviewBlock>
+            <ReviewLabel>Customer colour customization</ReviewLabel>
+            <ReviewValue $palette={palette}>
+              {`${
+                images.filter(i => i.is_color_customizable !== false).length
+              } of ${
+                images.length
+              } photos allow customers to preview custom colour combinations.`}
+            </ReviewValue>
+          </ReviewBlock>
+        )}
 
         <ReviewBlock>
           <ReviewLabel>Cancellation policy</ReviewLabel>

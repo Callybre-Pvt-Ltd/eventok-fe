@@ -311,8 +311,10 @@ export default function VendorServicesPage() {
                 <ServiceInfo>
                   <ServiceTitleText title={s.title}>{s.title}</ServiceTitleText>
                   <ServiceSubtext>
-                    {s.whats_included?.length
-                      ? `${s.whats_included.length} inclusions · `
+                    {s.included_items?.length || s.whats_included?.length
+                      ? `${
+                          s.included_items?.length || s.whats_included?.length
+                        } included items · `
                       : ''}
                     {s.description || 'No description provided'}
                   </ServiceSubtext>
@@ -503,8 +505,29 @@ export default function VendorServicesPage() {
 
             <DrawerSection>
               <DrawerSectionTitle>What's Included</DrawerSectionTitle>
-              {detailService.whats_included &&
-              detailService.whats_included.length > 0 ? (
+              {detailService.included_items &&
+              detailService.included_items.length > 0 ? (
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: '1.25rem',
+                    fontSize: '0.875rem',
+                    color: '#334155',
+                  }}
+                >
+                  {detailService.included_items.map((item, i) => (
+                    <li
+                      key={`${item.name}-${i}`}
+                      style={{ marginBottom: '0.3rem' }}
+                    >
+                      <strong>{item.name}</strong>
+                      {item.quantity ? ` · ${item.quantity}` : ''}
+                      {item.category ? ` (${item.category})` : ''}
+                    </li>
+                  ))}
+                </ul>
+              ) : detailService.whats_included &&
+                detailService.whats_included.length > 0 ? (
                 <ul
                   style={{
                     margin: 0,

@@ -249,3 +249,119 @@ export const PartnerNote = styled.p`
     color: var(--color-text-muted);
   }
 `;
+
+export const SelectionBox = styled.div`
+  padding: 0.75rem;
+  border-radius: ${radii.md};
+  border: 1px solid ${brandColors.gray200};
+  background: ${brandColors.cream};
+  display: grid;
+  gap: 0.45rem;
+  font-size: ${fontSizes.xs};
+
+  [data-theme='dark'] & {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+`;
+
+export const SelectionRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--color-text);
+`;
+
+export const SwatchGroup = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+`;
+
+export const SwatchDot = styled.span<{ $color: string }>`
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  display: inline-block;
+`;
+
+export const IncludedSummaryBox = styled.div`
+  padding: 0.75rem;
+  border-radius: ${radii.md};
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  background: rgba(22, 163, 74, 0.06);
+  display: grid;
+  gap: 0.35rem;
+  font-size: ${fontSizes.xs};
+  max-height: 11rem;
+  overflow-y: auto;
+
+  [data-theme='dark'] & {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+`;
+
+export const IncludedSummaryHead = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-weight: 800;
+  color: #15803d;
+
+  [data-theme='dark'] & {
+    color: #4ade80;
+  }
+`;
+
+export const UpsellAddonSection = styled.div`
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  display: grid;
+  gap: 0.55rem;
+`;
+
+export const UpsellAddonTitle = styled.div`
+  font-size: ${fontSizes.xs};
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+`;
+
+export const UpsellAddonRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: ${radii.sm};
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.xs};
+`;
+
+export const UpsellFooterWrap = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+`;
+
+export const UpsellTotalsText = styled.div`
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-secondary);
+
+  strong {
+    color: var(--color-text);
+    font-size: ${fontSizes.sm};
+  }
+`;

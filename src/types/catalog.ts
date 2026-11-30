@@ -16,9 +16,48 @@ export interface CatalogCategory {
   featuredOnHome: boolean;
 }
 
+export interface IncludedItem {
+  name: string;
+  quantity?: string | null;
+  category?: string | null;
+}
+
 export interface CatalogIncludedItem {
   label: string;
   included: boolean;
+  quantity?: string | null;
+  category?: string | null;
+}
+
+export interface ServiceImageMedia {
+  id: string;
+  imageUrl: string;
+  displayOrder: number;
+  isColorCustomizable: boolean;
+  customizableElements: string[];
+}
+
+export interface ColorSelection {
+  objectName: string;
+  colors: string[];
+  colorNames: string[];
+}
+
+export interface ImageCustomizationSelection {
+  imageId?: string;
+  originalUrl: string;
+  previewUrl: string;
+  combinationName: string;
+  selections: ColorSelection[];
+  aiPowered: boolean;
+  disclaimer: string;
+}
+
+export interface CartAddonSelection {
+  addonId: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
 }
 
 export interface CatalogService {
@@ -34,6 +73,7 @@ export interface CatalogService {
   rating: number;
   reviewCount: number;
   images: string[];
+  imageMedia?: ServiceImageMedia[];
   tags: string[];
   attributes: string[];
   whatsIncluded: CatalogIncludedItem[];
@@ -41,6 +81,16 @@ export interface CatalogService {
   aboutExperience: string;
   cancellationPolicy: string[];
   isNew?: boolean;
+}
+
+export interface RecommendationItem {
+  service: CatalogService;
+  categoryName: string | null;
+  categorySlug: string | null;
+  imageUrl: string | null;
+  reason: string;
+  matchType: string;
+  compatibleWithSelection: boolean;
 }
 
 export interface CatalogPackage {
@@ -110,4 +160,6 @@ export interface CartLine {
   serviceSlug: string;
   quantity: number;
   eventDate?: string;
+  addons?: CartAddonSelection[];
+  customization?: ImageCustomizationSelection;
 }

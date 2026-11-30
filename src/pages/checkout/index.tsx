@@ -4,25 +4,30 @@ import { CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import { formatPrice } from '@/utils/storefront/pricing';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
+import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useCheckoutPage } from './helper';
 import {
   BookingId,
   Card,
+  CardTitle,
+  Checkbox,
+  ColorInlineNote,
   ConfirmList,
   ConfirmRow,
   ConfirmTotal,
-  CardTitle,
-  Checkbox,
   ErrorText,
   Field,
   Form,
+  IncludedInlineNote,
   Input,
   Layout,
+  LineSummaryGroup,
   Page,
   PayButton,
   PrivacyNote,
   Row,
+  ScopeInlineNote,
   Success,
   SuccessLink,
   SuccessText,
@@ -210,12 +215,47 @@ export default function CheckoutPage() {
               <span>{t('storefront.cartSummary')}</span>
             </SummaryStrong>
             {checkout.lines.map(line => (
-              <SummaryLine key={line.serviceSlug}>
-                <span>
-                  {line.service.title} × {line.quantity}
-                </span>
-                <span>{formatPrice(line.service.price * line.quantity)}</span>
-              </SummaryLine>
+              <LineSummaryGroup key={line.serviceSlug}>
+                <SummaryLine>
+                  <span>
+                    {line.service.title} × {line.quantity}
+                  </span>
+                  <span>
+                    {formatPrice(
+                      line.service.price * line.quantity +
+                        addonsSubtotal(line.addons),
+                    )}
+                  </span>
+                </SummaryLine>
+                {line.service.whatsIncluded.length > 0 ? (
+                  <IncludedInlineNote>
+                    <strong>Included (₹0):</strong>{' '}
+                    {line.service.whatsIncluded
+                      .map(
+                        item =>
+                          `${item.label}${
+                            item.quantity ? ` (${item.quantity})` : ''
+                          }`,
+                      )
+                      .join(' · ')}
+                  </IncludedInlineNote>
+                ) : (
+                  <ScopeInlineNote>
+                    Included scope per listing description (₹0 extra)
+                  </ScopeInlineNote>
+                )}
+                {line.addons?.map(addon => (
+                  <ScopeInlineNote key={addon.addonId}>
+                    + Optional Add-on: {addon.name} × {addon.quantity} (+
+                    {formatPrice(addon.unitPrice * addon.quantity)})
+                  </ScopeInlineNote>
+                ))}
+                {line.customization ? (
+                  <ColorInlineNote>
+                    Colour Preview: {line.customization.combinationName}
+                  </ColorInlineNote>
+                ) : null}
+              </LineSummaryGroup>
             ))}
             <SummaryLine>
               <span>{t('storefront.cartSubtotal')}</span>
@@ -229,6 +269,9 @@ export default function CheckoutPage() {
               <span>{t('storefront.cartDueLater')}</span>
               <span>{formatPrice(checkout.totals.dueLater)}</span>
             </SummaryLine>
+            {checkout.lines.some(l => Boolean(l.customization)) ? (
+              <PrivacyNote>{t('storefront.pdpColorDisclaimer')}</PrivacyNote>
+            ) : null}
             <PayButton
               type="submit"
               onClick={checkout.submit}
@@ -248,6 +291,15 @@ export default function CheckoutPage() {
           </Summary>
         </Layout>
 
+        {checkout.recommendations.length > 0 ? (
+          <RecommendationStrip
+            title="Quick Add Complementary Services"
+            subtitle="Customers ordering similar setups often include these extras"
+            items={checkout.recommendations}
+            compact
+          />
+        ) : null}
+
         <Modal
           open={checkout.confirming}
           title={t('storefront.checkoutConfirmTitle')}
@@ -260,12 +312,44 @@ export default function CheckoutPage() {
         >
           <ConfirmList>
             {checkout.lines.map(line => (
-              <ConfirmRow key={line.serviceSlug}>
-                <span>
-                  {line.service.title} × {line.quantity}
-                </span>
-                <span>{formatPrice(line.service.price * line.quantity)}</span>
-              </ConfirmRow>
+              <LineSummaryGroup key={line.serviceSlug}>
+                <ConfirmRow style={{ borderBottom: 'none', paddingBottom: 2 }}>
+                  <span>
+                    {line.service.title} × {line.quantity}
+                    {line.addons?.length
+                      ? ` (+${line.addons.length} paid extras)`
+                      : ''}
+                    {line.customization
+                      ? ` · ${line.customization.combinationName}`
+                      : ''}
+                  </span>
+                  <span>
+                    {formatPrice(
+                      line.service.price * line.quantity +
+                        addonsSubtotal(line.addons),
+                    )}
+                  </span>
+                </ConfirmRow>
+                {line.service.whatsIncluded.length > 0 ? (
+                  <IncludedInlineNote>
+                    Included (₹0 extra):{' '}
+                    {line.service.whatsIncluded
+                      .map(
+                        item =>
+                          `${item.label}${
+                            item.quantity ? ` (${item.quantity})` : ''
+                          }`,
+                      )
+                      .join(', ')}
+                  </IncludedInlineNote>
+                ) : null}
+                {line.addons?.map(addon => (
+                  <ScopeInlineNote key={addon.addonId}>
+                    + Paid add-on: {addon.name} × {addon.quantity} (+
+                    {formatPrice(addon.unitPrice * addon.quantity)})
+                  </ScopeInlineNote>
+                ))}
+              </LineSummaryGroup>
             ))}
             <ConfirmRow>
               <span>{t('storefront.checkoutDate')}</span>

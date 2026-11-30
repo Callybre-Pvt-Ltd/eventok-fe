@@ -96,6 +96,11 @@ const CATEGORY_PHOTOS: Record<string, string> = {
   'tattoo-artist': IMG('1514525253161-7a46d19cd819'), // Live festival entertainment
   'cafe-booking': IMG('1552566626-52f8b828add9'), // Private party cafe & terrace
   'return-gifts': IMG('1549465220-1a8b9238cd48'), // Luxury favor gift hampers & boxes
+  'roka-ceremony': IMG('1605100804763-247f67b3557e'), // Traditional Roka velvet ring platter & floral decor
+  'cakes-desserts': IMG('1578985545062-69928b1d9587'), // Custom designer celebration cake
+  'photography-videography': IMG('1537633552985-df8429e8048b'), // Event photography & film
+  'led-neon-decor': IMG('1470225620780-dba8ba36b745'), // Illuminated LED & neon celebration lighting
+  'catering-food-counters': IMG('1555244162-803834f70033'), // Gourmet live counters & buffet
 };
 
 const CATEGORY_COUNTS: Record<string, number> = {
@@ -138,6 +143,13 @@ export function getCategoryPhoto(slug: string): string {
   const s = slug.toLowerCase();
   if (s.includes('wedding') || s.includes('mandap'))
     return CATEGORY_PHOTOS['mandap-decoration'];
+  if (s.includes('roka')) return CATEGORY_PHOTOS['roka-ceremony'];
+  if (s.includes('cake') || s.includes('dessert'))
+    return CATEGORY_PHOTOS['cakes-desserts'];
+  if (s.includes('gift') || s.includes('favor'))
+    return CATEGORY_PHOTOS['return-gifts'];
+  if (s.includes('cater') || s.includes('food'))
+    return CATEGORY_PHOTOS['catering-food-counters'];
   if (s.includes('stage')) return CATEGORY_PHOTOS['stage-decoration'];
   if (s.includes('engagement') || s.includes('ring'))
     return CATEGORY_PHOTOS['engagement-decor'];

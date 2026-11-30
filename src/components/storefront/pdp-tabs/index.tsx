@@ -3,6 +3,8 @@ import type { CatalogService } from '@/types/catalog';
 import { usePdpTabs } from './helper';
 import {
   Body,
+  CategoryBadge,
+  FeatureMeta,
   FeatureName,
   FeatureRow,
   IncludedChip,
@@ -11,6 +13,7 @@ import {
   ListItem,
   Panel,
   Paragraph,
+  QuantityBadge,
   Tab,
   TabBar,
 } from './styled';
@@ -39,12 +42,26 @@ export function PdpTabs({ service }: { service: CatalogService }) {
       <Body>
         {tab === 'whatsIncluded' && (
           <>
-            <Intro>{t('storefront.pdpIncludedIntro')}</Intro>
+            <Intro>
+              {service.whatsIncluded.length > 0
+                ? `${service.whatsIncluded.length} items & facilities included — review every item before booking.`
+                : t('storefront.pdpIncludedIntro')}
+            </Intro>
             {service.whatsIncluded.length ? (
-              service.whatsIncluded.map(item => (
-                <FeatureRow key={item.label}>
+              service.whatsIncluded.map((item, idx) => (
+                <FeatureRow key={`${item.label}-${idx}`}>
                   <FeatureName>{item.label}</FeatureName>
-                  <IncludedChip>{t('storefront.pdpIncludedChip')}</IncludedChip>
+                  <FeatureMeta>
+                    {item.category ? (
+                      <CategoryBadge>{item.category}</CategoryBadge>
+                    ) : null}
+                    {item.quantity ? (
+                      <QuantityBadge>{item.quantity}</QuantityBadge>
+                    ) : null}
+                    <IncludedChip>
+                      {t('storefront.pdpIncludedChip')}
+                    </IncludedChip>
+                  </FeatureMeta>
                 </FeatureRow>
               ))
             ) : (

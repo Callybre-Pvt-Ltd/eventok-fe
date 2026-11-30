@@ -7,6 +7,7 @@ import { categoryService, vendorService } from '@/services';
 import type { VendorApiService as ApiService } from '@/services/vendorService';
 import { ROUTES } from '@/constants/routes';
 import type { Category } from '@/types';
+import type { IncludedItem } from '@/types/catalog';
 import { MAX_SERVICE_IMAGES } from '@/constants/servicePresets';
 
 export const STEP_LABELS = [
@@ -28,6 +29,38 @@ export interface ServiceImage {
   id: string;
   image_url: string;
   display_order: number;
+  is_color_customizable?: boolean;
+  customizable_elements?: string[];
+}
+
+function toLegacyStrings(items: IncludedItem[]): string[] {
+  return items
+    .map(item =>
+      item.quantity?.trim()
+        ? `${item.quantity.trim()} · ${item.name.trim()}`
+        : item.name.trim(),
+    )
+    .filter(Boolean);
+}
+
+function hydrateIncludedItems(
+  structured?: IncludedItem[],
+  legacy?: string[],
+): IncludedItem[] {
+  if (structured?.length) {
+    return structured.map(item => ({
+      name: item.name,
+      quantity: item.quantity ?? null,
+      category: item.category ?? null,
+    }));
+  }
+  return (legacy ?? []).map(line => {
+    const parts = line.split('·').map(p => p.trim());
+    if (parts.length === 2 && parts[0] && parts[1]) {
+      return { name: parts[1], quantity: parts[0], category: null };
+    }
+    return { name: line, quantity: null, category: null };
+  });
 }
 
 export function useServiceWizard() {
@@ -54,6 +87,7 @@ export function useServiceWizard() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [whatsIncluded, setWhatsIncluded] = useState<string[]>([]);
+  const [includedItems, setIncludedItems] = useState<IncludedItem[]>([]);
   const [goodToKnow, setGoodToKnow] = useState<string[]>([]);
   const [cancellationPolicy, setCancellationPolicy] = useState<string[]>([]);
   const [cancelWindow, setCancelWindow] = useState('48 hours');
@@ -73,12 +107,17 @@ export function useServiceWizard() {
         const saved = localStorage.getItem(`eventok_draft_${vendorId}`);
         if (saved) {
           const draft = JSON.parse(saved);
-          if (draft.title && !title) {
+          if (draft.title) {
             setTitle(draft.title || '');
             setCategoryId(draft.categoryId || '');
             setDescription(draft.description || '');
             setPrice(draft.price || '');
-            setWhatsIncluded(draft.whatsIncluded || []);
+            const hydrated = hydrateIncludedItems(
+              draft.includedItems,
+              draft.whatsIncluded,
+            );
+            setIncludedItems(hydrated);
+            setWhatsIncluded(toLegacyStrings(hydrated));
             setGoodToKnow(draft.goodToKnow || []);
             setCancellationPolicy(draft.cancellationPolicy || []);
             if (draft.cancelWindow) setCancelWindow(draft.cancelWindow);
@@ -105,13 +144,20 @@ export function useServiceWizard() {
       setTitle(s.title);
       setDescription(s.description ?? '');
       setPrice(String(s.starting_price));
-      setWhatsIncluded(s.whats_included ?? []);
+      const hydrated = hydrateIncludedItems(s.included_items, s.whats_included);
+      setIncludedItems(hydrated);
+      setWhatsIncluded(toLegacyStrings(hydrated));
       setGoodToKnow(s.good_to_know ?? []);
       setCancellationPolicy(s.cancellation_policy ?? []);
       setMaxUnlocked(TOTAL_STEPS);
       setLoadingInitial(false);
     });
   }, [routeServiceId, navigate, vendorId]);
+
+  const updateIncludedItems = (next: IncludedItem[]) => {
+    setIncludedItems(next);
+    setWhatsIncluded(toLegacyStrings(next));
+  };
 
   // Persist draft to local storage on key changes
   useEffect(() => {
@@ -127,6 +173,7 @@ export function useServiceWizard() {
           description,
           price,
           whatsIncluded,
+          includedItems,
           goodToKnow,
           cancellationPolicy,
           cancelWindow,
@@ -145,6 +192,7 @@ export function useServiceWizard() {
     description,
     price,
     whatsIncluded,
+    includedItems,
     goodToKnow,
     cancellationPolicy,
     cancelWindow,
@@ -190,6 +238,14 @@ export function useServiceWizard() {
       title: title.trim(),
       description: description.trim() || undefined,
       starting_price: Number(price),
+      included_items: includedItems.length ? includedItems : undefined,
+      whats_included: includedItems.length
+        ? toLegacyStrings(includedItems)
+        : undefined,
+      good_to_know: goodToKnow.length ? goodToKnow : undefined,
+      cancellation_policy: cancellationPolicy.length
+        ? cancellationPolicy
+        : undefined,
     });
     setSaving(false);
     if (res.error || !res.data) {
@@ -210,6 +266,7 @@ export function useServiceWizard() {
       starting_price: number;
       category_id: string;
       whats_included: string[];
+      included_items: IncludedItem[];
       good_to_know: string[];
       cancellation_policy: string[];
       status: string;
@@ -232,6 +289,74 @@ export function useServiceWizard() {
     return true;
   };
 
+  const buildCancellationPolicy = () => {
+    const cleaned = cancellationPolicy.filter(
+      line => !line.startsWith('Free cancellation up to '),
+    );
+    return [
+      `Free cancellation up to ${cancelWindow} before event (${refundType}).`,
+      ...cleaned,
+    ];
+  };
+
+  const normalizeIncluded = (items: IncludedItem[]): IncludedItem[] =>
+    items
+      .filter(item => item.name.trim().length > 0)
+      .map(item => ({
+        name: item.name.trim(),
+        quantity: item.quantity?.trim() || null,
+        category: item.category?.trim() || null,
+      }));
+
+  const buildFullUpdatePayload = (status?: string) => {
+    const cleanItems = normalizeIncluded(includedItems);
+    return {
+      category_id: categoryId || undefined,
+      title: title.trim() || undefined,
+      description: description.trim() || undefined,
+      starting_price: Number(price) > 0 ? Number(price) : undefined,
+      included_items: cleanItems,
+      whats_included: toLegacyStrings(cleanItems),
+      good_to_know: goodToKnow,
+      cancellation_policy: buildCancellationPolicy(),
+      status,
+    };
+  };
+
+  const saveStepFields = async (currentStep: number): Promise<boolean> => {
+    if (!serviceId) return true;
+    if (currentStep === 1 && canSubmitBasics) {
+      return patchDraft({
+        category_id: categoryId,
+        title: title.trim(),
+        description: description.trim() || undefined,
+      });
+    }
+    if (currentStep === 2 && canSubmitPricing) {
+      return patchDraft({ starting_price: Number(price) });
+    }
+    if (currentStep === 3) {
+      if (includedItems.some(item => !item.name.trim())) {
+        message.error(
+          'Please enter a name for every included item or remove blank rows.',
+        );
+        return false;
+      }
+      const cleanItems = normalizeIncluded(includedItems);
+      return patchDraft({
+        included_items: cleanItems,
+        whats_included: toLegacyStrings(cleanItems),
+      });
+    }
+    if (currentStep === 6) {
+      return patchDraft({
+        good_to_know: goodToKnow,
+        cancellation_policy: buildCancellationPolicy(),
+      });
+    }
+    return true;
+  };
+
   const goNext = async () => {
     if (step === 1) {
       if (!canSubmitBasics) {
@@ -239,11 +364,7 @@ export function useServiceWizard() {
         return;
       }
       if (serviceId) {
-        const ok = await patchDraft({
-          category_id: categoryId,
-          title: title.trim(),
-          description: description.trim() || undefined,
-        });
+        const ok = await saveStepFields(1);
         if (!ok) return;
       }
       unlock(2);
@@ -255,30 +376,21 @@ export function useServiceWizard() {
         message.error('Enter a service price greater than zero');
         return;
       }
-      const ok = serviceId
-        ? await patchDraft({ starting_price: Number(price) })
-        : await createDraft();
+      const ok = serviceId ? await saveStepFields(2) : await createDraft();
       if (!ok) return;
       unlock(3);
       setStep(3);
       return;
     }
     if (step === 3) {
-      const ok = await patchDraft({ whats_included: whatsIncluded });
+      const ok = await saveStepFields(3);
       if (!ok) return;
       unlock(4);
       setStep(4);
       return;
     }
     if (step === 6) {
-      const fullPolicy = [
-        `Free cancellation up to ${cancelWindow} before event (${refundType}).`,
-        ...cancellationPolicy,
-      ];
-      const ok = await patchDraft({
-        good_to_know: goodToKnow,
-        cancellation_policy: fullPolicy,
-      });
+      const ok = await saveStepFields(6);
       if (!ok) return;
       unlock(7);
       setStep(7);
@@ -290,12 +402,31 @@ export function useServiceWizard() {
 
   const goBack = () => setStep(s => Math.max(1, s - 1));
 
-  const goToStep = (target: number) => {
-    if (isEditing || target <= maxUnlocked) setStep(target);
+  const goToStep = async (target: number) => {
+    if (!isEditing && target > maxUnlocked) return;
+    if (serviceId && target !== step) {
+      const ok = await saveStepFields(step);
+      if (!ok) return;
+    }
+    setStep(target);
   };
 
   const publish = async () => {
-    const ok = await patchDraft({ status: 'PUBLISHED' });
+    if (!canSubmitBasics) {
+      message.error('Pick a category and give your service a name');
+      return;
+    }
+    if (!canSubmitPricing) {
+      message.error('Enter a service price greater than zero');
+      return;
+    }
+    if (includedItems.some(item => !item.name.trim())) {
+      message.error(
+        'Please enter a name for every included item or remove blank rows.',
+      );
+      return;
+    }
+    const ok = await patchDraft(buildFullUpdatePayload('PUBLISHED'));
     if (!ok) return;
     setPublishedJustNow(true);
     try {
@@ -304,6 +435,7 @@ export function useServiceWizard() {
       // ignore
     }
     queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+    queryClient.invalidateQueries({ queryKey: ['storefront'] });
     message.success('Service published — customers can book it');
   };
 
@@ -311,16 +443,9 @@ export function useServiceWizard() {
    *  claimed to have saved a draft that only existed in local storage. */
   const saveAndExit = async () => {
     if (serviceId) {
-      const ok = await patchDraft({
-        category_id: categoryId || undefined,
-        title: title.trim() || undefined,
-        description: description.trim() || undefined,
-        starting_price: Number(price) > 0 ? Number(price) : undefined,
-        whats_included: whatsIncluded,
-        good_to_know: goodToKnow,
-        cancellation_policy: cancellationPolicy,
-      });
+      const ok = await patchDraft(buildFullUpdatePayload());
       if (!ok) return;
+      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
       message.success('Draft saved');
     }
     navigate(ROUTES.VENDOR_SERVICES);
@@ -348,6 +473,8 @@ export function useServiceWizard() {
     setPrice,
     whatsIncluded,
     setWhatsIncluded,
+    includedItems,
+    setIncludedItems: updateIncludedItems,
     goodToKnow,
     setGoodToKnow,
     cancellationPolicy,

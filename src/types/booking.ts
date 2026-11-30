@@ -50,6 +50,7 @@ export interface Booking extends BookingRequest {
   commissionAmount?: string | number | null;
   advanceAmount?: string | number | null;
   addonSelections?: AddonSelection[];
+  customizations?: Record<string, unknown> | null;
   /** The other side of the deal, released only once the booking is confirmed. */
   counterpartyName?: string;
   counterpartyPhone?: string;

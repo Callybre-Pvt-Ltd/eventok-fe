@@ -187,6 +187,12 @@ export const RatingText = styled.span`
   color: var(--color-gold);
 `;
 
+export const InclusionHint = styled.span`
+  font-size: ${fontSizes.xs};
+  font-weight: 600;
+  color: var(--color-text-secondary);
+`;
+
 export const Strike = styled.span`
   font-size: ${fontSizes.sm};
   font-weight: 600;

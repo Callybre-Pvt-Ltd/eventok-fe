@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/auth/use-auth';
 import { bookingService } from '@/services';
 import { withNextPath } from '@/utils/auth/auth-return';
 import { marketplaceService } from '@/services/marketplaceService';
-import type { CatalogService } from '@/types/catalog';
+import type { CatalogService, RecommendationItem } from '@/types/catalog';
 import { catalogService } from '@/services';
 
 export interface PackageDetail {
@@ -54,6 +54,20 @@ export function usePackageDetailPage() {
     enabled: Boolean(packageId),
   });
 
+  const pkgServiceIds = (data?.services ?? []).map(s => s.id);
+  const { data: recommendations } = useQuery<RecommendationItem[]>({
+    queryKey: ['storefront', 'package-recommendations', pkgServiceIds],
+    queryFn: async () =>
+      (
+        await catalogService.getBatchRecommendations(
+          pkgServiceIds,
+          6,
+          data?.services[0]?.categorySlug,
+        )
+      ).data ?? [],
+    enabled: pkgServiceIds.length > 0,
+  });
+
   useEffect(() => {
     if (!data) return;
     const previous = document.title;
@@ -94,6 +108,7 @@ export function usePackageDetailPage() {
 
   return {
     pkg: data ?? null,
+    recommendations: recommendations ?? [],
     isLoading,
     error: error instanceof Error ? error.message : null,
     eventDate,

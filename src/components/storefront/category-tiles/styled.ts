@@ -36,7 +36,7 @@ export const FilterContainer = styled.div`
   width: 100%;
   display: flex;
   justify-content: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2.25rem;
 `;
 
 export const FilterScroll = styled.div`
@@ -63,8 +63,8 @@ export const FilterScroll = styled.div`
 export const FilterPill = styled.button<{ $active?: boolean }>`
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1.15rem;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
   border-radius: 9999px;
   border: 1px solid
     ${({ $active }) =>
@@ -80,7 +80,7 @@ export const FilterPill = styled.button<{ $active?: boolean }>`
   white-space: nowrap;
   box-shadow: ${({ $active }) =>
     $active
-      ? '0 4px 14px -2px rgba(234, 88, 12, 0.38)'
+      ? '0 4px 14px -2px rgba(234, 88, 12, 0.35)'
       : '0 1px 3px rgba(0, 0, 0, 0.03)'};
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -100,24 +100,47 @@ export const FilterPill = styled.button<{ $active?: boolean }>`
   }
 `;
 
+export const FilterPillCount = styled.span<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  background: ${({ $active }) =>
+    $active ? 'rgba(255, 255, 255, 0.28)' : 'var(--color-surface-hover)'};
+  color: ${({ $active }) =>
+    $active ? '#ffffff' : 'var(--color-text-secondary)'};
+  transition: all 0.2s ease;
+`;
+
 export const Grid = styled.div`
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   ${media.sm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   ${media.md} {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   ${media.lg} {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.75rem;
+    gap: 1.5rem;
+  }
+
+  ${media.xl} {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 `;
 
@@ -132,8 +155,8 @@ export const Tile = styled(Link)`
   overflow: hidden;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04),
     0 2px 8px -2px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 
   [data-theme='light'] & {
     background: #ffffff;
@@ -141,9 +164,9 @@ export const Tile = styled(Link)`
 
     &:hover {
       border-color: var(--color-primary);
-      transform: translateY(-6px);
-      box-shadow: 0 16px 32px -8px rgba(234, 88, 12, 0.16),
-        0 4px 14px -2px rgba(0, 0, 0, 0.06);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 32px -8px rgba(234, 88, 12, 0.18),
+        0 4px 12px -2px rgba(0, 0, 0, 0.05);
     }
   }
 
@@ -153,9 +176,9 @@ export const Tile = styled(Link)`
 
     &:hover {
       border-color: var(--color-primary);
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(234, 88, 12, 0.3);
+        0 0 0 1px rgba(234, 88, 12, 0.35);
     }
   }
 `;
@@ -173,7 +196,7 @@ export const TileImage = styled.img`
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 
   ${Tile}:hover & {
     transform: scale(1.07);
@@ -188,7 +211,7 @@ export const TileOverlay = styled.div`
     180deg,
     rgba(0, 0, 0, 0.15) 0%,
     rgba(0, 0, 0, 0) 35%,
-    rgba(0, 0, 0, 0.2) 100%
+    rgba(0, 0, 0, 0.25) 100%
   );
   transition: opacity 0.3s ease;
 
@@ -197,39 +220,69 @@ export const TileOverlay = styled.div`
       180deg,
       rgba(10, 14, 24, 0.25) 0%,
       rgba(10, 14, 24, 0) 35%,
-      rgba(10, 14, 24, 0.45) 100%
+      rgba(10, 14, 24, 0.5) 100%
     );
   }
 `;
 
 export const TileBadge = styled.span`
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  font-family: ${fontFamily.body};
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-primary);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+
+  [data-theme='dark'] & {
+    background: rgba(22, 27, 40, 0.9);
+    color: #fed7aa;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+`;
+
+export const TileHoverAction = styled.div`
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.25rem 0.65rem;
   border-radius: 9999px;
+  background: var(--color-primary);
+  color: #ffffff;
   font-family: ${fontFamily.body};
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--color-primary);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.4);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 
-  [data-theme='dark'] & {
-    background: rgba(22, 27, 40, 0.88);
-    color: #fed7aa;
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  ${Tile}:hover & {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  ${media.belowMd} {
+    display: none;
   }
 `;
 
@@ -237,9 +290,14 @@ export const TileBody = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1rem 1.15rem;
-  min-height: 4rem;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  min-height: 4.15rem;
+
+  ${media.belowSm} {
+    padding: 0.75rem 0.85rem;
+    min-height: 3.85rem;
+  }
 `;
 
 export const TileTitleWrap = styled.div`
@@ -247,18 +305,24 @@ export const TileTitleWrap = styled.div`
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
+  flex: 1;
 `;
 
 export const TileName = styled.span`
   font-family: ${fontFamily.body};
-  font-size: ${fontSizes.md};
+  font-size: ${fontSizes.sm};
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--color-text);
   transition: color 0.2s ease;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+  ${media.sm} {
+    font-size: ${fontSizes.md};
+  }
 
   ${Tile}:hover & {
     color: var(--color-primary);
@@ -269,14 +333,17 @@ export const TileSubtitle = styled.span`
   font-size: ${fontSizes.xs};
   font-weight: 500;
   color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
 export const TileAction = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.85rem;
+  height: 1.85rem;
   border-radius: 50%;
   flex-shrink: 0;
   background: rgba(234, 88, 12, 0.08);
@@ -295,12 +362,71 @@ export const TileAction = styled.div`
   }
 `;
 
-export const TileMeta = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 500;
-  color: var(--color-text-secondary);
+export const FooterExploreWrap = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 2.75rem;
 `;
 
-export const IconCircle = styled.span`
-  display: none;
+export const FooterExploreCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 48rem;
+  padding: 1.25rem 1.75rem;
+  border-radius: ${radii.xl};
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+
+  ${media.md} {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+`;
+
+export const FooterExploreText = styled.p`
+  margin: 0;
+  font-family: ${fontFamily.body};
+  font-size: ${fontSizes.sm};
+  color: var(--color-text-secondary);
+  text-align: center;
+
+  strong {
+    color: var(--color-text);
+  }
+
+  ${media.md} {
+    text-align: left;
+  }
+`;
+
+export const FooterExploreBtn = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-family: ${fontFamily.body};
+  font-size: ${fontSizes.sm};
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
+    color: #ffffff;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
 `;

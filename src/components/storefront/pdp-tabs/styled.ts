@@ -108,6 +108,36 @@ export const FeatureName = styled.span`
   }
 `;
 
+export const FeatureMeta = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+`;
+
+export const QuantityBadge = styled.span`
+  padding: 0.15rem 0.5rem;
+  border-radius: ${radii.full};
+  background: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+`;
+
+export const CategoryBadge = styled.span`
+  padding: 0.15rem 0.5rem;
+  border-radius: ${radii.full};
+  background: ${brandColors.pink100};
+  color: ${brandColors.pink500};
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+
+  [data-theme='dark'] & {
+    background: rgba(233, 30, 140, 0.16);
+    color: var(--color-primary);
+  }
+`;
+
 export const IncludedChip = styled.span`
   padding: 0.1875rem 0.625rem;
   border-radius: ${radii.full};

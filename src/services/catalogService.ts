@@ -4,16 +4,22 @@ import {
   DEFAULT_PAGE_SIZE,
   marketplaceService,
   type ApiCategory,
+  type ApiIncludedItem,
+  type ApiRecommendationItem,
   type ApiService,
+  type ApiServiceImage,
 } from '@/services/marketplaceService';
 import type {
   CatalogCategory,
   CatalogEventType,
   CatalogFilters,
+  CatalogIncludedItem,
   CatalogPackage,
   CatalogService,
   HeroSlide,
   PreviousWorkItem,
+  RecommendationItem,
+  ServiceImageMedia,
   VenueListing,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
@@ -38,12 +44,28 @@ const EVENT_FROM_SLUG: Record<string, CatalogEventType> = {
   'corporate-events': 'corporate',
   'corporate-office-events': 'corporate',
   'home-decoration': 'home-decoration',
+  'roka-ceremony': 'wedding',
+  'cakes-desserts': 'birthday',
+  'led-neon-decor': 'birthday',
+  'photography-videography': 'wedding',
+  'return-gifts-favors': 'birthday',
+  'catering-food-counters': 'wedding',
 };
 
 const resolveEventType = (slug: string): CatalogEventType => {
   if (EVENT_FROM_SLUG[slug]) return EVENT_FROM_SLUG[slug];
   const s = slug.toLowerCase();
-  if (s.includes('birthday') || s.includes('balloon') || s.includes('theme')) {
+  if (
+    s.includes('birthday') ||
+    s.includes('balloon') ||
+    s.includes('theme') ||
+    s.includes('cake') ||
+    s.includes('dessert') ||
+    s.includes('led') ||
+    s.includes('neon') ||
+    s.includes('gift') ||
+    s.includes('favor')
+  ) {
     return 'birthday';
   }
   if (s.includes('anniversary')) return 'anniversary';
@@ -62,15 +84,53 @@ const wrap = async <T>(fn: () => Promise<T>): Promise<ServiceResponse<T>> => {
   }
 };
 
+const mapIncludedItems = (
+  rawItems?: ApiIncludedItem[],
+  legacyStrings?: string[],
+): CatalogIncludedItem[] => {
+  if (rawItems?.length) {
+    return rawItems.map(item => ({
+      label: item.name,
+      included: true,
+      quantity: item.quantity ?? null,
+      category: item.category ?? null,
+    }));
+  }
+  return (legacyStrings ?? []).map(label => ({ label, included: true }));
+};
+
+const mapImageMedia = (
+  media?: ApiServiceImage[],
+  fallbackUrls: string[] = [],
+): ServiceImageMedia[] => {
+  if (media?.length) {
+    return media.map(img => ({
+      id: img.id,
+      imageUrl: img.image_url,
+      displayOrder: img.display_order,
+      isColorCustomizable: img.is_color_customizable ?? true,
+      customizableElements: img.customizable_elements ?? [],
+    }));
+  }
+  return fallbackUrls.map((url, idx) => ({
+    id: `local-${idx}`,
+    imageUrl: url,
+    displayOrder: idx,
+    isColorCustomizable: true,
+    customizableElements: [],
+  }));
+};
+
 const toCatalog = (
   service: ApiService,
-  category?: ApiCategory | null,
+  category?: Pick<ApiCategory, 'id' | 'name' | 'slug'> | null,
   images: string[] = [],
+  imageMedia?: ApiServiceImage[],
 ): CatalogService => {
-  const price = Number(service.starting_price) || 0;
+  const price =
+    Number(service.customer_price) || Number(service.starting_price) || 0;
   const slug = category?.slug ?? '';
   const eventType = resolveEventType(slug);
-  const included = service.whats_included ?? [];
   const goodToKnow = service.good_to_know ?? [];
   const cancellation = service.cancellation_policy ?? [];
   return {
@@ -82,16 +142,45 @@ const toCatalog = (
     description: service.description ?? '',
     price,
     originalPrice: price,
-    bookingAmount: Math.max(19, Math.round(price * 0.05)),
+    bookingAmount: Math.max(19, Math.round(price * 0.2)),
     rating: 0,
     reviewCount: 0,
     images,
+    imageMedia: mapImageMedia(imageMedia, images),
     tags: category ? [category.name] : [],
     attributes: category ? [category.name] : [],
-    whatsIncluded: included.map(label => ({ label, included: true })),
+    whatsIncluded: mapIncludedItems(
+      service.included_items,
+      service.whats_included,
+    ),
     goodToKnow,
     aboutExperience: service.description ?? '',
     cancellationPolicy: cancellation,
+  };
+};
+
+const toRecommendationItem = (
+  item: ApiRecommendationItem,
+  byId: Map<string, ApiCategory>,
+): RecommendationItem => {
+  const category =
+    byId.get(item.service.category_id) ??
+    (item.category_slug
+      ? {
+          id: item.service.category_id,
+          name: item.category_name ?? 'Service',
+          slug: item.category_slug,
+        }
+      : null);
+  const images = item.image_url ? [item.image_url] : [];
+  return {
+    service: toCatalog(item.service, category, images),
+    categoryName: item.category_name,
+    categorySlug: item.category_slug,
+    imageUrl: item.image_url,
+    reason: item.reason,
+    matchType: item.match_type,
+    compatibleWithSelection: item.compatible_with_selection,
   };
 };
 
@@ -169,16 +258,13 @@ export const catalogService = {
           description: d.description,
           price: d.budgetFrom,
           originalPrice: d.budgetFrom,
-          bookingAmount: Math.max(19, Math.round(d.budgetFrom * 0.05)),
+          bookingAmount: Math.max(19, Math.round(d.budgetFrom * 0.2)),
           rating: d.rating,
           reviewCount: 0,
           images: d.images,
           tags: d.tags,
           attributes: d.tags,
-          whatsIncluded: (d.whatsIncluded ?? []).map(label => ({
-            label,
-            included: true,
-          })),
+          whatsIncluded: mapIncludedItems(d.includedItems, d.whatsIncluded),
           goodToKnow: d.goodToKnow ?? [],
           aboutExperience: d.description,
           cancellationPolicy: d.cancellationPolicy ?? [],
@@ -213,7 +299,7 @@ export const catalogService = {
       const cat =
         (categoriesRes.data ?? []).find(c => c.id === d.raw.category_id) ??
         null;
-      return toCatalog(d.raw, cat, d.images);
+      return toCatalog(d.raw, cat, d.images, d.imageMedia);
     });
   },
 
@@ -241,6 +327,58 @@ export const catalogService = {
       data: (list.data ?? []).filter(item => item.slug !== slug).slice(0, 5),
       error: list.error,
     };
+  },
+
+  async getRecommendations(
+    serviceId: string,
+    limit = 6,
+  ): Promise<ServiceResponse<RecommendationItem[]>> {
+    return wrap(async () => {
+      const [recRes, catRes] = await Promise.all([
+        marketplaceService.getServiceRecommendations(serviceId, limit),
+        marketplaceService.listCategories(),
+      ]);
+      if (recRes.error || !recRes.data) {
+        throw new Error(recRes.error ?? 'Failed to load recommendations');
+      }
+      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
+      return recRes.data.map(item => toRecommendationItem(item, byId));
+    });
+  },
+
+  async getBatchRecommendations(
+    serviceIds: string[],
+    limit = 8,
+    fallbackCategorySlug?: string,
+  ): Promise<ServiceResponse<RecommendationItem[]>> {
+    return wrap(async () => {
+      if (!serviceIds.length) return [];
+      const [recRes, catRes] = await Promise.all([
+        marketplaceService.getBatchRecommendations(serviceIds, limit),
+        marketplaceService.listCategories(),
+      ]);
+      if (!recRes.error && recRes.data && recRes.data.length > 0) {
+        const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
+        return recRes.data.map(item => toRecommendationItem(item, byId));
+      }
+      const excluded = new Set(serviceIds);
+      const related = await catalogService.getRelated(
+        serviceIds[0],
+        fallbackCategorySlug,
+      );
+      return (related.data ?? [])
+        .filter(item => !excluded.has(item.id))
+        .slice(0, limit)
+        .map(item => ({
+          service: item,
+          categoryName: item.tags[0] ?? null,
+          categorySlug: item.categorySlug,
+          imageUrl: item.images[0] ?? null,
+          reason: 'Popular companion service for your celebration',
+          matchType: 'complementary',
+          compatibleWithSelection: true,
+        }));
+    });
   },
 
   async getCategories(): Promise<ServiceResponse<CatalogCategory[]>> {

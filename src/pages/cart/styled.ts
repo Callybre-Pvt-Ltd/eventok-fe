@@ -96,6 +96,35 @@ export const LineMeta = styled.span`
   }
 `;
 
+export const LineDetailsBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: ${radii.md};
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.xs};
+`;
+
+export const ColorBadgeRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: var(--color-text);
+`;
+
+export const SwatchMini = styled.span<{ $color: string }>`
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  display: inline-block;
+`;
+
 export const LineFoot = styled.div`
   display: flex;
   flex-wrap: wrap;
