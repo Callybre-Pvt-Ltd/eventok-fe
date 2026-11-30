@@ -856,7 +856,9 @@ export const StructuredItemList = styled.div`
 
 export const StructuredItemRow = styled.div`
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(6.5rem, 9rem) auto;
+  grid-template-columns:
+    minmax(7.25rem, 8.75rem) minmax(0, 1.5fr) minmax(6rem, 8.5rem)
+    auto;
   gap: 0.5rem;
   align-items: center;
   padding: 0.55rem 0.75rem;
@@ -865,7 +867,7 @@ export const StructuredItemRow = styled.div`
   background: ${brandColors.cream};
 
   @media (max-width: 640px) {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 1fr;
   }
 
   [data-theme='dark'] & {

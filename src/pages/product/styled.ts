@@ -28,6 +28,35 @@ export const Layout = styled.div`
   }
 `;
 
+export const CategoryBadgeRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+`;
+
+export const CategoryLinkPill = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: ${radii.full};
+  background: ${brandColors.pink100};
+  color: ${brandColors.pink500};
+  font-size: ${fontSizes.xs};
+  font-weight: 800;
+  text-decoration: none;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  [data-theme='dark'] & {
+    background: rgba(233, 30, 140, 0.16);
+    color: var(--color-primary);
+  }
+`;
+
 export const Title = styled.h1`
   font-family: ${fontFamily.display};
   font-size: clamp(1.5rem, 3.2vw, 2rem);
@@ -76,17 +105,81 @@ export const DescriptionText = styled.p`
   }
 `;
 
-export const IncludedHighlightGrid = styled.div`
+export const IncludedHighlightWrap = styled.div`
   margin-top: 1rem;
-  padding-top: 0.9rem;
+  padding-top: 0.95rem;
   border-top: 1px solid ${brandColors.tan};
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.5rem;
 
   [data-theme='dark'] & {
     border-top-color: var(--color-border);
   }
+`;
+
+export const IncludedSectionHead = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+`;
+
+export const IncludedSectionTitle = styled.h3`
+  margin: 0;
+  font-size: ${fontSizes.sm};
+  font-weight: 800;
+  color: ${brandColors.chocolate};
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
+  }
+`;
+
+export const IncludedFreeTag = styled.span`
+  padding: 0.16rem 0.55rem;
+  border-radius: ${radii.full};
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  font-size: 0.6875rem;
+  font-weight: 800;
+
+  [data-theme='dark'] & {
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+  }
+`;
+
+export const IncludedHighlightGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+`;
+
+export const IncludedItemMeta = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+`;
+
+export const IncludedCategory = styled.span`
+  padding: 0.12rem 0.45rem;
+  border-radius: ${radii.full};
+  background: ${brandColors.pink100};
+  color: ${brandColors.pink500};
+  font-size: 0.65rem;
+  font-weight: 700;
+
+  [data-theme='dark'] & {
+    background: rgba(233, 30, 140, 0.16);
+    color: var(--color-primary);
+  }
+`;
+
+export const EmptyInclusionsNote = styled.p`
+  margin: 0;
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-secondary);
 `;
 
 export const IncludedPill = styled.div`

@@ -270,6 +270,11 @@ export type DiscoveryVendor = {
   tags: string[];
   eventTypes: string[];
   whatsIncluded?: string[];
+  includedItems?: {
+    name: string;
+    quantity?: string | null;
+    category?: string | null;
+  }[];
   goodToKnow?: string[];
   cancellationPolicy?: string[];
   verified: boolean;

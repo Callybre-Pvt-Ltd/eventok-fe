@@ -47,7 +47,6 @@ import {
   EstimateNote,
   FieldHint,
   IncludedBuilderWrap,
-  ItemCatTag,
   PhotoBtn,
   PhotoCard,
   PhotoControlGroup,
@@ -91,6 +90,7 @@ import {
 } from './styled';
 
 const DESCRIPTION_LIMIT = 2000;
+const MAX_INCLUDED_ITEMS = 20;
 const MAX_FILE_SIZE_MB = 5;
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -318,12 +318,24 @@ export function IncludedStep({ wizard }: { wizard: ServiceWizard }) {
       );
       return;
     }
+    if (items.length >= MAX_INCLUDED_ITEMS) {
+      message.warning(`You can add up to ${MAX_INCLUDED_ITEMS} included items`);
+      return;
+    }
     wizard.setIncludedItems([...items, { ...preset }]);
   };
 
   const handleAddCustom = () => {
     const clean = draftName.trim();
     if (!clean) return;
+    if (hasItem(clean)) {
+      message.warning('That item is already listed — edit its row below.');
+      return;
+    }
+    if (items.length >= MAX_INCLUDED_ITEMS) {
+      message.warning(`You can add up to ${MAX_INCLUDED_ITEMS} included items`);
+      return;
+    }
     wizard.setIncludedItems([
       ...items,
       {
@@ -423,40 +435,67 @@ export function IncludedStep({ wizard }: { wizard: ServiceWizard }) {
 
         <PresetGroup>
           <PresetGroupLabel>
-            Included items shown to customers ({items.length})
+            Included items shown to customers ({items.length}/
+            {MAX_INCLUDED_ITEMS})
           </PresetGroupLabel>
           {items.length > 0 ? (
             <StructuredItemList>
-              {items.map((row, idx) => (
-                <StructuredItemRow key={`${row.name}-${idx}`}>
-                  <ItemCatTag>{row.category || 'Decor'}</ItemCatTag>
-                  <Input
-                    size="small"
-                    value={row.name}
-                    onChange={e =>
-                      handleUpdateRow(idx, { name: e.target.value })
-                    }
-                    placeholder="Item description"
-                  />
-                  <Input
-                    size="small"
-                    value={row.quantity ?? ''}
-                    onChange={e =>
-                      handleUpdateRow(idx, {
-                        quantity: e.target.value || null,
-                      })
-                    }
-                    placeholder="Qty / size"
-                  />
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<X size={14} />}
-                    aria-label={`Remove ${row.name}`}
-                    onClick={() => handleRemoveRow(idx)}
-                  />
-                </StructuredItemRow>
-              ))}
+              {items.map((row, idx) => {
+                const categoryOptions = [
+                  { value: '', label: 'General' },
+                  ...ITEM_CATEGORY_OPTIONS.map(cat => ({
+                    value: cat,
+                    label: cat,
+                  })),
+                  ...(row.category &&
+                  !ITEM_CATEGORY_OPTIONS.includes(
+                    row.category as (typeof ITEM_CATEGORY_OPTIONS)[number],
+                  )
+                    ? [{ value: row.category, label: row.category }]
+                    : []),
+                ];
+                return (
+                  <StructuredItemRow key={idx}>
+                    <Select
+                      size="small"
+                      aria-label={`Item ${idx + 1} category`}
+                      value={row.category ?? ''}
+                      onChange={val =>
+                        handleUpdateRow(idx, { category: val || null })
+                      }
+                      options={categoryOptions}
+                    />
+                    <Input
+                      size="small"
+                      aria-label={`Item ${idx + 1} name`}
+                      status={!row.name.trim() ? 'error' : undefined}
+                      value={row.name}
+                      onChange={e =>
+                        handleUpdateRow(idx, { name: e.target.value })
+                      }
+                      placeholder="Item name (e.g. Floral Arch)"
+                    />
+                    <Input
+                      size="small"
+                      aria-label={`Item ${idx + 1} quantity`}
+                      value={row.quantity ?? ''}
+                      onChange={e =>
+                        handleUpdateRow(idx, {
+                          quantity: e.target.value || null,
+                        })
+                      }
+                      placeholder="Qty / size"
+                    />
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<X size={14} />}
+                      aria-label={`Remove ${row.name || `item ${idx + 1}`}`}
+                      onClick={() => handleRemoveRow(idx)}
+                    />
+                  </StructuredItemRow>
+                );
+              })}
             </StructuredItemList>
           ) : (
             <FieldHint>

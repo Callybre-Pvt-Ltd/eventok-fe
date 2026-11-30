@@ -287,3 +287,33 @@ export const SwatchDot = styled.span<{ $color: string }>`
   border: 1px solid rgba(15, 23, 42, 0.2);
   display: inline-block;
 `;
+
+export const IncludedSummaryBox = styled.div`
+  padding: 0.75rem;
+  border-radius: ${radii.md};
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  background: rgba(22, 163, 74, 0.06);
+  display: grid;
+  gap: 0.35rem;
+  font-size: ${fontSizes.xs};
+  max-height: 11rem;
+  overflow-y: auto;
+
+  [data-theme='dark'] & {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+`;
+
+export const IncludedSummaryHead = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-weight: 800;
+  color: #15803d;
+
+  [data-theme='dark'] & {
+    color: #4ade80;
+  }
+`;

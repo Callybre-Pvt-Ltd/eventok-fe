@@ -377,3 +377,34 @@ export const ConfirmTotal = styled.span`
     color: var(--color-text);
   }
 `;
+
+export const LineSummaryGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+`;
+
+export const IncludedInlineNote = styled.div`
+  font-size: 0.73rem;
+  color: #15803d;
+  padding-left: 0.5rem;
+  line-height: 1.45;
+
+  [data-theme='dark'] & {
+    color: #4ade80;
+  }
+`;
+
+export const ScopeInlineNote = styled.div`
+  font-size: 0.73rem;
+  color: var(--color-text-secondary);
+  padding-left: 0.5rem;
+`;
+
+export const ColorInlineNote = styled.div`
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  padding-left: 0.5rem;
+`;

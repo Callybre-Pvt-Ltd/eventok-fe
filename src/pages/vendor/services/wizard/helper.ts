@@ -107,7 +107,7 @@ export function useServiceWizard() {
         const saved = localStorage.getItem(`eventok_draft_${vendorId}`);
         if (saved) {
           const draft = JSON.parse(saved);
-          if (draft.title && !title) {
+          if (draft.title) {
             setTitle(draft.title || '');
             setCategoryId(draft.categoryId || '');
             setDescription(draft.description || '');
@@ -238,6 +238,14 @@ export function useServiceWizard() {
       title: title.trim(),
       description: description.trim() || undefined,
       starting_price: Number(price),
+      included_items: includedItems.length ? includedItems : undefined,
+      whats_included: includedItems.length
+        ? toLegacyStrings(includedItems)
+        : undefined,
+      good_to_know: goodToKnow.length ? goodToKnow : undefined,
+      cancellation_policy: cancellationPolicy.length
+        ? cancellationPolicy
+        : undefined,
     });
     setSaving(false);
     if (res.error || !res.data) {
@@ -281,6 +289,74 @@ export function useServiceWizard() {
     return true;
   };
 
+  const buildCancellationPolicy = () => {
+    const cleaned = cancellationPolicy.filter(
+      line => !line.startsWith('Free cancellation up to '),
+    );
+    return [
+      `Free cancellation up to ${cancelWindow} before event (${refundType}).`,
+      ...cleaned,
+    ];
+  };
+
+  const normalizeIncluded = (items: IncludedItem[]): IncludedItem[] =>
+    items
+      .filter(item => item.name.trim().length > 0)
+      .map(item => ({
+        name: item.name.trim(),
+        quantity: item.quantity?.trim() || null,
+        category: item.category?.trim() || null,
+      }));
+
+  const buildFullUpdatePayload = (status?: string) => {
+    const cleanItems = normalizeIncluded(includedItems);
+    return {
+      category_id: categoryId || undefined,
+      title: title.trim() || undefined,
+      description: description.trim() || undefined,
+      starting_price: Number(price) > 0 ? Number(price) : undefined,
+      included_items: cleanItems,
+      whats_included: toLegacyStrings(cleanItems),
+      good_to_know: goodToKnow,
+      cancellation_policy: buildCancellationPolicy(),
+      status,
+    };
+  };
+
+  const saveStepFields = async (currentStep: number): Promise<boolean> => {
+    if (!serviceId) return true;
+    if (currentStep === 1 && canSubmitBasics) {
+      return patchDraft({
+        category_id: categoryId,
+        title: title.trim(),
+        description: description.trim() || undefined,
+      });
+    }
+    if (currentStep === 2 && canSubmitPricing) {
+      return patchDraft({ starting_price: Number(price) });
+    }
+    if (currentStep === 3) {
+      if (includedItems.some(item => !item.name.trim())) {
+        message.error(
+          'Please enter a name for every included item or remove blank rows.',
+        );
+        return false;
+      }
+      const cleanItems = normalizeIncluded(includedItems);
+      return patchDraft({
+        included_items: cleanItems,
+        whats_included: toLegacyStrings(cleanItems),
+      });
+    }
+    if (currentStep === 6) {
+      return patchDraft({
+        good_to_know: goodToKnow,
+        cancellation_policy: buildCancellationPolicy(),
+      });
+    }
+    return true;
+  };
+
   const goNext = async () => {
     if (step === 1) {
       if (!canSubmitBasics) {
@@ -288,11 +364,7 @@ export function useServiceWizard() {
         return;
       }
       if (serviceId) {
-        const ok = await patchDraft({
-          category_id: categoryId,
-          title: title.trim(),
-          description: description.trim() || undefined,
-        });
+        const ok = await saveStepFields(1);
         if (!ok) return;
       }
       unlock(2);
@@ -304,33 +376,21 @@ export function useServiceWizard() {
         message.error('Enter a service price greater than zero');
         return;
       }
-      const ok = serviceId
-        ? await patchDraft({ starting_price: Number(price) })
-        : await createDraft();
+      const ok = serviceId ? await saveStepFields(2) : await createDraft();
       if (!ok) return;
       unlock(3);
       setStep(3);
       return;
     }
     if (step === 3) {
-      const ok = await patchDraft({
-        included_items: includedItems,
-        whats_included: toLegacyStrings(includedItems),
-      });
+      const ok = await saveStepFields(3);
       if (!ok) return;
       unlock(4);
       setStep(4);
       return;
     }
     if (step === 6) {
-      const fullPolicy = [
-        `Free cancellation up to ${cancelWindow} before event (${refundType}).`,
-        ...cancellationPolicy,
-      ];
-      const ok = await patchDraft({
-        good_to_know: goodToKnow,
-        cancellation_policy: fullPolicy,
-      });
+      const ok = await saveStepFields(6);
       if (!ok) return;
       unlock(7);
       setStep(7);
@@ -342,12 +402,31 @@ export function useServiceWizard() {
 
   const goBack = () => setStep(s => Math.max(1, s - 1));
 
-  const goToStep = (target: number) => {
-    if (isEditing || target <= maxUnlocked) setStep(target);
+  const goToStep = async (target: number) => {
+    if (!isEditing && target > maxUnlocked) return;
+    if (serviceId && target !== step) {
+      const ok = await saveStepFields(step);
+      if (!ok) return;
+    }
+    setStep(target);
   };
 
   const publish = async () => {
-    const ok = await patchDraft({ status: 'PUBLISHED' });
+    if (!canSubmitBasics) {
+      message.error('Pick a category and give your service a name');
+      return;
+    }
+    if (!canSubmitPricing) {
+      message.error('Enter a service price greater than zero');
+      return;
+    }
+    if (includedItems.some(item => !item.name.trim())) {
+      message.error(
+        'Please enter a name for every included item or remove blank rows.',
+      );
+      return;
+    }
+    const ok = await patchDraft(buildFullUpdatePayload('PUBLISHED'));
     if (!ok) return;
     setPublishedJustNow(true);
     try {
@@ -356,6 +435,7 @@ export function useServiceWizard() {
       // ignore
     }
     queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+    queryClient.invalidateQueries({ queryKey: ['storefront'] });
     message.success('Service published — customers can book it');
   };
 
@@ -363,17 +443,9 @@ export function useServiceWizard() {
    *  claimed to have saved a draft that only existed in local storage. */
   const saveAndExit = async () => {
     if (serviceId) {
-      const ok = await patchDraft({
-        category_id: categoryId || undefined,
-        title: title.trim() || undefined,
-        description: description.trim() || undefined,
-        starting_price: Number(price) > 0 ? Number(price) : undefined,
-        included_items: includedItems,
-        whats_included: toLegacyStrings(includedItems),
-        good_to_know: goodToKnow,
-        cancellation_policy: cancellationPolicy,
-      });
+      const ok = await patchDraft(buildFullUpdatePayload());
       if (!ok) return;
+      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
       message.success('Draft saved');
     }
     navigate(ROUTES.VENDOR_SERVICES);

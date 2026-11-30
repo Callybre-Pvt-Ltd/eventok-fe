@@ -171,6 +171,7 @@ export const toDiscoveryCard = (
     tags: categoryName ? [categoryName] : [],
     eventTypes: [],
     whatsIncluded: service.whats_included ?? [],
+    includedItems: service.included_items ?? [],
     goodToKnow: service.good_to_know ?? [],
     cancellationPolicy: service.cancellation_policy ?? [],
     verified: true,

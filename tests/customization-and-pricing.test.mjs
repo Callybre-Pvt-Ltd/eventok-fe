@@ -86,3 +86,109 @@ test('shareable colour customization parameter round-trips Golden & White balloo
   assert.strictEqual(decoded.selections[0].objectName, 'Balloons');
   assert.deepStrictEqual(decoded.selections[0].colors, ['#D4AF37', '#FAF7F0']);
 });
+
+// Mirrors src/pages/vendor/services/wizard/helper.ts & src/services/catalogService.ts
+function toLegacyStrings(items) {
+  return items
+    .map(item =>
+      item.quantity?.trim()
+        ? `${item.quantity.trim()} · ${item.name.trim()}`
+        : item.name.trim(),
+    )
+    .filter(Boolean);
+}
+
+function hydrateIncludedItems(structured, legacy) {
+  if (structured?.length) {
+    return structured.map(item => ({
+      name: item.name,
+      quantity: item.quantity ?? null,
+      category: item.category ?? null,
+    }));
+  }
+  return (legacy ?? []).map(line => {
+    const parts = line.split('·').map(p => p.trim());
+    if (parts.length === 2 && parts[0] && parts[1]) {
+      return { name: parts[1], quantity: parts[0], category: null };
+    }
+    return { name: line, quantity: null, category: null };
+  });
+}
+
+function mapIncludedItems(rawItems, legacyStrings) {
+  if (rawItems?.length) {
+    return rawItems.map(item => ({
+      label: item.name,
+      included: true,
+      quantity: item.quantity ?? null,
+      category: item.category ?? null,
+    }));
+  }
+  return (legacyStrings ?? []).map(label => ({ label, included: true }));
+}
+
+test('structured included items hydrate, edit, convert to legacy strings, and clear cleanly', () => {
+  const initial = [
+    { name: 'Marigold Garlands', quantity: '15 strings', category: 'Florals' },
+    { name: 'Haldi Seating Sofa', quantity: '1 set', category: 'Furniture' },
+  ];
+  assert.deepStrictEqual(toLegacyStrings(initial), [
+    '15 strings · Marigold Garlands',
+    '1 set · Haldi Seating Sofa',
+  ]);
+
+  // Edit category + quantity on item 0 and remove item 1
+  const edited = [
+    { ...initial[0], quantity: '25 strings', category: 'Backdrop' },
+  ];
+  const mappedForStorefront = mapIncludedItems(edited, toLegacyStrings(edited));
+  assert.strictEqual(mappedForStorefront.length, 1);
+  assert.strictEqual(mappedForStorefront[0].label, 'Marigold Garlands');
+  assert.strictEqual(mappedForStorefront[0].quantity, '25 strings');
+  assert.strictEqual(mappedForStorefront[0].category, 'Backdrop');
+  assert.strictEqual(mappedForStorefront[0].included, true);
+
+  // Empty included-item list renders empty cleanly
+  assert.deepStrictEqual(hydrateIncludedItems([], []), []);
+  assert.deepStrictEqual(mapIncludedItems([], []), []);
+});
+
+test('included items add zero extra charge and stay separate from paid add-ons in totals', () => {
+  const withManyIncludedNoAddons = cartTotals([
+    {
+      service: {
+        price: 15000,
+        originalPrice: 15000,
+        whatsIncluded: [
+          { label: 'Balloon Arch', quantity: '200 pcs', included: true },
+          { label: 'Setup Crew', quantity: '2 staff', included: true },
+        ],
+      },
+      quantity: 1,
+      addons: [],
+    },
+  ]);
+
+  assert.strictEqual(withManyIncludedNoAddons.subtotal, 15000);
+  assert.strictEqual(withManyIncludedNoAddons.dueNow, 3000);
+  assert.strictEqual(withManyIncludedNoAddons.dueLater, 12000);
+
+  const withEmptyIncludedAndPaidAddons = cartTotals([
+    {
+      service: { price: 15000, originalPrice: 15000, whatsIncluded: [] },
+      quantity: 1,
+      addons: [
+        {
+          addonId: 'extra-1',
+          name: 'Live Photographer',
+          unitPrice: 5000,
+          quantity: 1,
+        },
+      ],
+    },
+  ]);
+
+  assert.strictEqual(withEmptyIncludedAndPaidAddons.subtotal, 20000);
+  assert.strictEqual(withEmptyIncludedAndPaidAddons.dueNow, 4000);
+  assert.strictEqual(withEmptyIncludedAndPaidAddons.dueLater, 16000);
+});

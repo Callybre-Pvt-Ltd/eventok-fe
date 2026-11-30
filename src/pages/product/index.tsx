@@ -11,13 +11,22 @@ import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useProductPage } from './helper';
 import {
   BackLink,
+  CategoryBadgeRow,
+  CategoryLinkPill,
   DescriptionCard,
   DescriptionText,
   DescriptionTitle,
+  EmptyInclusionsNote,
+  IncludedCategory,
+  IncludedFreeTag,
   IncludedHighlightGrid,
+  IncludedHighlightWrap,
+  IncludedItemMeta,
   IncludedPill,
   IncludedPillLeft,
   IncludedQty,
+  IncludedSectionHead,
+  IncludedSectionTitle,
   Layout,
   Loading,
   MobileStickyBar,
@@ -77,6 +86,19 @@ export default function ProductPage() {
       <Page>
         <Layout>
           <div>
+            {service.tags[0] ? (
+              <CategoryBadgeRow>
+                <CategoryLinkPill
+                  to={
+                    service.categorySlug
+                      ? `/category/${service.categorySlug}`
+                      : ROUTES.SHOP
+                  }
+                >
+                  {service.tags[0]}
+                </CategoryLinkPill>
+              </CategoryBadgeRow>
+            ) : null}
             <Title>{service.title}</Title>
             <PdpGallery
               service={service}
@@ -86,27 +108,50 @@ export default function ProductPage() {
 
             <DescriptionCard>
               <DescriptionTitle>{t('storefront.pdpAbout')}</DescriptionTitle>
-              <DescriptionText>{service.description}</DescriptionText>
+              <DescriptionText>
+                {service.description ||
+                  'Complete setup delivered by verified EventOK professionals.'}
+              </DescriptionText>
 
-              {service.whatsIncluded.length > 0 ? (
-                <IncludedHighlightGrid>
-                  {service.whatsIncluded.map((item, idx) => (
-                    <IncludedPill key={`${item.label}-${idx}`}>
-                      <IncludedPillLeft>
-                        <CheckCircle2
-                          size={14}
-                          color="#16a34a"
-                          style={{ flexShrink: 0 }}
-                        />
-                        <span>{item.label}</span>
-                      </IncludedPillLeft>
-                      {item.quantity ? (
-                        <IncludedQty>{item.quantity}</IncludedQty>
-                      ) : null}
-                    </IncludedPill>
-                  ))}
-                </IncludedHighlightGrid>
-              ) : null}
+              <IncludedHighlightWrap>
+                <IncludedSectionHead>
+                  <IncludedSectionTitle>
+                    Included in Base Package ({service.whatsIncluded.length}{' '}
+                    items)
+                  </IncludedSectionTitle>
+                  <IncludedFreeTag>Included · ₹0 extra</IncludedFreeTag>
+                </IncludedSectionHead>
+
+                {service.whatsIncluded.length > 0 ? (
+                  <IncludedHighlightGrid>
+                    {service.whatsIncluded.map((item, idx) => (
+                      <IncludedPill key={`${item.label}-${idx}`}>
+                        <IncludedPillLeft>
+                          <CheckCircle2
+                            size={14}
+                            color="#16a34a"
+                            style={{ flexShrink: 0 }}
+                          />
+                          <span>{item.label}</span>
+                        </IncludedPillLeft>
+                        <IncludedItemMeta>
+                          {item.category ? (
+                            <IncludedCategory>{item.category}</IncludedCategory>
+                          ) : null}
+                          {item.quantity ? (
+                            <IncludedQty>{item.quantity}</IncludedQty>
+                          ) : null}
+                        </IncludedItemMeta>
+                      </IncludedPill>
+                    ))}
+                  </IncludedHighlightGrid>
+                ) : (
+                  <EmptyInclusionsNote>
+                    No separate item breakdown listed yet — check the full
+                    service description above before booking.
+                  </EmptyInclusionsNote>
+                )}
+              </IncludedHighlightWrap>
             </DescriptionCard>
 
             <PdpTabs service={service} />

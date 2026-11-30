@@ -264,10 +264,7 @@ export const catalogService = {
           images: d.images,
           tags: d.tags,
           attributes: d.tags,
-          whatsIncluded: (d.whatsIncluded ?? []).map(label => ({
-            label,
-            included: true,
-          })),
+          whatsIncluded: mapIncludedItems(d.includedItems, d.whatsIncluded),
           goodToKnow: d.goodToKnow ?? [],
           aboutExperience: d.description,
           cancellationPolicy: d.cancellationPolicy ?? [],

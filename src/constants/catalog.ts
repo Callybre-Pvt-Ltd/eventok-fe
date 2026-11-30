@@ -132,6 +132,15 @@ export const DEFAULT_CATEGORY_TILES: CatalogCategory[] = [
     featuredOnHome: true,
   },
   {
+    id: 'cat-catering',
+    name: 'Catering & Food Counters',
+    slug: 'catering-food-counters',
+    eventType: 'wedding',
+    icon: 'UtensilsCrossed',
+    serviceCount: 0,
+    featuredOnHome: true,
+  },
+  {
     id: 'cat-home',
     name: 'Home Decoration',
     slug: 'home-decoration',

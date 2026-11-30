@@ -1,6 +1,7 @@
 import { Button, Modal } from 'antd';
 import {
   CalendarDays,
+  Check,
   MessageCircle,
   Palette,
   ShieldCheck,
@@ -23,6 +24,8 @@ import {
   CalloutText,
   CalloutTitle,
   Card,
+  IncludedSummaryBox,
+  IncludedSummaryHead,
   Label,
   Option,
   OptionHint,
@@ -80,8 +83,60 @@ export function BookingCard({
         ) : null}
       </div>
 
+      {service.whatsIncluded.length > 0 ? (
+        <IncludedSummaryBox>
+          <IncludedSummaryHead>
+            <span>Included with booking ({service.whatsIncluded.length})</span>
+            <span>₹0 extra</span>
+          </IncludedSummaryHead>
+          {service.whatsIncluded.map((item, idx) => (
+            <SelectionRow key={`${item.label}-${idx}`}>
+              <span
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <Check size={11} color="#16a34a" style={{ flexShrink: 0 }} />
+                <span>{item.label}</span>
+              </span>
+              {item.quantity ? (
+                <span
+                  style={{
+                    color: 'var(--color-text-secondary)',
+                    fontWeight: 600,
+                  }}
+                >
+                  {item.quantity}
+                </span>
+              ) : null}
+            </SelectionRow>
+          ))}
+        </IncludedSummaryBox>
+      ) : (
+        <IncludedSummaryBox>
+          <IncludedSummaryHead>
+            <span>Base service package</span>
+            <span>All standard inclusions</span>
+          </IncludedSummaryHead>
+          <span style={{ color: 'var(--color-text-secondary)' }}>
+            Refer to description above for full setup scope.
+          </span>
+        </IncludedSummaryBox>
+      )}
+
       {selectedAddons.length > 0 || customization ? (
         <SelectionBox>
+          {selectedAddons.length > 0 ? (
+            <div
+              style={{
+                fontWeight: 800,
+                fontSize: '0.6875rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              Optional paid add-ons
+            </div>
+          ) : null}
           {selectedAddons.map(addon => (
             <SelectionRow key={addon.addonId}>
               <span>

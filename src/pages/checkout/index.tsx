@@ -10,20 +10,24 @@ import { useCheckoutPage } from './helper';
 import {
   BookingId,
   Card,
+  CardTitle,
+  Checkbox,
+  ColorInlineNote,
   ConfirmList,
   ConfirmRow,
   ConfirmTotal,
-  CardTitle,
-  Checkbox,
   ErrorText,
   Field,
   Form,
+  IncludedInlineNote,
   Input,
   Layout,
+  LineSummaryGroup,
   Page,
   PayButton,
   PrivacyNote,
   Row,
+  ScopeInlineNote,
   Success,
   SuccessLink,
   SuccessText,
@@ -211,16 +215,7 @@ export default function CheckoutPage() {
               <span>{t('storefront.cartSummary')}</span>
             </SummaryStrong>
             {checkout.lines.map(line => (
-              <div
-                key={line.serviceSlug}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.2rem',
-                  paddingBottom: '0.45rem',
-                  borderBottom: '1px solid var(--color-border)',
-                }}
-              >
+              <LineSummaryGroup key={line.serviceSlug}>
                 <SummaryLine>
                   <span>
                     {line.service.title} × {line.quantity}
@@ -232,31 +227,35 @@ export default function CheckoutPage() {
                     )}
                   </span>
                 </SummaryLine>
+                {line.service.whatsIncluded.length > 0 ? (
+                  <IncludedInlineNote>
+                    <strong>Included (₹0):</strong>{' '}
+                    {line.service.whatsIncluded
+                      .map(
+                        item =>
+                          `${item.label}${
+                            item.quantity ? ` (${item.quantity})` : ''
+                          }`,
+                      )
+                      .join(' · ')}
+                  </IncludedInlineNote>
+                ) : (
+                  <ScopeInlineNote>
+                    Included scope per listing description (₹0 extra)
+                  </ScopeInlineNote>
+                )}
                 {line.addons?.map(addon => (
-                  <div
-                    key={addon.addonId}
-                    style={{
-                      fontSize: '0.75rem',
-                      color: 'var(--color-text-secondary)',
-                      paddingLeft: '0.5rem',
-                    }}
-                  >
-                    + {addon.name} × {addon.quantity} (
+                  <ScopeInlineNote key={addon.addonId}>
+                    + Optional Add-on: {addon.name} × {addon.quantity} (+
                     {formatPrice(addon.unitPrice * addon.quantity)})
-                  </div>
+                  </ScopeInlineNote>
                 ))}
                 {line.customization ? (
-                  <div
-                    style={{
-                      fontSize: '0.75rem',
-                      color: 'var(--color-primary)',
-                      paddingLeft: '0.5rem',
-                    }}
-                  >
+                  <ColorInlineNote>
                     Colour Preview: {line.customization.combinationName}
-                  </div>
+                  </ColorInlineNote>
                 ) : null}
-              </div>
+              </LineSummaryGroup>
             ))}
             <SummaryLine>
               <span>{t('storefront.cartSubtotal')}</span>
@@ -313,23 +312,44 @@ export default function CheckoutPage() {
         >
           <ConfirmList>
             {checkout.lines.map(line => (
-              <ConfirmRow key={line.serviceSlug}>
-                <span>
-                  {line.service.title} × {line.quantity}
-                  {line.addons?.length
-                    ? ` (+${line.addons.length} extras)`
-                    : ''}
-                  {line.customization
-                    ? ` · ${line.customization.combinationName}`
-                    : ''}
-                </span>
-                <span>
-                  {formatPrice(
-                    line.service.price * line.quantity +
-                      addonsSubtotal(line.addons),
-                  )}
-                </span>
-              </ConfirmRow>
+              <LineSummaryGroup key={line.serviceSlug}>
+                <ConfirmRow style={{ borderBottom: 'none', paddingBottom: 2 }}>
+                  <span>
+                    {line.service.title} × {line.quantity}
+                    {line.addons?.length
+                      ? ` (+${line.addons.length} paid extras)`
+                      : ''}
+                    {line.customization
+                      ? ` · ${line.customization.combinationName}`
+                      : ''}
+                  </span>
+                  <span>
+                    {formatPrice(
+                      line.service.price * line.quantity +
+                        addonsSubtotal(line.addons),
+                    )}
+                  </span>
+                </ConfirmRow>
+                {line.service.whatsIncluded.length > 0 ? (
+                  <IncludedInlineNote>
+                    Included (₹0 extra):{' '}
+                    {line.service.whatsIncluded
+                      .map(
+                        item =>
+                          `${item.label}${
+                            item.quantity ? ` (${item.quantity})` : ''
+                          }`,
+                      )
+                      .join(', ')}
+                  </IncludedInlineNote>
+                ) : null}
+                {line.addons?.map(addon => (
+                  <ScopeInlineNote key={addon.addonId}>
+                    + Paid add-on: {addon.name} × {addon.quantity} (+
+                    {formatPrice(addon.unitPrice * addon.quantity)})
+                  </ScopeInlineNote>
+                ))}
+              </LineSummaryGroup>
             ))}
             <ConfirmRow>
               <span>{t('storefront.checkoutDate')}</span>

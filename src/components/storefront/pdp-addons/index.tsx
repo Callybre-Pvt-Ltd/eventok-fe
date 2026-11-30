@@ -79,7 +79,7 @@ export function PdpAddons({
       <Title>{t('storefront.addonsTitle')}</Title>
       <Subtitle>
         {interactive
-          ? 'Tick any extras to include them directly in your booking summary.'
+          ? 'Not included in base package — tick any optional extras to add their cost to your booking.'
           : t('storefront.addonsSubtitle')}
       </Subtitle>
       <List>

@@ -83,9 +83,12 @@ export default function CartPage() {
                         <LineDetailsBox>
                           {line.service.whatsIncluded.length > 0 ? (
                             <div>
-                              <strong>Includes:</strong>{' '}
+                              <strong>
+                                Included in base package (
+                                {line.service.whatsIncluded.length} items · ₹0
+                                extra):
+                              </strong>{' '}
                               {line.service.whatsIncluded
-                                .slice(0, 4)
                                 .map(
                                   item =>
                                     `${item.label}${
@@ -93,18 +96,20 @@ export default function CartPage() {
                                     }`,
                                 )
                                 .join(' · ')}
-                              {line.service.whatsIncluded.length > 4
-                                ? ` +${
-                                    line.service.whatsIncluded.length - 4
-                                  } more`
-                                : ''}
                             </div>
-                          ) : null}
+                          ) : (
+                            <div
+                              style={{ color: 'var(--color-text-secondary)' }}
+                            >
+                              Included scope as listed in service description
+                              (₹0 extra).
+                            </div>
+                          )}
 
                           {line.addons?.map(addon => (
                             <div key={addon.addonId}>
-                              <strong>Add-on:</strong> {addon.name} ×{' '}
-                              {addon.quantity} (
+                              <strong>Optional Add-on (extra):</strong>{' '}
+                              {addon.name} × {addon.quantity} (+
                               {formatPrice(addon.unitPrice * addon.quantity)})
                             </div>
                           ))}
