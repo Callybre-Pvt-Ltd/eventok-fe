@@ -349,6 +349,7 @@ export const catalogService = {
   async getBatchRecommendations(
     serviceIds: string[],
     limit = 8,
+    fallbackCategorySlug?: string,
   ): Promise<ServiceResponse<RecommendationItem[]>> {
     return wrap(async () => {
       if (!serviceIds.length) return [];
@@ -356,11 +357,27 @@ export const catalogService = {
         marketplaceService.getBatchRecommendations(serviceIds, limit),
         marketplaceService.listCategories(),
       ]);
-      if (recRes.error || !recRes.data) {
-        throw new Error(recRes.error ?? 'Failed to load recommendations');
+      if (!recRes.error && recRes.data && recRes.data.length > 0) {
+        const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
+        return recRes.data.map(item => toRecommendationItem(item, byId));
       }
-      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
-      return recRes.data.map(item => toRecommendationItem(item, byId));
+      const excluded = new Set(serviceIds);
+      const related = await catalogService.getRelated(
+        serviceIds[0],
+        fallbackCategorySlug,
+      );
+      return (related.data ?? [])
+        .filter(item => !excluded.has(item.id))
+        .slice(0, limit)
+        .map(item => ({
+          service: item,
+          categoryName: item.tags[0] ?? null,
+          categorySlug: item.categorySlug,
+          imageUrl: item.images[0] ?? null,
+          reason: 'Popular companion service for your celebration',
+          matchType: 'complementary',
+          compatibleWithSelection: true,
+        }));
     });
   },
 

@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StoreLayout } from '@/components/storefront/store-layout';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
 import { usePackageDetailPage } from './helper';
@@ -40,6 +41,7 @@ export default function PackageDetailPage() {
   const { t } = useTranslation();
   const {
     pkg,
+    recommendations,
     isLoading,
     error,
     eventDate,
@@ -160,6 +162,15 @@ export default function PackageDetailPage() {
             <Note>{t('storefront.packageBookNote')}</Note>
           </Aside>
         </Layout>
+
+        {recommendations.length > 0 ? (
+          <RecommendationStrip
+            title="Pair Extras With This Package"
+            subtitle="Customers booking bundles often add these complementary services"
+            items={recommendations}
+            showFilters
+          />
+        ) : null}
       </Page>
     </StoreLayout>
   );

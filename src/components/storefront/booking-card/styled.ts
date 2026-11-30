@@ -317,3 +317,51 @@ export const IncludedSummaryHead = styled.div`
     color: #4ade80;
   }
 `;
+
+export const UpsellAddonSection = styled.div`
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  display: grid;
+  gap: 0.55rem;
+`;
+
+export const UpsellAddonTitle = styled.div`
+  font-size: ${fontSizes.xs};
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+`;
+
+export const UpsellAddonRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: ${radii.sm};
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.xs};
+`;
+
+export const UpsellFooterWrap = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+`;
+
+export const UpsellTotalsText = styled.div`
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-secondary);
+
+  strong {
+    color: var(--color-text);
+    font-size: ${fontSizes.sm};
+  }
+`;

@@ -42,12 +42,18 @@ import {
   SwatchGroup,
   TrustItem,
   TrustRow,
+  UpsellAddonRow,
+  UpsellAddonSection,
+  UpsellAddonTitle,
+  UpsellFooterWrap,
+  UpsellTotalsText,
   WhatsAppButton,
 } from './styled';
 
 interface BookingCardProps {
   service: CatalogService;
   selectedAddons?: CartAddonSelection[];
+  onChangeAddons?: (next: CartAddonSelection[]) => void;
   customization?: ImageCustomizationSelection;
   recommendations?: RecommendationItem[];
 }
@@ -55,6 +61,7 @@ interface BookingCardProps {
 export function BookingCard({
   service,
   selectedAddons = [],
+  onChangeAddons,
   customization,
   recommendations = [],
 }: BookingCardProps) {
@@ -64,6 +71,7 @@ export function BookingCard({
     selectedAddons,
     customization,
     recommendations,
+    onChangeAddons,
   );
 
   return (
@@ -235,24 +243,75 @@ export function BookingCard({
         width={820}
         title="Make Your Event Even Better ✨"
         footer={
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <Button onClick={card.closeUpsell}>Keep Editing</Button>
-            <Button type="primary" onClick={card.continueFromUpsell}>
-              Continue to Booking
-            </Button>
-          </div>
+          <UpsellFooterWrap>
+            <UpsellTotalsText>
+              <strong>{card.cartItemCount}</strong> service(s) in cart · Base +
+              selected extras: <strong>{card.price}</strong>
+            </UpsellTotalsText>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Button onClick={card.closeUpsell}>Keep Editing</Button>
+              <Button type="primary" onClick={card.continueFromUpsell}>
+                Continue to Booking
+              </Button>
+            </div>
+          </UpsellFooterWrap>
         }
       >
         <p
-          style={{ margin: '0 0 0.5rem', color: 'var(--color-text-secondary)' }}
+          style={{
+            margin: '0 0 0.75rem',
+            color: 'var(--color-text-secondary)',
+          }}
         >
-          Added to your cart! Customers who book{' '}
-          <strong>{service.title}</strong> often pair it with these
-          complementary items:
+          Added <strong>{service.title}</strong> to your cart! Customers booking
+          this setup frequently pair it with these complementary extras:
         </p>
+
+        {card.upsellAddons.length > 0 ? (
+          <UpsellAddonSection>
+            <UpsellAddonTitle>
+              Same Provider Optional Add-ons (0% Commission)
+            </UpsellAddonTitle>
+            {card.upsellAddons.map(addon => {
+              const picked = card.selectedAddons.some(
+                a => a.addonId === addon.id,
+              );
+              const addonPrice = formatPrice(Number(addon.price) || 0);
+              return (
+                <UpsellAddonRow key={addon.id}>
+                  <div>
+                    <strong>{addon.name}</strong>
+                    {addon.description ? (
+                      <div style={{ color: 'var(--color-text-secondary)' }}>
+                        {addon.description}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                  >
+                    <strong>+ {addonPrice}</strong>
+                    <Button
+                      size="small"
+                      type={picked ? 'default' : 'primary'}
+                      onClick={() => card.toggleUpsellAddon(addon)}
+                    >
+                      {picked ? '✓ Added' : '+ Add'}
+                    </Button>
+                  </div>
+                </UpsellAddonRow>
+              );
+            })}
+          </UpsellAddonSection>
+        ) : null}
+
         <RecommendationStrip
-          title=""
-          items={recommendations.slice(0, 4)}
+          title={
+            card.upsellRecs.length > 0
+              ? 'Recommended Complementary Services'
+              : ''
+          }
+          items={card.upsellRecs}
           compact
         />
       </Modal>

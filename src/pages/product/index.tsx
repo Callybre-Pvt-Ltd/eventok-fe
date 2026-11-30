@@ -166,6 +166,7 @@ export default function ProductPage() {
               title={t('storefront.pdpRelated')}
               subtitle={t('storefront.pdpRelatedSubtitle')}
               items={recommendations}
+              showFilters
             />
           </div>
 
@@ -173,6 +174,7 @@ export default function ProductPage() {
             <BookingCard
               service={service}
               selectedAddons={selectedAddons}
+              onChangeAddons={setSelectedAddons}
               customization={customization}
               recommendations={recommendations}
             />

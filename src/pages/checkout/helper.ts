@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -190,11 +190,19 @@ export function useCheckoutPage() {
   }, [basket, form.eventDate, lines, session]);
 
   const serviceIds = lines.map(l => l.service.id);
+  const firstCategorySlug = lines[0]?.service.categorySlug;
   const { data: rawRecommendations } = useQuery({
     queryKey: ['storefront', 'checkout-recommendations', serviceIds],
     queryFn: async () =>
-      (await catalogService.getBatchRecommendations(serviceIds, 4)).data ?? [],
+      (
+        await catalogService.getBatchRecommendations(
+          serviceIds,
+          4,
+          firstCategorySlug,
+        )
+      ).data ?? [],
     enabled: serviceIds.length > 0,
+    placeholderData: keepPreviousData,
   });
   const recommendations = (rawRecommendations ?? []).filter(
     rec => !basket.cart.some(line => line.serviceSlug === rec.service.slug),

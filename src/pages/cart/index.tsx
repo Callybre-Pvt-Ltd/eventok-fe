@@ -220,6 +220,7 @@ export default function CartPage() {
             title="Pair With Your Order"
             subtitle="Complete your celebration with complementary items & extras tailored to your cart"
             items={cart.recommendations}
+            showFilters
           />
         ) : null}
       </Page>

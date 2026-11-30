@@ -192,3 +192,31 @@ test('included items add zero extra charge and stay separate from paid add-ons i
   assert.strictEqual(withEmptyIncludedAndPaidAddons.dueNow, 4000);
   assert.strictEqual(withEmptyIncludedAndPaidAddons.dueLater, 16000);
 });
+
+test("Domino's-style recommendation additions increase cart order value accurately", () => {
+  const cakeCompanion = {
+    service: { price: 1800, originalPrice: 1800, whatsIncluded: [] },
+    quantity: 1,
+    addons: [],
+  };
+  const balloonArchBase = {
+    service: { price: 6500, originalPrice: 6500, whatsIncluded: [] },
+    quantity: 1,
+    addons: [
+      {
+        addonId: 'led-1',
+        name: 'LED Happy Birthday Sign',
+        unitPrice: 900,
+        quantity: 1,
+      },
+    ],
+  };
+
+  const baseTotals = cartTotals([balloonArchBase]);
+  const bundledTotals = cartTotals([balloonArchBase, cakeCompanion]);
+
+  assert.strictEqual(baseTotals.subtotal, 7400);
+  assert.strictEqual(bundledTotals.subtotal, 9200);
+  assert.strictEqual(bundledTotals.dueNow, 1840);
+  assert.strictEqual(bundledTotals.dueLater, 7360);
+});

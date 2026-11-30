@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services';
 import { useBasket } from '@/hooks/storefront/use-basket';
 import type { CatalogService } from '@/types/catalog';
@@ -12,6 +12,7 @@ export function useCartLines() {
     queryKey: ['storefront', 'cart-services', slugs],
     queryFn: () => catalogService.getManyBySlug(slugs),
     enabled: slugs.length > 0,
+    placeholderData: keepPreviousData,
   });
 
   const services: CatalogService[] = data ?? [];

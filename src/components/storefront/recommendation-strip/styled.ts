@@ -36,6 +36,31 @@ export const Subheading = styled.p`
   }
 `;
 
+export const FilterChips = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+`;
+
+export const FilterChip = styled.button<{ $active: boolean }>`
+  padding: 0.3rem 0.75rem;
+  border-radius: ${radii.full};
+  border: 1px solid
+    ${({ $active }) => ($active ? brandColors.pink500 : 'var(--color-border)')};
+  background: ${({ $active }) =>
+    $active ? brandColors.pink500 : 'var(--color-surface)'};
+  color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-text)')};
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: ${brandColors.pink500};
+  }
+`;
+
 export const Grid = styled.div<{ $compact?: boolean }>`
   display: grid;
   grid-template-columns: repeat(
