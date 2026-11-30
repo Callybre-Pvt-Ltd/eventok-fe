@@ -12,6 +12,12 @@ export interface ApiCategory {
   service_count: number;
 }
 
+export interface ApiIncludedItem {
+  name: string;
+  quantity?: string | null;
+  category?: string | null;
+}
+
 export interface ApiService {
   id: string;
   category_id: string;
@@ -24,6 +30,7 @@ export interface ApiService {
   created_at: string;
   vendor_id?: string;
   whats_included?: string[];
+  included_items?: ApiIncludedItem[];
   good_to_know?: string[];
   cancellation_policy?: string[];
 }
@@ -33,7 +40,35 @@ export interface ApiServiceImage {
   service_id: string;
   display_order: number;
   image_url: string;
+  is_color_customizable?: boolean;
+  customizable_elements?: string[];
   created_at: string;
+}
+
+export interface ApiColorSelection {
+  object_name: string;
+  colors: string[];
+  color_names: string[];
+}
+
+export interface ApiImageRecolorResponse {
+  preview_url: string | null;
+  image_base64: string | null;
+  ai_powered: boolean;
+  provider: string;
+  cached: boolean;
+  disclaimer: string;
+  selections: ApiColorSelection[];
+}
+
+export interface ApiRecommendationItem {
+  service: ApiService;
+  category_name: string | null;
+  category_slug: string | null;
+  image_url: string | null;
+  reason: string;
+  match_type: string;
+  compatible_with_selection: boolean;
 }
 
 export interface ApiServiceAddon {
@@ -110,7 +145,8 @@ export const toDiscoveryCard = (
   category?: Pick<ApiCategory, 'id' | 'name' | 'slug'> | null,
   images: string[] = [],
 ): DiscoveryVendor => {
-  const price = Number(service.starting_price) || 0;
+  const price =
+    Number(service.customer_price) || Number(service.starting_price) || 0;
   const categoryName = category?.name;
   return {
     id: service.id,
@@ -175,14 +211,67 @@ async function fetchCategories(): Promise<ApiCategory[]> {
   return categoriesInflight;
 }
 
+/** Full image metadata records (including colour customization flags); returns [] on failure. */
+const fetchServiceImageMedia = (id: string): Promise<ApiServiceImage[]> =>
+  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, {
+    auth: false,
+  }).catch(() => []);
+
 /** Image URLs of one service; a failed lookup just means no photos. */
 const fetchServiceImages = (id: string): Promise<string[]> =>
-  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, { auth: false })
-    .then(imgs => imgs.map(i => i.image_url))
-    .catch(() => []);
+  fetchServiceImageMedia(id).then(imgs => imgs.map(i => i.image_url));
 
 export const marketplaceService = {
   listServiceImages: fetchServiceImages,
+  listServiceImageMedia: fetchServiceImageMedia,
+
+  async recolorServiceImage(
+    serviceId: string,
+    imageId: string,
+    payload: {
+      selections: ApiColorSelection[];
+      combination_name?: string;
+    },
+  ): Promise<ServiceResponse<ApiImageRecolorResponse>> {
+    return wrap(() =>
+      apiRequest<ApiImageRecolorResponse>(
+        `/services/${serviceId}/images/${imageId}/recolor`,
+        {
+          method: 'POST',
+          auth: false,
+          body: payload,
+        },
+      ),
+    );
+  },
+
+  async getServiceRecommendations(
+    serviceId: string,
+    limit = 8,
+  ): Promise<ServiceResponse<ApiRecommendationItem[]>> {
+    return wrap(() =>
+      apiRequest<ApiRecommendationItem[]>(
+        `/services/${serviceId}/recommendations`,
+        {
+          auth: false,
+          query: { limit },
+        },
+      ),
+    );
+  },
+
+  async getBatchRecommendations(
+    serviceIds: string[],
+    limit = 8,
+  ): Promise<ServiceResponse<ApiRecommendationItem[]>> {
+    return wrap(() =>
+      apiRequest<ApiRecommendationItem[]>('/services/recommendations', {
+        method: 'POST',
+        auth: false,
+        body: { service_ids: serviceIds, limit },
+      }),
+    );
+  },
 
   async listCategories(): Promise<ServiceResponse<ApiCategory[]>> {
     return wrap(async () => fetchCategories());
@@ -266,18 +355,24 @@ export const marketplaceService = {
 
   async getService(
     id: string,
-  ): Promise<ServiceResponse<DiscoveryVendor & { raw: ApiService }>> {
+  ): Promise<
+    ServiceResponse<
+      DiscoveryVendor & { raw: ApiService; imageMedia: ApiServiceImage[] }
+    >
+  > {
     return wrap(async () => {
       // Independent requests: fetch them together instead of one after another.
-      const [service, categories, images] = await Promise.all([
+      const [service, categories, imageMedia] = await Promise.all([
         apiRequest<ApiService>(`/services/${id}`, { auth: false }),
         fetchCategories(),
-        fetchServiceImages(id),
+        fetchServiceImageMedia(id),
       ]);
+      const images = imageMedia.map(img => img.image_url);
       const cat = categories.find(c => c.id === service.category_id);
       return {
         ...toDiscoveryCard(service, cat ?? null, images),
         raw: service,
+        imageMedia,
       };
     });
   },

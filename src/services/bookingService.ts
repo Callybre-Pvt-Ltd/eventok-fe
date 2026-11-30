@@ -41,6 +41,7 @@ export interface ApiBooking {
     unit_price: string;
     quantity: number;
   }[];
+  customizations?: Record<string, unknown> | null;
   status: string;
   created_at: string;
   /** Server-side enrichment: what was booked, plus the parties where the API reveals them. */
@@ -236,6 +237,7 @@ const mapApiBooking = (
     commissionAmount: booking.commission_amount ?? null,
     advanceAmount: booking.advance_amount ?? null,
     addonSelections: booking.addon_selections ?? [],
+    customizations: booking.customizations ?? null,
   };
 };
 
@@ -590,6 +592,7 @@ export const bookingService = {
     package_id?: string;
     booking_date: string;
     addons?: { addon_id: string; quantity: number }[];
+    customizations?: Record<string, unknown>;
   }): Promise<ServiceResponse<Booking>> {
     return wrap(async () => {
       const booking = await apiRequest<ApiBooking>('/bookings/direct', {

@@ -249,3 +249,41 @@ export const PartnerNote = styled.p`
     color: var(--color-text-muted);
   }
 `;
+
+export const SelectionBox = styled.div`
+  padding: 0.75rem;
+  border-radius: ${radii.md};
+  border: 1px solid ${brandColors.gray200};
+  background: ${brandColors.cream};
+  display: grid;
+  gap: 0.45rem;
+  font-size: ${fontSizes.xs};
+
+  [data-theme='dark'] & {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+`;
+
+export const SelectionRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--color-text);
+`;
+
+export const SwatchGroup = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+`;
+
+export const SwatchDot = styled.span<{ $color: string }>`
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  display: inline-block;
+`;

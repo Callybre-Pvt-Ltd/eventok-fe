@@ -1,11 +1,13 @@
-import { ArrowRight, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Minus, Palette, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import { formatPrice } from '@/utils/storefront/pricing';
+import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useCartPage } from './helper';
 import {
   CheckoutButton,
+  ColorBadgeRow,
   CouponButton,
   CouponInput,
   CouponRow,
@@ -14,6 +16,7 @@ import {
   Layout,
   LineBody,
   LineCard,
+  LineDetailsBox,
   LineFoot,
   LineImage,
   LineMeta,
@@ -29,6 +32,7 @@ import {
   Summary,
   SummaryRow,
   SummaryTitle,
+  SwatchMini,
   Title,
 } from './styled';
 
@@ -51,64 +55,122 @@ export default function CartPage() {
         ) : (
           <Layout>
             <Lines>
-              {cart.lines.map(line => (
-                <LineCard key={line.serviceSlug}>
-                  <LineImage
-                    src={line.service.images[0]}
-                    alt={line.service.title}
-                  />
-                  <LineBody>
-                    <LineTitle to={`/product/${line.serviceSlug}`}>
-                      {line.service.title}
-                    </LineTitle>
-                    <LineMeta>
-                      {t('storefront.cartDueNow')}:{' '}
-                      {formatPrice(line.service.bookingAmount * line.quantity)}
-                    </LineMeta>
-                    <LineFoot>
-                      <Stepper>
-                        <StepButton
+              {cart.lines.map(line => {
+                const lineExtraCost = addonsSubtotal(line.addons);
+                const lineTotal =
+                  line.service.price * line.quantity + lineExtraCost;
+                const lineAdvance = Math.round(lineTotal * 0.2);
+                const lineImg =
+                  line.customization?.previewUrl || line.service.images[0];
+
+                return (
+                  <LineCard key={line.serviceSlug}>
+                    <LineImage src={lineImg} alt={line.service.title} />
+                    <LineBody>
+                      <LineTitle to={`/product/${line.serviceSlug}`}>
+                        {line.service.title}
+                      </LineTitle>
+                      <LineMeta>
+                        {t('storefront.cartDueNow')}: {formatPrice(lineAdvance)}
+                        {line.service.whatsIncluded.length > 0
+                          ? ` · ${line.service.whatsIncluded.length} included items`
+                          : ''}
+                      </LineMeta>
+
+                      {line.service.whatsIncluded.length > 0 ||
+                      (line.addons && line.addons.length > 0) ||
+                      line.customization ? (
+                        <LineDetailsBox>
+                          {line.service.whatsIncluded.length > 0 ? (
+                            <div>
+                              <strong>Includes:</strong>{' '}
+                              {line.service.whatsIncluded
+                                .slice(0, 4)
+                                .map(
+                                  item =>
+                                    `${item.label}${
+                                      item.quantity ? ` (${item.quantity})` : ''
+                                    }`,
+                                )
+                                .join(' · ')}
+                              {line.service.whatsIncluded.length > 4
+                                ? ` +${
+                                    line.service.whatsIncluded.length - 4
+                                  } more`
+                                : ''}
+                            </div>
+                          ) : null}
+
+                          {line.addons?.map(addon => (
+                            <div key={addon.addonId}>
+                              <strong>Add-on:</strong> {addon.name} ×{' '}
+                              {addon.quantity} (
+                              {formatPrice(addon.unitPrice * addon.quantity)})
+                            </div>
+                          ))}
+
+                          {line.customization ? (
+                            <ColorBadgeRow>
+                              <Palette size={12} color="#e91e8c" />
+                              <span>
+                                Colour Preview:{' '}
+                                <strong>
+                                  {line.customization.combinationName}
+                                </strong>
+                              </span>
+                              {(
+                                line.customization.selections[0]?.colors ?? []
+                              ).map(hex => (
+                                <SwatchMini key={hex} $color={hex} />
+                              ))}
+                            </ColorBadgeRow>
+                          ) : null}
+                        </LineDetailsBox>
+                      ) : null}
+
+                      <LineFoot>
+                        <Stepper>
+                          <StepButton
+                            type="button"
+                            onClick={() =>
+                              cart.basket.setQuantity(
+                                line.serviceSlug,
+                                line.quantity - 1,
+                              )
+                            }
+                            aria-label={t('storefront.cartQuantity')}
+                          >
+                            <Minus size={14} />
+                          </StepButton>
+                          <Quantity>{line.quantity}</Quantity>
+                          <StepButton
+                            type="button"
+                            onClick={() =>
+                              cart.basket.setQuantity(
+                                line.serviceSlug,
+                                line.quantity + 1,
+                              )
+                            }
+                            aria-label={t('storefront.cartQuantity')}
+                          >
+                            <Plus size={14} />
+                          </StepButton>
+                        </Stepper>
+                        <LinePrice>{formatPrice(lineTotal)}</LinePrice>
+                        <RemoveButton
                           type="button"
                           onClick={() =>
-                            cart.basket.setQuantity(
-                              line.serviceSlug,
-                              line.quantity - 1,
-                            )
+                            cart.basket.removeFromCart(line.serviceSlug)
                           }
-                          aria-label={t('storefront.cartQuantity')}
+                          aria-label={t('storefront.cartRemove')}
                         >
-                          <Minus size={14} />
-                        </StepButton>
-                        <Quantity>{line.quantity}</Quantity>
-                        <StepButton
-                          type="button"
-                          onClick={() =>
-                            cart.basket.setQuantity(
-                              line.serviceSlug,
-                              line.quantity + 1,
-                            )
-                          }
-                          aria-label={t('storefront.cartQuantity')}
-                        >
-                          <Plus size={14} />
-                        </StepButton>
-                      </Stepper>
-                      <LinePrice>
-                        {formatPrice(line.service.price * line.quantity)}
-                      </LinePrice>
-                      <RemoveButton
-                        type="button"
-                        onClick={() =>
-                          cart.basket.removeFromCart(line.serviceSlug)
-                        }
-                        aria-label={t('storefront.cartRemove')}
-                      >
-                        <Trash2 size={16} />
-                      </RemoveButton>
-                    </LineFoot>
-                  </LineBody>
-                </LineCard>
-              ))}
+                          <Trash2 size={16} />
+                        </RemoveButton>
+                      </LineFoot>
+                    </LineBody>
+                  </LineCard>
+                );
+              })}
             </Lines>
 
             <Summary>
@@ -147,6 +209,14 @@ export default function CartPage() {
             </Summary>
           </Layout>
         )}
+
+        {cart.lines.length > 0 && cart.recommendations.length > 0 ? (
+          <RecommendationStrip
+            title="Pair With Your Order"
+            subtitle="Complete your celebration with complementary items & extras tailored to your cart"
+            items={cart.recommendations}
+          />
+        ) : null}
       </Page>
     </StoreLayout>
   );

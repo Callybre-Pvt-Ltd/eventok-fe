@@ -1,13 +1,22 @@
+import { Button, Modal } from 'antd';
 import {
   CalendarDays,
   MessageCircle,
+  Palette,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Zap,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { CatalogService } from '@/types/catalog';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
+import type {
+  CartAddonSelection,
+  CatalogService,
+  ImageCustomizationSelection,
+  RecommendationItem,
+} from '@/types/catalog';
+import { formatPrice } from '@/utils/storefront/pricing';
 import { useBookingCard } from './helper';
 import {
   Callout,
@@ -24,21 +33,79 @@ import {
   PrimaryButton,
   Radio,
   SecondaryButton,
+  SelectionBox,
+  SelectionRow,
+  SwatchDot,
+  SwatchGroup,
   TrustItem,
   TrustRow,
   WhatsAppButton,
 } from './styled';
 
-export function BookingCard({ service }: { service: CatalogService }) {
+interface BookingCardProps {
+  service: CatalogService;
+  selectedAddons?: CartAddonSelection[];
+  customization?: ImageCustomizationSelection;
+  recommendations?: RecommendationItem[];
+}
+
+export function BookingCard({
+  service,
+  selectedAddons = [],
+  customization,
+  recommendations = [],
+}: BookingCardProps) {
   const { t } = useTranslation();
-  const card = useBookingCard(service);
+  const card = useBookingCard(
+    service,
+    selectedAddons,
+    customization,
+    recommendations,
+  );
 
   return (
     <Card>
       <div>
         <Label>{t('storefront.pdpTotalPrice')}</Label>
         <Price>{card.price}</Price>
+        {card.addonsTotal > 0 ? (
+          <div
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            Base {card.basePrice} + Add-ons {card.addonsPrice}
+          </div>
+        ) : null}
       </div>
+
+      {selectedAddons.length > 0 || customization ? (
+        <SelectionBox>
+          {selectedAddons.map(addon => (
+            <SelectionRow key={addon.addonId}>
+              <span>
+                + {addon.name} × {addon.quantity}
+              </span>
+              <strong>{formatPrice(addon.unitPrice * addon.quantity)}</strong>
+            </SelectionRow>
+          ))}
+          {customization ? (
+            <SelectionRow>
+              <span
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <Palette size={12} /> {customization.combinationName}
+              </span>
+              <SwatchGroup>
+                {(customization.selections[0]?.colors ?? []).map(hex => (
+                  <SwatchDot key={hex} $color={hex} />
+                ))}
+              </SwatchGroup>
+            </SelectionRow>
+          ) : null}
+        </SelectionBox>
+      ) : null}
 
       <Label>{t('storefront.pdpPaymentMethod')}</Label>
 
@@ -106,6 +173,34 @@ export function BookingCard({ service }: { service: CatalogService }) {
       </TrustRow>
 
       <PartnerNote>{t('storefront.pdpPartnerNote')}</PartnerNote>
+
+      <Modal
+        open={Boolean(card.upsellDestination)}
+        onCancel={card.closeUpsell}
+        width={820}
+        title="Make Your Event Even Better ✨"
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button onClick={card.closeUpsell}>Keep Editing</Button>
+            <Button type="primary" onClick={card.continueFromUpsell}>
+              Continue to Booking
+            </Button>
+          </div>
+        }
+      >
+        <p
+          style={{ margin: '0 0 0.5rem', color: 'var(--color-text-secondary)' }}
+        >
+          Added to your cart! Customers who book{' '}
+          <strong>{service.title}</strong> often pair it with these
+          complementary items:
+        </p>
+        <RecommendationStrip
+          title=""
+          items={recommendations.slice(0, 4)}
+          compact
+        />
+      </Modal>
     </Card>
   );
 }

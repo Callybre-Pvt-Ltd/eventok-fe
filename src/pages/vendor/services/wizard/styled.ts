@@ -451,22 +451,60 @@ export const UploadZone = styled.label`
 
 export const PhotoGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
   gap: 1rem;
+`;
+
+export const PhotoCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  border-radius: ${radii.md};
+  overflow: hidden;
+  border: 1px solid ${brandColors.gray200};
+  background: ${brandColors.white};
+
+  [data-theme='dark'] & {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
 `;
 
 export const PhotoTile = styled.div`
   position: relative;
   aspect-ratio: 1;
-  border-radius: ${radii.md};
   overflow: hidden;
-  border: 1px solid ${brandColors.gray200};
   background: ${brandColors.ink900};
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+`;
+
+export const PhotoMetaPanel = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem 0.65rem;
+  border-top: 1px solid ${brandColors.gray100};
+
+  [data-theme='dark'] & {
+    border-top-color: var(--color-border);
+  }
+`;
+
+export const PhotoMetaRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: ${fontSizes.xs};
+  font-weight: ${fontWeight.body};
+  color: ${brandColors.chocolate};
+
+  [data-theme='dark'] & {
+    color: var(--color-text);
   }
 `;
 
@@ -734,5 +772,120 @@ export const PriceInputWrap = styled.div`
     font-size: ${fontSizes.xxl};
     font-weight: ${fontWeight.bold};
     height: 3rem;
+  }
+`;
+
+export const IncludedBuilderWrap = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+export const PresetGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`;
+
+export const PresetGroupLabel = styled.span`
+  font-size: ${fontSizes.xs};
+  font-weight: ${fontWeight.bold};
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: ${brandColors.gray600};
+
+  [data-theme='dark'] & {
+    color: var(--color-text-secondary);
+  }
+`;
+
+export const PresetChipGrid = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+`;
+
+export const PresetChip = styled.button<{ $added?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: ${radii.full};
+  border: 1px solid
+    ${({ $added }) => ($added ? brandColors.pink500 : brandColors.gray200)};
+  background: ${({ $added }) =>
+    $added ? brandColors.pink50 : brandColors.white};
+  color: ${({ $added }) => ($added ? brandColors.pink500 : brandColors.ink900)};
+  font-size: ${fontSizes.xs};
+  font-weight: ${fontWeight.body};
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+
+  &:hover {
+    border-color: ${brandColors.pink500};
+  }
+
+  [data-theme='dark'] & {
+    background: ${({ $added }) =>
+      $added ? 'rgba(233, 30, 140, 0.15)' : 'var(--color-surface-elevated)'};
+    border-color: ${({ $added }) =>
+      $added ? 'var(--color-primary)' : 'var(--color-border)'};
+    color: ${({ $added }) =>
+      $added ? 'var(--color-primary)' : 'var(--color-text)'};
+  }
+`;
+
+export const AddItemForm = styled.div`
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.8fr) minmax(7rem, 0.9fr) minmax(8.5rem, 1fr)
+    auto;
+  gap: 0.55rem;
+  align-items: center;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const StructuredItemList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`;
+
+export const StructuredItemRow = styled.div`
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(6.5rem, 9rem) auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  border-radius: ${radii.md};
+  border: 1px solid ${brandColors.gray200};
+  background: ${brandColors.cream};
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  [data-theme='dark'] & {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border);
+  }
+`;
+
+export const ItemCatTag = styled.span`
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: ${radii.full};
+  background: ${brandColors.pink50};
+  color: ${brandColors.pink500};
+  font-size: 0.6875rem;
+  font-weight: ${fontWeight.bold};
+  white-space: nowrap;
+
+  [data-theme='dark'] & {
+    background: rgba(233, 30, 140, 0.16);
   }
 `;

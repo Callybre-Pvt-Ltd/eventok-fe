@@ -471,6 +471,147 @@ export default function VendorBookingsPage() {
               </div>
             </DrawerSection>
 
+            {selectedBooking.addonSelections &&
+            selectedBooking.addonSelections.length > 0 ? (
+              <DrawerSection>
+                <DrawerLabel>Selected Customer Add-ons</DrawerLabel>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem',
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  {selectedBooking.addonSelections.map(addon => (
+                    <div
+                      key={addon.addon_id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>
+                        {addon.name} × {addon.quantity}
+                      </span>
+                      <strong>
+                        ₹
+                        {(
+                          Number(addon.unit_price) * addon.quantity
+                        ).toLocaleString('en-IN')}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              </DrawerSection>
+            ) : null}
+
+            {selectedBooking.customizations &&
+            Array.isArray(
+              (selectedBooking.customizations as { selections?: unknown[] })
+                .selections,
+            ) ? (
+              <DrawerSection>
+                <DrawerLabel>Customer Colour Preview Request</DrawerLabel>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.5rem',
+                    fontSize: '0.825rem',
+                  }}
+                >
+                  {(
+                    selectedBooking.customizations as {
+                      combinationName?: string;
+                    }
+                  ).combinationName ? (
+                    <div>
+                      Palette:{' '}
+                      <strong>
+                        {
+                          (
+                            selectedBooking.customizations as {
+                              combinationName?: string;
+                            }
+                          ).combinationName
+                        }
+                      </strong>
+                    </div>
+                  ) : null}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    {(
+                      selectedBooking.customizations as {
+                        selections: {
+                          objectName: string;
+                          colors?: string[];
+                          colorNames?: string[];
+                        }[];
+                      }
+                    ).selections.map((sel, idx) => (
+                      <Tag
+                        key={`${sel.objectName}-${idx}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          margin: 0,
+                        }}
+                      >
+                        {(sel.colors ?? []).map(hex => (
+                          <span
+                            key={hex}
+                            style={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: '50%',
+                              background: hex,
+                              border: '1px solid rgba(0,0,0,0.2)',
+                              display: 'inline-block',
+                            }}
+                          />
+                        ))}
+                        <span>
+                          {sel.objectName}:{' '}
+                          {(sel.colorNames ?? sel.colors ?? []).join(' & ')}
+                        </span>
+                      </Tag>
+                    ))}
+                  </div>
+                  {(selectedBooking.customizations as { previewUrl?: string })
+                    .previewUrl ? (
+                    <img
+                      src={
+                        (
+                          selectedBooking.customizations as {
+                            previewUrl: string;
+                          }
+                        ).previewUrl
+                      }
+                      alt="Customer customized decoration preview"
+                      style={{
+                        width: '100%',
+                        maxHeight: '10rem',
+                        objectFit: 'cover',
+                        borderRadius: '0.5rem',
+                        border: '1px solid rgba(148,163,184,0.35)',
+                      }}
+                    />
+                  ) : null}
+                  <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Visual preview submitted by customer — please confirm final
+                    material & colour shade availability.
+                  </div>
+                </div>
+              </DrawerSection>
+            ) : null}
+
             {selectedBooking.status === 'rejected' && (
               <DrawerSection>
                 <DrawerLabel>Refund Lifecycle</DrawerLabel>

@@ -50,6 +50,11 @@ interface ApiService {
   status: string;
   created_at: string;
   whats_included?: string[];
+  included_items?: {
+    name: string;
+    quantity?: string | null;
+    category?: string | null;
+  }[];
   good_to_know?: string[];
   cancellation_policy?: string[];
 }
@@ -225,6 +230,11 @@ export const vendorService = {
       description?: string;
       starting_price: number;
       whats_included?: string[];
+      included_items?: {
+        name: string;
+        quantity?: string | null;
+        category?: string | null;
+      }[];
       good_to_know?: string[];
       cancellation_policy?: string[];
     },
@@ -246,6 +256,11 @@ export const vendorService = {
       status?: string;
       category_id?: string;
       whats_included?: string[];
+      included_items?: {
+        name: string;
+        quantity?: string | null;
+        category?: string | null;
+      }[];
       good_to_know?: string[];
       cancellation_policy?: string[];
     },
@@ -279,16 +294,51 @@ export const vendorService = {
     });
   },
 
-  async listServiceImages(
-    serviceId: string,
-  ): Promise<
-    ServiceResponse<{ id: string; image_url: string; display_order: number }[]>
+  async listServiceImages(serviceId: string): Promise<
+    ServiceResponse<
+      {
+        id: string;
+        image_url: string;
+        display_order: number;
+        is_color_customizable?: boolean;
+        customizable_elements?: string[];
+      }[]
+    >
   > {
     return wrap(() =>
-      apiRequest<{ id: string; image_url: string; display_order: number }[]>(
-        `/services/${serviceId}/images`,
-        { auth: true },
-      ),
+      apiRequest<
+        {
+          id: string;
+          image_url: string;
+          display_order: number;
+          is_color_customizable?: boolean;
+          customizable_elements?: string[];
+        }[]
+      >(`/services/${serviceId}/images`, { auth: true }),
+    );
+  },
+
+  async updateServiceImage(
+    serviceId: string,
+    imageId: string,
+    payload: {
+      is_color_customizable?: boolean;
+      customizable_elements?: string[];
+    },
+  ): Promise<
+    ServiceResponse<{
+      id: string;
+      image_url: string;
+      display_order: number;
+      is_color_customizable: boolean;
+      customizable_elements: string[];
+    }>
+  > {
+    return wrap(() =>
+      apiRequest(`/services/${serviceId}/images/${imageId}`, {
+        method: 'PATCH',
+        body: payload,
+      }),
     );
   },
 

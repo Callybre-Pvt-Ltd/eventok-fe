@@ -4,7 +4,8 @@ import { CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import { formatPrice } from '@/utils/storefront/pricing';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
+import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useCheckoutPage } from './helper';
 import {
   BookingId,
@@ -210,12 +211,52 @@ export default function CheckoutPage() {
               <span>{t('storefront.cartSummary')}</span>
             </SummaryStrong>
             {checkout.lines.map(line => (
-              <SummaryLine key={line.serviceSlug}>
-                <span>
-                  {line.service.title} × {line.quantity}
-                </span>
-                <span>{formatPrice(line.service.price * line.quantity)}</span>
-              </SummaryLine>
+              <div
+                key={line.serviceSlug}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.2rem',
+                  paddingBottom: '0.45rem',
+                  borderBottom: '1px solid var(--color-border)',
+                }}
+              >
+                <SummaryLine>
+                  <span>
+                    {line.service.title} × {line.quantity}
+                  </span>
+                  <span>
+                    {formatPrice(
+                      line.service.price * line.quantity +
+                        addonsSubtotal(line.addons),
+                    )}
+                  </span>
+                </SummaryLine>
+                {line.addons?.map(addon => (
+                  <div
+                    key={addon.addonId}
+                    style={{
+                      fontSize: '0.75rem',
+                      color: 'var(--color-text-secondary)',
+                      paddingLeft: '0.5rem',
+                    }}
+                  >
+                    + {addon.name} × {addon.quantity} (
+                    {formatPrice(addon.unitPrice * addon.quantity)})
+                  </div>
+                ))}
+                {line.customization ? (
+                  <div
+                    style={{
+                      fontSize: '0.75rem',
+                      color: 'var(--color-primary)',
+                      paddingLeft: '0.5rem',
+                    }}
+                  >
+                    Colour Preview: {line.customization.combinationName}
+                  </div>
+                ) : null}
+              </div>
             ))}
             <SummaryLine>
               <span>{t('storefront.cartSubtotal')}</span>
@@ -229,6 +270,9 @@ export default function CheckoutPage() {
               <span>{t('storefront.cartDueLater')}</span>
               <span>{formatPrice(checkout.totals.dueLater)}</span>
             </SummaryLine>
+            {checkout.lines.some(l => Boolean(l.customization)) ? (
+              <PrivacyNote>{t('storefront.pdpColorDisclaimer')}</PrivacyNote>
+            ) : null}
             <PayButton
               type="submit"
               onClick={checkout.submit}
@@ -248,6 +292,15 @@ export default function CheckoutPage() {
           </Summary>
         </Layout>
 
+        {checkout.recommendations.length > 0 ? (
+          <RecommendationStrip
+            title="Quick Add Complementary Services"
+            subtitle="Customers ordering similar setups often include these extras"
+            items={checkout.recommendations}
+            compact
+          />
+        ) : null}
+
         <Modal
           open={checkout.confirming}
           title={t('storefront.checkoutConfirmTitle')}
@@ -263,8 +316,19 @@ export default function CheckoutPage() {
               <ConfirmRow key={line.serviceSlug}>
                 <span>
                   {line.service.title} × {line.quantity}
+                  {line.addons?.length
+                    ? ` (+${line.addons.length} extras)`
+                    : ''}
+                  {line.customization
+                    ? ` · ${line.customization.combinationName}`
+                    : ''}
                 </span>
-                <span>{formatPrice(line.service.price * line.quantity)}</span>
+                <span>
+                  {formatPrice(
+                    line.service.price * line.quantity +
+                      addonsSubtotal(line.addons),
+                  )}
+                </span>
               </ConfirmRow>
             ))}
             <ConfirmRow>

@@ -1,30 +1,28 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { BookingCard } from '@/components/storefront/booking-card';
 import { PdpGallery } from '@/components/storefront/pdp-gallery';
 import { PdpAddons } from '@/components/storefront/pdp-addons';
 import { PdpTabs } from '@/components/storefront/pdp-tabs';
+import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import { formatPrice } from '@/utils/storefront/pricing';
+import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useProductPage } from './helper';
 import {
   BackLink,
   DescriptionCard,
   DescriptionText,
   DescriptionTitle,
+  IncludedHighlightGrid,
+  IncludedPill,
+  IncludedPillLeft,
+  IncludedQty,
   Layout,
   Loading,
   MobileStickyBar,
   NotFound,
   Page,
-  RelatedCard,
-  RelatedImage,
-  RelatedLabel,
-  RelatedPrice,
-  RelatedRail,
-  RelatedSection,
-  RelatedTitle,
   StickyBookButton,
   StickyDeposit,
   StickyPriceAmount,
@@ -35,7 +33,15 @@ import {
 
 export default function ProductPage() {
   const { t } = useTranslation();
-  const { service, related, isLoading } = useProductPage();
+  const {
+    service,
+    recommendations,
+    isLoading,
+    selectedAddons,
+    setSelectedAddons,
+    customization,
+    setCustomization,
+  } = useProductPage();
 
   const scrollToBooking = () => {
     const el = document.getElementById('booking-section');
@@ -63,41 +69,68 @@ export default function ProductPage() {
     );
   }
 
+  const totalPrice = service.price + addonsSubtotal(selectedAddons);
+  const advanceAmount = Math.max(19, Math.round(totalPrice * 0.2));
+
   return (
     <StoreLayout>
       <Page>
         <Layout>
           <div>
             <Title>{service.title}</Title>
-            <PdpGallery service={service} />
+            <PdpGallery
+              service={service}
+              customization={customization}
+              onChangeCustomization={setCustomization}
+            />
 
             <DescriptionCard>
               <DescriptionTitle>{t('storefront.pdpAbout')}</DescriptionTitle>
               <DescriptionText>{service.description}</DescriptionText>
+
+              {service.whatsIncluded.length > 0 ? (
+                <IncludedHighlightGrid>
+                  {service.whatsIncluded.map((item, idx) => (
+                    <IncludedPill key={`${item.label}-${idx}`}>
+                      <IncludedPillLeft>
+                        <CheckCircle2
+                          size={14}
+                          color="#16a34a"
+                          style={{ flexShrink: 0 }}
+                        />
+                        <span>{item.label}</span>
+                      </IncludedPillLeft>
+                      {item.quantity ? (
+                        <IncludedQty>{item.quantity}</IncludedQty>
+                      ) : null}
+                    </IncludedPill>
+                  ))}
+                </IncludedHighlightGrid>
+              ) : null}
             </DescriptionCard>
 
             <PdpTabs service={service} />
 
-            <PdpAddons serviceId={service.id} />
+            <PdpAddons
+              serviceId={service.id}
+              selectedAddons={selectedAddons}
+              onChangeAddons={setSelectedAddons}
+            />
 
-            <RelatedSection>
-              <RelatedTitle>{t('storefront.pdpRelated')}</RelatedTitle>
-              <RelatedRail>
-                {related.map(item => (
-                  <RelatedCard key={item.id} to={`/product/${item.slug}`}>
-                    <RelatedImage src={item.images[0]} alt={item.title} />
-                    <RelatedLabel>{item.title}</RelatedLabel>
-                    <RelatedPrice>
-                      {t('storefront.from')} {formatPrice(item.price)}
-                    </RelatedPrice>
-                  </RelatedCard>
-                ))}
-              </RelatedRail>
-            </RelatedSection>
+            <RecommendationStrip
+              title={t('storefront.pdpRelated')}
+              subtitle={t('storefront.pdpRelatedSubtitle')}
+              items={recommendations}
+            />
           </div>
 
           <div id="booking-section">
-            <BookingCard service={service} />
+            <BookingCard
+              service={service}
+              selectedAddons={selectedAddons}
+              customization={customization}
+              recommendations={recommendations}
+            />
           </div>
         </Layout>
 
@@ -105,10 +138,10 @@ export default function ProductPage() {
         <MobileStickyBar>
           <StickyPriceBlock>
             <StickyPriceLabel>{t('storefront.pdpTotalPrice')}</StickyPriceLabel>
-            <StickyPriceAmount>{formatPrice(service.price)}</StickyPriceAmount>
+            <StickyPriceAmount>{formatPrice(totalPrice)}</StickyPriceAmount>
             <StickyDeposit>
               {t('storefront.pdpBookingAmountHint', {
-                amount: formatPrice(service.bookingAmount),
+                amount: formatPrice(advanceAmount),
               })}
             </StickyDeposit>
           </StickyPriceBlock>

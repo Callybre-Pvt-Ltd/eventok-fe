@@ -76,6 +76,47 @@ export const DescriptionText = styled.p`
   }
 `;
 
+export const IncludedHighlightGrid = styled.div`
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid ${brandColors.tan};
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+
+  [data-theme='dark'] & {
+    border-top-color: var(--color-border);
+  }
+`;
+
+export const IncludedPill = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  font-size: ${fontSizes.xs};
+  font-weight: 600;
+  color: var(--color-text);
+`;
+
+export const IncludedPillLeft = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+`;
+
+export const IncludedQty = styled.span`
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: ${brandColors.pink500};
+  white-space: nowrap;
+`;
+
 export const RelatedSection = styled.section`
   margin-top: 2.5rem;
 `;

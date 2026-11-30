@@ -7,6 +7,7 @@ import { categoryService, vendorService } from '@/services';
 import type { VendorApiService as ApiService } from '@/services/vendorService';
 import { ROUTES } from '@/constants/routes';
 import type { Category } from '@/types';
+import type { IncludedItem } from '@/types/catalog';
 import { MAX_SERVICE_IMAGES } from '@/constants/servicePresets';
 
 export const STEP_LABELS = [
@@ -28,6 +29,38 @@ export interface ServiceImage {
   id: string;
   image_url: string;
   display_order: number;
+  is_color_customizable?: boolean;
+  customizable_elements?: string[];
+}
+
+function toLegacyStrings(items: IncludedItem[]): string[] {
+  return items
+    .map(item =>
+      item.quantity?.trim()
+        ? `${item.quantity.trim()} · ${item.name.trim()}`
+        : item.name.trim(),
+    )
+    .filter(Boolean);
+}
+
+function hydrateIncludedItems(
+  structured?: IncludedItem[],
+  legacy?: string[],
+): IncludedItem[] {
+  if (structured?.length) {
+    return structured.map(item => ({
+      name: item.name,
+      quantity: item.quantity ?? null,
+      category: item.category ?? null,
+    }));
+  }
+  return (legacy ?? []).map(line => {
+    const parts = line.split('·').map(p => p.trim());
+    if (parts.length === 2 && parts[0] && parts[1]) {
+      return { name: parts[1], quantity: parts[0], category: null };
+    }
+    return { name: line, quantity: null, category: null };
+  });
 }
 
 export function useServiceWizard() {
@@ -54,6 +87,7 @@ export function useServiceWizard() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [whatsIncluded, setWhatsIncluded] = useState<string[]>([]);
+  const [includedItems, setIncludedItems] = useState<IncludedItem[]>([]);
   const [goodToKnow, setGoodToKnow] = useState<string[]>([]);
   const [cancellationPolicy, setCancellationPolicy] = useState<string[]>([]);
   const [cancelWindow, setCancelWindow] = useState('48 hours');
@@ -78,7 +112,12 @@ export function useServiceWizard() {
             setCategoryId(draft.categoryId || '');
             setDescription(draft.description || '');
             setPrice(draft.price || '');
-            setWhatsIncluded(draft.whatsIncluded || []);
+            const hydrated = hydrateIncludedItems(
+              draft.includedItems,
+              draft.whatsIncluded,
+            );
+            setIncludedItems(hydrated);
+            setWhatsIncluded(toLegacyStrings(hydrated));
             setGoodToKnow(draft.goodToKnow || []);
             setCancellationPolicy(draft.cancellationPolicy || []);
             if (draft.cancelWindow) setCancelWindow(draft.cancelWindow);
@@ -105,13 +144,20 @@ export function useServiceWizard() {
       setTitle(s.title);
       setDescription(s.description ?? '');
       setPrice(String(s.starting_price));
-      setWhatsIncluded(s.whats_included ?? []);
+      const hydrated = hydrateIncludedItems(s.included_items, s.whats_included);
+      setIncludedItems(hydrated);
+      setWhatsIncluded(toLegacyStrings(hydrated));
       setGoodToKnow(s.good_to_know ?? []);
       setCancellationPolicy(s.cancellation_policy ?? []);
       setMaxUnlocked(TOTAL_STEPS);
       setLoadingInitial(false);
     });
   }, [routeServiceId, navigate, vendorId]);
+
+  const updateIncludedItems = (next: IncludedItem[]) => {
+    setIncludedItems(next);
+    setWhatsIncluded(toLegacyStrings(next));
+  };
 
   // Persist draft to local storage on key changes
   useEffect(() => {
@@ -127,6 +173,7 @@ export function useServiceWizard() {
           description,
           price,
           whatsIncluded,
+          includedItems,
           goodToKnow,
           cancellationPolicy,
           cancelWindow,
@@ -145,6 +192,7 @@ export function useServiceWizard() {
     description,
     price,
     whatsIncluded,
+    includedItems,
     goodToKnow,
     cancellationPolicy,
     cancelWindow,
@@ -210,6 +258,7 @@ export function useServiceWizard() {
       starting_price: number;
       category_id: string;
       whats_included: string[];
+      included_items: IncludedItem[];
       good_to_know: string[];
       cancellation_policy: string[];
       status: string;
@@ -264,7 +313,10 @@ export function useServiceWizard() {
       return;
     }
     if (step === 3) {
-      const ok = await patchDraft({ whats_included: whatsIncluded });
+      const ok = await patchDraft({
+        included_items: includedItems,
+        whats_included: toLegacyStrings(includedItems),
+      });
       if (!ok) return;
       unlock(4);
       setStep(4);
@@ -316,7 +368,8 @@ export function useServiceWizard() {
         title: title.trim() || undefined,
         description: description.trim() || undefined,
         starting_price: Number(price) > 0 ? Number(price) : undefined,
-        whats_included: whatsIncluded,
+        included_items: includedItems,
+        whats_included: toLegacyStrings(includedItems),
         good_to_know: goodToKnow,
         cancellation_policy: cancellationPolicy,
       });
@@ -348,6 +401,8 @@ export function useServiceWizard() {
     setPrice,
     whatsIncluded,
     setWhatsIncluded,
+    includedItems,
+    setIncludedItems: updateIncludedItems,
     goodToKnow,
     setGoodToKnow,
     cancellationPolicy,

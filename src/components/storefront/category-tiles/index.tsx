@@ -9,6 +9,7 @@ import {
   DoorOpen,
   Flower2,
   Gem,
+  Gift,
   Heart,
   Home,
   Lightbulb,
@@ -16,6 +17,7 @@ import {
   PartyPopper,
   Sparkles,
   Tent,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -91,6 +93,8 @@ const CATEGORY_ICON_MAP: Record<
   Tent,
   Palette,
   Gem,
+  Gift,
+  UtensilsCrossed,
 };
 
 export function CategoryTiles({

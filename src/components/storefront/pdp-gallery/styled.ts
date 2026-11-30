@@ -70,6 +70,71 @@ export const RatingBadge = styled(Badge)`
   color: ${brandColors.chocolate};
 `;
 
+export const CustomizeButton = styled.button`
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-radius: ${radii.full};
+  background: ${brandColors.pink500};
+  color: #ffffff;
+  font-size: ${fontSizes.xs};
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, background 0.16s ease;
+
+  &:hover {
+    background: var(--color-primary-hover);
+    transform: translateY(-1px);
+  }
+`;
+
+export const ActivePreviewBar = styled.div`
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: ${radii.md};
+  border: 1px solid ${brandColors.pink100};
+  background: ${brandColors.pink50};
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: ${fontSizes.xs};
+
+  [data-theme='dark'] & {
+    background: rgba(233, 30, 140, 0.14);
+    border-color: rgba(233, 30, 140, 0.35);
+  }
+`;
+
+export const PreviewBarActions = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+`;
+
+export const MiniBtn = styled.button`
+  padding: 0.25rem 0.6rem;
+  border-radius: ${radii.full};
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+`;
+
 export const Thumbs = styled.div`
   display: flex;
   gap: 0.625rem;

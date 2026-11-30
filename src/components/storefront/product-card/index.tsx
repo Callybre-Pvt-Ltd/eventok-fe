@@ -5,7 +5,9 @@ import {
   Body,
   BookButton,
   Card,
+  EmptyMedia,
   Image,
+  InclusionHint,
   Media,
   Price,
   PriceRow,
@@ -13,7 +15,6 @@ import {
   Ribbon,
   TitleLink,
   WishButton,
-  EmptyMedia,
 } from './styled';
 
 interface ProductCardProps {
@@ -49,6 +50,11 @@ export function ProductCard({ service, width }: ProductCardProps) {
 
       <Body>
         <TitleLink to={card.to}>{service.title}</TitleLink>
+        {service.whatsIncluded.length > 0 ? (
+          <InclusionHint>
+            {service.whatsIncluded.length} items included
+          </InclusionHint>
+        ) : null}
         <PriceRow>
           <Price>{card.price}</Price>
           {service.rating ? (

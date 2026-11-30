@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -10,7 +11,7 @@ import {
   readCheckoutDraft,
   saveCheckoutDraft,
 } from '@/utils/storefront/checkout-draft';
-import { bookingService } from '@/services';
+import { bookingService, catalogService } from '@/services';
 
 export interface CheckoutForm {
   eventDate: string;
@@ -134,6 +135,23 @@ export function useCheckoutPage() {
         res: await bookingService.createDirectBooking({
           service_id: line.service.id,
           booking_date: form.eventDate,
+          addons: line.addons?.length
+            ? line.addons.map(a => ({
+                addon_id: a.addonId,
+                quantity: a.quantity,
+              }))
+            : undefined,
+          customizations: line.customization
+            ? {
+                image_id: line.customization.imageId,
+                combination_name: line.customization.combinationName,
+                selections: line.customization.selections,
+                preview_url: line.customization.previewUrl.startsWith('http')
+                  ? line.customization.previewUrl
+                  : undefined,
+                disclaimer_acknowledged: true,
+              }
+            : undefined,
         }),
       })),
     );
@@ -171,9 +189,21 @@ export function useCheckoutPage() {
     }
   }, [basket, form.eventDate, lines, session]);
 
+  const serviceIds = lines.map(l => l.service.id);
+  const { data: rawRecommendations } = useQuery({
+    queryKey: ['storefront', 'checkout-recommendations', serviceIds],
+    queryFn: async () =>
+      (await catalogService.getBatchRecommendations(serviceIds, 4)).data ?? [],
+    enabled: serviceIds.length > 0,
+  });
+  const recommendations = (rawRecommendations ?? []).filter(
+    rec => !basket.cart.some(line => line.serviceSlug === rec.service.slug),
+  );
+
   return {
     lines,
     totals,
+    recommendations,
     form,
     setField,
     submit,
