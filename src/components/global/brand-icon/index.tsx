@@ -25,6 +25,9 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
         display: 'inline-block',
         verticalAlign: 'middle',
         flexShrink: 0,
+        minWidth: size,
+        minHeight: size,
+        maxWidth: 'none',
         ...style,
       }}
       aria-hidden="true"

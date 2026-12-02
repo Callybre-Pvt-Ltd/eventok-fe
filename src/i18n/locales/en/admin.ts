@@ -35,6 +35,7 @@ export const admin = {
   applicationDate: 'Applied on',
   documents: 'Documents',
   noDocuments: 'No documents submitted yet.',
+  rejectReasonLabel: 'Reason for rejection',
   rejectReasonPrompt: 'Reason for rejection (shown in the audit log).',
   rejectReasonPlaceholder: 'e.g. Aadhaar image unreadable',
   confirmReject: 'Confirm rejection',

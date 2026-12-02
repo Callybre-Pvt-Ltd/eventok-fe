@@ -359,7 +359,7 @@ export default function AdminVendorsPage() {
                 fontSize: '0.85rem',
               }}
             >
-              {t('admin.noDocs')}
+              {t('admin.noDocuments')}
             </p>
           ) : (
             <DocList>

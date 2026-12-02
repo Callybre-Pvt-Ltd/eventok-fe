@@ -45,6 +45,7 @@ export const vendor = {
   becomeVendorDoc_AADHAAR_BACK: 'Aadhaar (back)',
   becomeVendorDoc_VENDOR_PROFILE_IMAGE: 'Profile image',
   becomeVendorDoc_GST_CERTIFICATE: 'GST certificate (optional)',
+  becomeVendorDoc_SHOP_PROOF: 'Shop proof (optional)',
   becomeVendorChooseFile: 'Upload {{document}}',
   becomeVendorDocumentHint: 'PDF, JPG or PNG, up to 5MB',
   becomeVendorImageHint: 'JPG or PNG, up to 5MB',

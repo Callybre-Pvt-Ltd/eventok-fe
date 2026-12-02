@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ThemePalette } from '@/theme';
 import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
 import { brandColors } from '@/theme/brand';
+import { Wordmark } from '@/components/global/brand-logo/styled';
 
 const inkNav = css`
   background: #0f172a;
@@ -44,23 +45,44 @@ export const Sidebar = styled.aside<{
   }
 `;
 
-export const SidebarHeader = styled.div<{ $palette: ThemePalette }>`
+export const SidebarHeader = styled.div<{
+  $palette: ThemePalette;
+  $collapsed?: boolean;
+}>`
   position: relative;
   z-index: 1;
-  padding: 1.35rem 1.1rem;
+  padding: ${({ $collapsed }) =>
+    $collapsed ? '1rem 0.75rem' : '1.35rem 1.1rem'};
   display: flex;
+  flex-direction: ${({ $collapsed }) => ($collapsed ? 'column' : 'row')};
   align-items: center;
-  justify-content: space-between;
+  justify-content: ${({ $collapsed }) =>
+    $collapsed ? 'center' : 'space-between'};
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
-  gap: 0.5rem;
+  gap: ${({ $collapsed }) => ($collapsed ? '0.65rem' : '0.5rem')};
+
+  ${media.belowLg} {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 1.25rem 1.1rem;
+
+    ${Wordmark} {
+      display: inline;
+    }
+  }
 `;
 
-export const BrandBlock = styled.div`
+export const BrandBlock = styled.div<{ $collapsed?: boolean }>`
   display: flex;
   flex-direction: column;
+  align-items: ${({ $collapsed }) => ($collapsed ? 'center' : 'flex-start')};
   gap: 0.15rem;
   min-width: 0;
+
+  ${media.belowLg} {
+    align-items: flex-start;
+  }
 `;
 
 export const SidebarEyebrow = styled.span<{ $collapsed: boolean }>`

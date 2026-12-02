@@ -8,6 +8,7 @@ import { PasswordStrength } from '@/components/auth/password-strength';
 import { PasswordInput } from '@/components/auth/password-input';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { withNextPath } from '@/utils/auth/auth-return';
 import { useRegisterPage } from './helper';
 import {
   AuthTitle,
@@ -64,6 +65,7 @@ export default function RegisterPage() {
     hasVendorProfile,
     existingVendorStatus,
     sessionUser,
+    nextPath,
     navigate,
   } = useRegisterPage();
 
@@ -383,25 +385,58 @@ export default function RegisterPage() {
 
         {step === 3 && !isLoggedIn && role === 'vendor' && (
           <motion.div key="step3" {...stepMotion}>
-            <StepBody>
+            <AuthForm
+              onSubmit={event => {
+                event.preventDefault();
+                void submitRegistration();
+              }}
+            >
               <VendorNote $palette={palette}>
                 {t('auth.pendingApproval')} —{' '}
                 {t('marketplace.aboutValueTrustDesc')}
               </VendorNote>
+              <Field $palette={palette}>
+                <Label $palette={palette}>Business Name</Label>
+                <Input
+                  $palette={palette}
+                  value={draft.businessName}
+                  onChange={e => updateDraft({ businessName: e.target.value })}
+                  placeholder="e.g. Royal Decorators"
+                />
+              </Field>
+              <Field $palette={palette}>
+                <Label $palette={palette}>Mobile Number</Label>
+                <Input
+                  $palette={palette}
+                  type="tel"
+                  value={draft.phone}
+                  onChange={e => updateDraft({ phone: e.target.value })}
+                  placeholder="+91 98765 43210"
+                />
+              </Field>
+              <Field $palette={palette}>
+                <Label $palette={palette}>{t('auth.city')}</Label>
+                <Input
+                  $palette={palette}
+                  value={draft.city}
+                  onChange={e => updateDraft({ city: e.target.value })}
+                  placeholder="e.g. Mumbai, Delhi, Jaipur"
+                />
+              </Field>
               <CaptchaSlot id="clerk-captcha" />
               <Button
+                type="submit"
                 variant="primary"
                 size="lg"
                 fullWidth
                 loading={loading}
-                onClick={() => void submitRegistration()}
               >
                 {t('auth.register')}
               </Button>
               <Button variant="ghost" size="sm" onClick={prevStep}>
                 {t('common.back')}
               </Button>
-            </StepBody>
+            </AuthForm>
           </motion.div>
         )}
       </AnimatePresence>
@@ -409,7 +444,9 @@ export default function RegisterPage() {
       {!isLoggedIn && (
         <AuthFooter $palette={palette}>
           {t('auth.hasAccount')}{' '}
-          <Link to={ROUTES.LOGIN}>{t('auth.login')}</Link>
+          <Link to={withNextPath(ROUTES.LOGIN, nextPath)}>
+            {t('auth.login')}
+          </Link>
         </AuthFooter>
       )}
     </AuthShell>

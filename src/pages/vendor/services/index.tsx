@@ -57,8 +57,14 @@ import {
 } from './styled';
 
 export default function VendorServicesPage() {
-  const { services, categories, isLoading, deleteMutation, vendorCity } =
-    useVendorServices();
+  const {
+    services,
+    coverByServiceId,
+    categories,
+    isLoading,
+    deleteMutation,
+    vendorCity,
+  } = useVendorServices();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -99,7 +105,9 @@ export default function VendorServicesPage() {
         : 'Service unpublished and saved as a draft',
     );
     queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+    queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
     queryClient.invalidateQueries({ queryKey: ['storefront'] });
+    queryClient.invalidateQueries({ queryKey: ['marketplace'] });
   };
 
   const handleDelete = (service: ApiService) => {
@@ -305,7 +313,20 @@ export default function VendorServicesPage() {
             return (
               <ServiceRow key={s.id} onClick={() => openDrawer(s)}>
                 <Thumbnail>
-                  <ImageIcon size={20} />
+                  {coverByServiceId[s.id] ? (
+                    <img
+                      src={coverByServiceId[s.id]}
+                      alt={s.title}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        borderRadius: 'inherit',
+                      }}
+                    />
+                  ) : (
+                    <ImageIcon size={20} />
+                  )}
                 </Thumbnail>
 
                 <ServiceInfo>

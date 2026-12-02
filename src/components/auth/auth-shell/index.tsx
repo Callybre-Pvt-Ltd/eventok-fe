@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
-import { Check, Store } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { BrandLogo } from '@/components/global/brand-logo';
 import { ROUTES } from '@/constants/routes';
 import { useAuthShell } from './helper';
@@ -19,7 +18,6 @@ import {
   CardWrap,
   CardLogoWrap,
   GlassCard,
-  VendorCta,
 } from './styled';
 import styled from 'styled-components';
 import { brandColors } from '@/theme/brand';
@@ -39,42 +37,11 @@ const Eyebrow = styled.p`
   text-transform: uppercase;
 `;
 
-const VendorBtn = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 40px;
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  background: ${brandColors.white};
-  color: ${brandColors.chocolate};
-  font-family: ${fontFamily.body};
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-
-  &:hover {
-    color: ${brandColors.pink600};
-  }
-
-  [data-theme='dark'] & {
-    background: var(--color-surface);
-    color: var(--color-text);
-
-    &:hover {
-      color: var(--color-primary);
-    }
-  }
-`;
-
 interface AuthShellProps {
   children: React.ReactNode;
-  showVendorCta?: boolean;
 }
 
-export function AuthShell({ children, showVendorCta = false }: AuthShellProps) {
+export function AuthShell({ children }: AuthShellProps) {
   const { t } = useTranslation();
   const { palette, benefits } = useAuthShell();
 
@@ -138,19 +105,6 @@ export function AuthShell({ children, showVendorCta = false }: AuthShellProps) {
               <BrandLogo size={32} fontSize="1.35rem" to={ROUTES.HOME} />
             </CardLogoWrap>
             {children}
-            {showVendorCta ? (
-              <VendorCta>
-                <h3>Are you a Vendor?</h3>
-                <p>
-                  Access your business dashboard to manage services, leads,
-                  bookings, and profile.
-                </p>
-                <VendorBtn to={ROUTES.VENDOR_LOGIN}>
-                  <Store size={14} />
-                  Login as Vendor →
-                </VendorBtn>
-              </VendorCta>
-            ) : null}
           </GlassCard>
         </CardWrap>
       </Grid>

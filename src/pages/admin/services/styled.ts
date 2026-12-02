@@ -74,7 +74,8 @@ export const ControlsLeft = styled.div`
   align-items: center;
   gap: 0.75rem;
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
 `;
 
@@ -85,6 +86,7 @@ export const StatusPillGroup = styled.div`
   background: #f1f5f9;
   padding: 0.25rem;
   border-radius: 8px;
+  max-width: 100%;
   overflow-x: auto;
 
   [data-theme='dark'] & {

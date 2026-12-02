@@ -1,14 +1,18 @@
 import styled from 'styled-components';
-import { fontSizes } from '@/theme';
+import { fontSizes, media } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export * from '@/components/ui/portal-primitives/styled';
 
 export const KycGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem 1.5rem;
   margin-bottom: 1.25rem;
+
+  ${media.belowSm} {
+    grid-template-columns: 1fr;
+  }
 `;
 
 export const KycRow = styled.div`

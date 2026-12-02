@@ -87,6 +87,7 @@ const toPrivate = (v: ApiVendor): VendorPrivate => ({
   businessName: v.business_name,
   description: v.description ?? '',
   city: v.city ?? '',
+  state: v.state ?? '',
   experience: v.experience_years ?? 0,
   categories: [],
   tags: [],

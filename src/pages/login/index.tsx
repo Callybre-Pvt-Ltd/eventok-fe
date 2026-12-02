@@ -26,13 +26,18 @@ export default function LoginPage() {
     palette,
     error,
     loading,
-    authLoading,
+    clerkLoaded,
+    hasStaleSessionError,
+    sessionError,
+    onRetrySession,
+    onSignOut,
     nextPath,
     onSubmit,
     needsCode,
     code,
     setCode,
     onVerifyCode,
+    onResendCode,
     cancelCode,
   } = useLoginPage();
 
@@ -71,9 +76,25 @@ export default function LoginPage() {
           >
             {t('auth.verifyAndContinue')}
           </Button>
-          <TextButton type="button" $palette={palette} onClick={cancelCode}>
-            {t('auth.backToLogin')}
-          </TextButton>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              flexWrap: 'wrap',
+            }}
+          >
+            <TextButton type="button" $palette={palette} onClick={cancelCode}>
+              {t('auth.backToLogin')}
+            </TextButton>
+            <TextButton
+              type="button"
+              $palette={palette}
+              onClick={() => void onResendCode()}
+            >
+              {t('auth.resendCode')}
+            </TextButton>
+          </div>
         </AuthForm>
       </AuthShell>
     );
@@ -83,14 +104,50 @@ export default function LoginPage() {
     <AuthShell>
       <AuthTitle $palette={palette}>{t('auth.loginTitle')}</AuthTitle>
       <AuthSubtitle $palette={palette}>{t('auth.loginSubtitle')}</AuthSubtitle>
+      {hasStaleSessionError && (
+        <ErrorMsg $palette={palette}>
+          {sessionError ?? t('auth.portalUnavailable')}{' '}
+          <button
+            type="button"
+            onClick={onRetrySession}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              color: 'inherit',
+              textDecoration: 'underline',
+              fontWeight: 700,
+              cursor: 'pointer',
+              marginRight: '0.75rem',
+            }}
+          >
+            {t('common.retry')}
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              color: 'inherit',
+              textDecoration: 'underline',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            {t('auth.signOut')}
+          </button>
+        </ErrorMsg>
+      )}
       {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
       <AuthForm
         onSubmit={e => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
           void onSubmit(
-            fd.get('email') as string,
-            fd.get('password') as string,
+            (fd.get('email') as string) ?? '',
+            (fd.get('password') as string) ?? '',
           );
         }}
       >
@@ -116,8 +173,8 @@ export default function LoginPage() {
           variant="primary"
           size="lg"
           fullWidth
-          loading={loading || authLoading}
-          disabled={authLoading}
+          loading={loading}
+          disabled={!clerkLoaded}
         >
           {t('auth.login')}
         </Button>

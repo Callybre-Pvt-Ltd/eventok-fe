@@ -121,11 +121,20 @@ export const servicesPage = {
   emptyTip3: 'Browse featured services',
   emptyBrowseFeatured: 'Show featured services',
 
+  consultTitle: 'Request a consultation',
+  consultLead:
+    'Share your celebration details to get a custom plan with {{vendor}}.',
   consultName: 'Your name',
   consultEmail: 'Email',
   consultEvent: 'Event type',
   consultDate: 'Preferred date',
   consultGuests: 'Guest count',
   consultMessage: 'Additional notes',
+  consultSubmit: 'Send request',
+  consultNote:
+    'EventOK keeps partner contact details private until your booking is confirmed.',
+  consultSuccessTitle: 'Request sent',
+  consultSuccessLead:
+    'Our event planning desk has received your inquiry and will follow up shortly.',
   consultClose: 'Close',
 };

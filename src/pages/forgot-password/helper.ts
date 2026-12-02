@@ -6,6 +6,7 @@ import { PASSWORD_MIN_LENGTH } from '@/constants/auth';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useTheme } from '@/theme';
+import { getPostAuthPath } from '@/utils/auth/post-auth';
 
 export type ResetStage = 'email' | 'code' | 'success';
 
@@ -23,7 +24,7 @@ export function useForgotPasswordPage() {
   const { t } = useTranslation();
   const { palette } = useTheme();
   const { isLoaded, signIn } = useSignIn();
-  const { activateSession } = useAuth();
+  const { activateSession, session } = useAuth();
   const navigate = useNavigate();
   const [stage, setStage] = useState<ResetStage>('email');
   const [email, setEmail] = useState('');
@@ -60,8 +61,10 @@ export function useForgotPasswordPage() {
     if (result.status !== 'complete' || !result.createdSessionId) {
       throw new Error('Password reset is incomplete');
     }
-    const err = await activateSession(result.createdSessionId);
-    if (err) throw new Error(err);
+    const { error: activationError } = await activateSession(
+      result.createdSessionId,
+    );
+    if (activationError) throw new Error(activationError);
     setStage('success');
   };
 
@@ -106,7 +109,13 @@ export function useForgotPasswordPage() {
     loading,
     submit,
     resend,
-    finish: () => navigate(ROUTES.AUTH_CONTINUE, { replace: true }),
+    finish: () =>
+      navigate(
+        session
+          ? getPostAuthPath(session.user.role, session.user.vendorStatus)
+          : ROUTES.AUTH_CONTINUE,
+        { replace: true },
+      ),
     backToEmail: () => {
       setError(null);
       setStage('email');

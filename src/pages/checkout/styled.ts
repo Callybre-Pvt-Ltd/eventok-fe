@@ -80,6 +80,7 @@ export const Row = styled.div`
 export const Field = styled.label`
   display: grid;
   gap: 0.375rem;
+  min-width: 0;
   font-size: ${fontSizes.xs};
   font-weight: 700;
   color: ${brandColors.gray600};
@@ -90,6 +91,9 @@ export const Field = styled.label`
 `;
 
 export const Input = styled.input`
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.75rem 1rem;
   border-radius: ${radii.md};
   border: 1px solid ${brandColors.tan};
@@ -121,6 +125,9 @@ export const Input = styled.input`
 `;
 
 export const TextArea = styled.textarea`
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 5.5rem;
   padding: 0.75rem 1rem;
   border-radius: ${radii.md};

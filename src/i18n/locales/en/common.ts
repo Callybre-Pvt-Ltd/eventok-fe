@@ -7,6 +7,7 @@ export const common = {
   cancel: 'Cancel',
   submit: 'Submit',
   search: 'Search',
+  clear: 'Clear',
   noResults: 'No results found',
   viewAll: 'View All',
   learnMore: 'Learn More',

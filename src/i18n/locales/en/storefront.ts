@@ -14,6 +14,10 @@ export const storefront = {
   becomeVendor: 'Become a Vendor',
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
+  about: 'About Us',
+  contact: 'Contact Us',
+  faq: 'FAQs',
+  packageBuilderNav: 'Build a Package',
 
   navAllServices: 'All Services',
   navPackages: 'Packages',
@@ -64,6 +68,7 @@ export const storefront = {
   weddingStartingAt: 'Starts at',
   weddingView: 'View Services',
 
+  builderEyebrow: 'Custom Event Packages',
   builderTitle: 'Select a Category to Build Your Package',
   builderSubtitle:
     "Choose the type of event you're planning to start building your custom bundle.",
@@ -177,7 +182,6 @@ export const storefront = {
   pdpWhyBookingCopy:
     'Pay a small token today to lock your date. The balance is collected on the event day, after the setup is verified.',
   pdpAddToCart: 'Add to cart',
-  pdpAskQuery: 'Ask Query on WhatsApp',
   pdpTrustSecure: 'Secure Booking',
   pdpTrustVerified: 'Vendor Verified',
   pdpTrustRefund: 'Easy Refunds',

@@ -203,6 +203,10 @@ export const Timeline = styled.div<{ $palette: ThemePalette }>`
   max-width: 640px;
   border-left: 2px solid ${({ $palette }) => $palette.border};
   padding-left: ${spacing.xl};
+
+  ${media.belowSm} {
+    padding-left: ${spacing.lg};
+  }
 `;
 
 export const TimelineItem = styled(motion.div)<{ $palette: ThemePalette }>`
@@ -223,6 +227,10 @@ export const TimelineItem = styled(motion.div)<{ $palette: ThemePalette }>`
     border-radius: 50%;
     background: ${({ $palette }) => $palette.primary};
     box-shadow: 0 0 0 4px ${({ $palette }) => $palette.primaryLight};
+
+    ${media.belowSm} {
+      left: calc(-${spacing.lg} - 5px);
+    }
   }
 `;
 

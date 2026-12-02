@@ -1,6 +1,6 @@
 import { PublicHeader } from '@/components/global/public-header';
 import { PublicFooter } from '@/components/global/public-footer';
-import { discoveryVendors, filterVendors } from './filters';
+import { filterVendors } from './filters';
 import { useServicesPage } from './helper';
 import { DiscoveryFilterBar } from './sections/filter-bar';
 import { DiscoveryFilterDrawer } from './sections/filter-drawer';
@@ -13,7 +13,7 @@ export default function ServicesPage() {
   const page = useServicesPage();
 
   const countForDraft = (draft: Parameters<typeof filterVendors>[1]) =>
-    filterVendors(discoveryVendors, draft).length;
+    filterVendors(page.filtered, draft).length;
 
   return (
     <PageWrap>

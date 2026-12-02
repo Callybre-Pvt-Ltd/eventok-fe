@@ -65,6 +65,23 @@ export function useVendorServices() {
     enabled: Boolean(resolvedVendorId),
   });
 
+  const serviceIdsKey = (servicesQuery.data ?? []).map(s => s.id).join(',');
+  const coversQuery = useQuery({
+    queryKey: ['vendor', 'service-covers', serviceIdsKey],
+    queryFn: async () => {
+      const list = servicesQuery.data ?? [];
+      const entries = await Promise.all(
+        list.map(async s => {
+          const res = await vendorService.listServiceImages(s.id);
+          return [s.id, res.data?.[0]?.image_url ?? ''] as const;
+        }),
+      );
+      return Object.fromEntries(entries);
+    },
+    enabled: Boolean(serviceIdsKey),
+    staleTime: 30_000,
+  });
+
   const categoriesQuery = useQuery({
     queryKey: ['categories', 'active'],
     queryFn: async () => {
@@ -201,6 +218,10 @@ export function useVendorServices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+      queryClient.invalidateQueries({ queryKey: ['vendor', 'service-covers'] });
+      queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
+      queryClient.invalidateQueries({ queryKey: ['storefront'] });
+      queryClient.invalidateQueries({ queryKey: ['marketplace'] });
       message.success('Service removed');
     },
     onError: (err: Error) => message.error(err.message),
@@ -233,6 +254,7 @@ export function useVendorServices() {
 
   return {
     services: servicesQuery.data ?? [],
+    coverByServiceId: coversQuery.data ?? {},
     categories: categoriesQuery.data ?? [],
     categoriesReady,
     isLoading: servicesQuery.isLoading || meQuery.isLoading,

@@ -8,8 +8,15 @@ import { PASSWORD_MIN_LENGTH } from '@/constants/auth';
 import { ROUTES } from '@/constants/routes';
 import { useTheme } from '@/theme';
 import type { UserRole } from '@/types';
-import { setAuthIntent } from '@/utils/auth/post-auth';
+import {
+  getPostAuthPath,
+  getSafeReturnPath,
+  setAuthIntent,
+  setPendingVendorDraft,
+} from '@/utils/auth/post-auth';
 import { vendorService } from '@/services/vendorService';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface FormDraft {
   name: string;
@@ -29,6 +36,9 @@ const validateDraft = (
 ): string | null => {
   if (!draft.name.trim() || !draft.email.trim() || !draft.password) {
     return t('auth.fillAllFields');
+  }
+  if (!EMAIL_REGEX.test(draft.email.trim())) {
+    return t('auth.invalidEmail');
   }
   if (draft.password.length < PASSWORD_MIN_LENGTH) {
     return t('auth.passwordTooShort');
@@ -153,20 +163,33 @@ export function useRegisterPage() {
       setError(invalid);
       return;
     }
+    if (role === 'vendor') {
+      setPendingVendorDraft({
+        businessName: draft.businessName.trim() || draft.name.trim(),
+        phone: draft.phone.trim() || undefined,
+        city: draft.city.trim() || undefined,
+      });
+    } else {
+      setPendingVendorDraft(null);
+    }
     setLoading(true);
     setError(null);
-    const err = await register({
+    const result = await register({
       name: draft.name,
       email: draft.email,
       password: draft.password,
       role: role === 'vendor' ? 'vendor' : 'customer',
     });
     setLoading(false);
-    if (err) {
-      setError(err);
+    if (result.error) {
+      setError(result.error);
       return;
     }
-    setStage('verify');
+    if (result.needsVerification) {
+      setStage('verify');
+      return;
+    }
+    setStage('success');
   }, [
     draft,
     hasVendorProfile,
@@ -195,10 +218,10 @@ export function useRegisterPage() {
   const submitVerification = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const err = await verifyRegistration(verificationCode);
+    const result = await verifyRegistration(verificationCode);
     setLoading(false);
-    if (err) {
-      setError(err);
+    if (result.error) {
+      setError(result.error);
       return;
     }
     setStage('success');
@@ -222,6 +245,19 @@ export function useRegisterPage() {
       navigate(withNextPath(ROUTES.VENDOR_PENDING, nextPath), {
         replace: true,
       });
+      return;
+    }
+    if (session?.user) {
+      navigate(
+        nextPath
+          ? getSafeReturnPath(
+              nextPath,
+              session.user.role,
+              session.user.vendorStatus,
+            )
+          : getPostAuthPath(session.user.role, session.user.vendorStatus),
+        { replace: true },
+      );
       return;
     }
     navigate(withNextPath(ROUTES.AUTH_CONTINUE, nextPath), { replace: true });
@@ -252,6 +288,7 @@ export function useRegisterPage() {
     hasVendorProfile,
     existingVendorStatus,
     sessionUser: session?.user,
+    nextPath,
     navigate,
   };
 }

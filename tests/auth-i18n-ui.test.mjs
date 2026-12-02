@@ -1,0 +1,224 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+function loadTsModule(relPath, mocks = {}) {
+  const fullPath = path.join(ROOT, relPath);
+  const src = fs.readFileSync(fullPath, 'utf8');
+  const transpiled = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  }).outputText;
+  const mod = { exports: {} };
+  const req = id => {
+    if (Object.prototype.hasOwnProperty.call(mocks, id)) {
+      return mocks[id];
+    }
+    throw new Error(`Unexpected import ${id} in ${relPath}`);
+  };
+  const fn = new Function('exports', 'module', 'require', transpiled);
+  fn(mod.exports, mod, req);
+  return mod.exports;
+}
+
+const ROUTES_MOCK = {
+  ROUTES: {
+    HOME: '/',
+    LOGIN: '/login',
+    REGISTER: '/register',
+    VENDOR_LOGIN: '/vendor-login',
+    VENDOR_DASHBOARD: '/vendor/dashboard',
+    VENDOR_PENDING: '/vendor/pending',
+    ADMIN_DASHBOARD: '/admin/dashboard',
+    CHECKOUT: '/checkout',
+    CART: '/cart',
+  },
+};
+
+const {
+  getPostAuthPath,
+  getSafeReturnPath,
+  setAuthIntent,
+  peekAuthIntent,
+  clearAuthStorage,
+} = loadTsModule('src/utils/auth/post-auth.ts', {
+  '@/constants/routes': ROUTES_MOCK,
+});
+
+const { checkRouteAccess } = loadTsModule('src/routes/helper.ts', {
+  '@/constants/routes': ROUTES_MOCK,
+  '@/utils/auth/post-auth': { getPostAuthPath },
+});
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem: key => (map.has(key) ? map.get(key) : null),
+    setItem: (key, val) => map.set(key, String(val)),
+    removeItem: key => map.delete(key),
+    clear: () => map.clear(),
+  };
+}
+
+test('post-auth routes each role cleanly and blocks cross-role deep-link loops', () => {
+  assert.equal(getPostAuthPath('customer'), '/');
+  assert.equal(getPostAuthPath('vendor', 'pending'), '/vendor/pending');
+  assert.equal(getPostAuthPath('vendor', 'rejected'), '/vendor/pending');
+  assert.equal(getPostAuthPath('vendor', 'approved'), '/vendor/dashboard');
+  assert.equal(getPostAuthPath('admin'), '/admin/dashboard');
+  assert.equal(getPostAuthPath('super_admin'), '/admin/dashboard');
+
+  // Shopper returning from /checkout lands on /checkout, but from /admin lands on /
+  assert.equal(getSafeReturnPath('/checkout', 'customer'), '/checkout');
+  assert.equal(getSafeReturnPath('/admin/vendors', 'customer'), '/');
+  assert.equal(getSafeReturnPath('/vendor/services', 'customer'), '/');
+
+  // Pending vendor trying /vendor/dashboard lands on /vendor/pending instead of bounce loop
+  assert.equal(
+    getSafeReturnPath('/vendor/dashboard', 'vendor', 'pending'),
+    '/vendor/pending',
+  );
+  assert.equal(
+    getSafeReturnPath('/vendor/services', 'vendor', 'approved'),
+    '/vendor/services',
+  );
+
+  // Admin can return to /admin paths
+  assert.equal(
+    getSafeReturnPath('/admin/bookings', 'admin'),
+    '/admin/bookings',
+  );
+  assert.equal(
+    getSafeReturnPath('/admin/super-admins', 'super_admin'),
+    '/admin/super-admins',
+  );
+});
+
+test('clearAuthStorage removes persisted auth intent and modal drafts', () => {
+  const originalStorage = globalThis.sessionStorage;
+  globalThis.sessionStorage = createMemoryStorage();
+  try {
+    setAuthIntent('vendor');
+    assert.equal(peekAuthIntent(), 'vendor');
+    clearAuthStorage();
+    assert.equal(peekAuthIntent(), null);
+  } finally {
+    globalThis.sessionStorage = originalStorage;
+  }
+});
+
+test('checkRouteAccess enforces role boundaries for customer, vendor, admin, super_admin', () => {
+  assert.equal(
+    checkRouteAccess({ id: '1', role: 'admin' }, ['admin', 'super_admin'])
+      .allowed,
+    true,
+  );
+  assert.equal(
+    checkRouteAccess({ id: '2', role: 'super_admin' }, ['admin', 'super_admin'])
+      .allowed,
+    true,
+  );
+  assert.equal(
+    checkRouteAccess({ id: '3', role: 'customer' }, ['admin']).allowed,
+    false,
+  );
+  assert.equal(
+    checkRouteAccess(
+      { id: '4', role: 'vendor', vendorStatus: 'pending' },
+      ['vendor'],
+      false,
+    ).redirectTo,
+    '/vendor/pending',
+  );
+  assert.equal(
+    checkRouteAccess(
+      { id: '5', role: 'vendor', vendorStatus: 'approved' },
+      ['vendor'],
+      false,
+    ).allowed,
+    true,
+  );
+});
+
+test('i18n locale files satisfy all static t() calls and namespaced string literals', () => {
+  const localeDir = path.join(ROOT, 'src/i18n/locales/en');
+  const localeData = {};
+  for (const file of fs.readdirSync(localeDir)) {
+    if (!file.endsWith('.ts')) continue;
+    const mod = loadTsModule(path.posix.join('src/i18n/locales/en', file));
+    const nsName =
+      file === 'categories.ts'
+        ? 'categoriesPage'
+        : file === 'services.ts'
+        ? 'servicesPage'
+        : file.replace('.ts', '');
+    localeData[nsName] = Object.values(mod)[0];
+  }
+
+  const hasKey = dotted => {
+    const parts = dotted.split('.');
+    const ns = localeData[parts[0]];
+    if (!ns || typeof ns !== 'object') return false;
+    const leaf = parts.slice(1).join('.');
+    return (
+      typeof ns[leaf] === 'string' ||
+      (typeof ns[`${leaf}_one`] === 'string' &&
+        typeof ns[`${leaf}_other`] === 'string')
+    );
+  };
+
+  const walk = dir =>
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .flatMap(entry =>
+        entry.isDirectory()
+          ? walk(path.join(dir, entry.name))
+          : [path.join(dir, entry.name)],
+      );
+
+  const missing = [];
+  for (const file of walk(path.join(ROOT, 'src')).filter(f =>
+    /\.(ts|tsx)$/.test(f),
+  )) {
+    if (file.includes(`${path.sep}i18n${path.sep}`)) continue;
+    const txt = fs.readFileSync(file, 'utf8');
+    for (const m of txt.matchAll(/\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {
+      if (!hasKey(m[1])) {
+        missing.push(`${path.relative(ROOT, file)} -> ${m[1]}`);
+      }
+    }
+  }
+
+  assert.deepEqual(missing, []);
+});
+
+test('duplicate vendor-login page, WhatsApp query button, and deriveFallbackSession are removed', () => {
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/pages/vendor-login/index.tsx')),
+    false,
+  );
+  const bookingCard = fs.readFileSync(
+    path.join(ROOT, 'src/components/storefront/booking-card/index.tsx'),
+    'utf8',
+  );
+  assert.equal(bookingCard.includes('WhatsAppButton'), false);
+  assert.equal(bookingCard.includes('pdpAskQuery'), false);
+
+  const useAuth = fs.readFileSync(
+    path.join(ROOT, 'src/hooks/auth/use-auth/helper.ts'),
+    'utf8',
+  );
+  assert.equal(useAuth.includes('deriveFallbackSession'), false);
+
+  const mobileMenu = fs.readFileSync(
+    path.join(ROOT, 'src/components/storefront/mobile-menu/index.tsx'),
+    'utf8',
+  );
+  assert.equal(mobileMenu.includes('color={brandColors.white}'), true);
+});

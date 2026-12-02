@@ -154,6 +154,7 @@ export interface CatalogFilters {
   hasPhotosOnly?: boolean;
   hasInclusionsOnly?: boolean;
   hasPolicyOnly?: boolean;
+  pageSize?: number;
 }
 
 export interface CartLine {

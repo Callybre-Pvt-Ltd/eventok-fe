@@ -18,6 +18,8 @@ export const auth = {
   loginSuccess: 'Logged in successfully',
   registerSuccess: 'Account created successfully',
   invalidCredentials: 'Invalid email or password',
+  invalidEmail: 'Please enter a valid email address',
+  signOut: 'Sign out',
   pendingApproval: 'Your vendor account is pending admin approval',
   confirmPassword: 'Confirm Password',
   showPassword: 'Show password',

@@ -44,7 +44,7 @@ export const Lines = styled.div`
 
 export const LineCard = styled.article`
   display: grid;
-  grid-template-columns: 5.5rem 1fr;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 0.875rem;
   padding: 0.875rem;
   border-radius: ${radii.lg};
@@ -52,7 +52,7 @@ export const LineCard = styled.article`
   background: ${brandColors.white};
 
   ${media.sm} {
-    grid-template-columns: 7.5rem 1fr;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
   }
 
   [data-theme='dark'] & {
@@ -73,6 +73,7 @@ export const LineBody = styled.div`
   display: grid;
   gap: 0.5rem;
   align-content: start;
+  min-width: 0;
 `;
 
 export const LineTitle = styled(Link)`
@@ -80,6 +81,7 @@ export const LineTitle = styled(Link)`
   font-weight: 700;
   color: var(--color-text);
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   &:hover {
     color: var(--color-primary);

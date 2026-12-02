@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import type { ThemePalette } from '@/theme';
 import { fontFamily, fontSizes, media, radii, spacing } from '@/theme';
-import { brandColors, brandRgb } from '@/theme/brand';
+import { brandColors } from '@/theme/brand';
 
 export const Shell = styled.div<{ $palette: ThemePalette }>`
   min-height: 100vh;
@@ -186,40 +186,4 @@ export const GlassCard = styled.div<{ $palette: ThemePalette }>`
   border-radius: ${radii.xl};
   padding: 0;
   box-shadow: none;
-`;
-
-export const VendorCta = styled.div`
-  margin-top: 1.25rem;
-  padding: 1rem 1.1rem;
-  border-radius: 1rem;
-  background: ${brandColors.info50};
-  border: 1px solid rgba(${brandRgb.ink}, 0.06);
-
-  h3 {
-    margin: 0 0 0.35rem;
-    font-family: ${fontFamily.body};
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: ${brandColors.chocolate};
-  }
-
-  p {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: ${brandColors.gray600};
-  }
-
-  [data-theme='dark'] & {
-    background: var(--color-bg-alt);
-    border-color: var(--color-border);
-
-    h3 {
-      color: var(--color-text);
-    }
-
-    p {
-      color: var(--color-text-secondary);
-    }
-  }
 `;
