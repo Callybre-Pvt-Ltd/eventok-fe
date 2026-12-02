@@ -43,6 +43,7 @@ export function useVendorProfile() {
     if (!vendor) return;
     setBusinessName(vendor.businessName || '');
     setCity(vendor.city || user?.city || '');
+    setState(vendor.state || '');
     setAddress(vendor.address || '');
     setDescription(vendor.description || '');
     setExperience(String(vendor.experience ?? 0));

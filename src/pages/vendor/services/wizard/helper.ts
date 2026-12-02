@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { categoryService, vendorService } from '@/services';
@@ -68,7 +68,13 @@ export function useServiceWizard() {
   const navigate = useNavigate();
   const { session } = useAuth();
   const queryClient = useQueryClient();
-  const vendorId = session?.user.vendorId ?? '';
+  const sessionVendorId = session?.user.vendorId ?? '';
+  const meQuery = useQuery({
+    queryKey: ['vendor', 'me'],
+    queryFn: async () => (await vendorService.getMe()).data,
+    enabled: !sessionVendorId && Boolean(session?.user.id),
+  });
+  const vendorId = sessionVendorId || meQuery.data?.id || '';
   const isEditing = !!routeServiceId;
 
   const [step, setStep] = useState(1);
@@ -231,7 +237,12 @@ export function useServiceWizard() {
   const unlock = (next: number) => setMaxUnlocked(m => Math.max(m, next));
 
   const createDraft = async (): Promise<boolean> => {
-    if (!vendorId) return false;
+    if (!vendorId) {
+      message.error(
+        'Vendor profile not loaded yet — please complete your vendor profile first.',
+      );
+      return false;
+    }
     setSaving(true);
     const res = await vendorService.createService(vendorId, {
       category_id: categoryId,
@@ -255,6 +266,7 @@ export function useServiceWizard() {
     setServiceId(res.data.id);
     setLiveService(res.data);
     queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+    queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
     setDraftSavedJustNow(true);
     return true;
   };
@@ -435,7 +447,9 @@ export function useServiceWizard() {
       // ignore
     }
     queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+    queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
     queryClient.invalidateQueries({ queryKey: ['storefront'] });
+    queryClient.invalidateQueries({ queryKey: ['marketplace'] });
     message.success('Service published — customers can book it');
   };
 
@@ -446,6 +460,9 @@ export function useServiceWizard() {
       const ok = await patchDraft(buildFullUpdatePayload());
       if (!ok) return;
       queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
+      queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
+      queryClient.invalidateQueries({ queryKey: ['storefront'] });
+      queryClient.invalidateQueries({ queryKey: ['marketplace'] });
       message.success('Draft saved');
     }
     navigate(ROUTES.VENDOR_SERVICES);

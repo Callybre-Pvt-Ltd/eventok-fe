@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import type { ThemePalette } from '@/theme';
-import { fontFamily, fontSizes } from '@/theme';
+import { fontFamily, fontSizes, media } from '@/theme';
 import { brandColors, brandRgb } from '@/theme/brand';
 
 export const Header = styled.div`
@@ -49,12 +49,17 @@ export const Divider = styled.div`
   height: 1px;
   background: ${brandColors.tan};
   margin: 0 -28px 1.25rem;
+
+  ${media.belowSm} {
+    margin: 0 -16px 1rem;
+  }
 `;
 
 export const Body = styled.div<{ $maxHeight?: number }>`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: 0;
   ${({ $maxHeight }) =>
     $maxHeight
       ? `max-height: ${$maxHeight}px; overflow-y: auto; padding-right: 4px;`
@@ -65,6 +70,7 @@ export const Section = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 0;
 `;
 
 export const SectionLabel = styled.span`
@@ -78,16 +84,33 @@ export const SectionLabel = styled.span`
 export const Footer = styled.div`
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin: 1.5rem -28px -4px;
   padding: 1.1rem 28px 0;
   border-top: 1px solid ${brandColors.tan};
+
+  ${media.belowSm} {
+    margin: 1.25rem -16px -4px;
+    padding: 0.9rem 16px 0;
+
+    & > button {
+      flex: 1 1 auto;
+    }
+  }
 `;
 
 export const FieldRow = styled.div<{ $columns?: number }>`
   display: grid;
-  grid-template-columns: repeat(${({ $columns }) => $columns ?? 1}, 1fr);
+  grid-template-columns: repeat(
+    ${({ $columns }) => $columns ?? 1},
+    minmax(0, 1fr)
+  );
   gap: 0.85rem;
+
+  ${media.belowSm} {
+    grid-template-columns: 1fr;
+  }
 `;
 
 export const Field = styled.label`

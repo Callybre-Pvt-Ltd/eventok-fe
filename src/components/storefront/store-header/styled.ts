@@ -118,6 +118,10 @@ export const SearchIcon = styled.span`
   display: inline-flex;
   color: var(--color-text-muted);
   flex: 0 0 auto;
+
+  @media (max-width: 420px) {
+    display: none;
+  }
 `;
 
 export const SearchInput = styled.input`
@@ -150,6 +154,11 @@ export const SearchSubmit = styled.button`
   color: #ffffff;
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+
+  @media (max-width: 420px) {
+    width: 2rem;
+    height: 2rem;
+  }
 
   &:hover {
     background: var(--color-primary-hover);
@@ -240,6 +249,11 @@ export const MenuButton = styled.button`
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
 
+  @media (max-width: 360px) {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
   &:hover {
     background: var(--color-primary);
     color: #ffffff;
@@ -261,6 +275,11 @@ export const IconLink = styled(Link)`
   color: var(--color-text);
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+
+  @media (max-width: 360px) {
+    min-width: 38px;
+    min-height: 38px;
+  }
 
   &:hover {
     background: var(--color-bg-alt);

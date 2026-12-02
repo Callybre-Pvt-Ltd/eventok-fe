@@ -1,4 +1,4 @@
-import { useClerk, useAuth as useClerkAuth, useUser } from '@clerk/react';
+import { useClerk, useAuth as useClerkAuth } from '@clerk/react';
 import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import {
   createContext,
@@ -14,9 +14,9 @@ import {
 import { ApiError, setAuthTokenProvider } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 import { withNextPath } from '@/utils/auth/auth-return';
-import { peekAuthIntent } from '@/utils/auth/post-auth';
+import { peekAuthIntent, setAuthIntent } from '@/utils/auth/post-auth';
 import { authService } from '@/services';
-import type { Session, UserRole } from '@/types';
+import type { Session } from '@/types';
 
 export interface RegisterPayload {
   email: string;
@@ -25,28 +25,39 @@ export interface RegisterPayload {
   role: 'customer' | 'vendor';
 }
 
-/** `needsCode`: Clerk wants an email code before it trusts this device. */
-export interface LoginResult {
+export interface SessionResult {
   error: string | null;
+  session?: Session | null;
+}
+
+/** `needsCode`: Clerk wants an email code before it trusts this device or completes first factor. */
+export interface LoginResult extends SessionResult {
   needsCode?: boolean;
+}
+
+export interface RegisterResult extends SessionResult {
+  needsVerification?: boolean;
 }
 
 interface AuthContextValue {
   session: Session | null;
   isLoading: boolean;
+  clerkLoaded: boolean;
   isSignedIn: boolean;
   /** Clerk is signed in but the EventOK profile could not be loaded. */
   sessionFailed: boolean;
+  sessionError: string | null;
   login: (email: string, password: string) => Promise<LoginResult>;
-  verifyLoginCode: (code: string) => Promise<string | null>;
+  resendLoginCode: () => Promise<string | null>;
+  verifyLoginCode: (code: string) => Promise<SessionResult>;
   logout: () => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<string | null>;
+  register: (payload: RegisterPayload) => Promise<RegisterResult>;
   resendRegistrationCode: () => Promise<string | null>;
-  verifyRegistration: (code: string) => Promise<string | null>;
+  verifyRegistration: (code: string) => Promise<SessionResult>;
   signInWithGoogle: (nextPath?: string | null) => Promise<string | null>;
   refreshSession: () => Promise<Session | null>;
   /** Signs in with the session Clerk created (e.g. after a password reset). */
-  activateSession: (sessionId: string) => Promise<string | null>;
+  activateSession: (sessionId: string) => Promise<SessionResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -54,6 +65,14 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const absoluteUrl = (path: string) => {
   if (typeof window === 'undefined') return path;
   return new URL(path, window.location.origin).toString();
+};
+
+const clerkErrorCode = (error: unknown): string | null => {
+  if (error && typeof error === 'object' && 'errors' in error) {
+    const errors = (error as { errors?: { code?: string }[] }).errors;
+    return errors?.[0]?.code ?? null;
+  }
+  return null;
 };
 
 const clerkError = (error: unknown): string => {
@@ -70,60 +89,51 @@ const clerkError = (error: unknown): string => {
   return error instanceof Error ? error.message : 'Authentication failed';
 };
 
-function deriveFallbackSession(
-  user: ReturnType<typeof useUser>['user'],
-): Session | null {
-  if (!user) return null;
-  const rawRole =
-    (user.publicMetadata?.role as string | undefined) ||
-    (user.unsafeMetadata?.eventok_role as string | undefined);
-  const role: UserRole =
-    rawRole?.toLowerCase() === 'super_admin'
-      ? 'super_admin'
-      : rawRole?.toLowerCase() === 'admin'
-      ? 'admin'
-      : rawRole?.toLowerCase() === 'vendor'
-      ? 'vendor'
-      : 'customer';
-
-  return {
-    user: {
-      id: user.id,
-      email:
-        user.primaryEmailAddress?.emailAddress ||
-        user.emailAddresses?.[0]?.emailAddress ||
-        '',
-      name: user.fullName || user.firstName || user.username || '',
-      role,
-      city: '',
-      createdAt: user.createdAt
-        ? user.createdAt.toISOString()
-        : new Date().toISOString(),
-    },
-  };
-}
+const isPermanentAuthRejection = (error: ApiError): boolean => {
+  const msg = error.message.toLowerCase();
+  return (
+    msg.includes('not permitted') ||
+    msg.includes('suspended') ||
+    msg.includes('deactivated') ||
+    msg.includes('verified') ||
+    msg.includes('disabled')
+  );
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const clerk = useClerkAuth();
-  const { user: clerkUser } = useUser();
-  const clerkUserRef = useRef(clerkUser);
-  useEffect(() => {
-    clerkUserRef.current = clerkUser;
-  }, [clerkUser]);
   const clerkApi = useClerk();
   const { isLoaded: signInLoaded, signIn } = useSignIn();
   const { isLoaded: signUpLoaded, signUp } = useSignUp();
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionFailed, setSessionFailed] = useState(false);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const sessionInflight = useRef<Promise<Session | null> | null>(null);
+  const lastSessionErrorRef = useRef<string | null>(null);
+  const pendingFactorRef = useRef<{
+    kind: 'first' | 'second';
+    emailAddressId: string;
+  } | null>(null);
   const clerkLoaded = clerk.isLoaded;
   const clerkSignedIn = Boolean(clerk.isSignedIn);
   const getToken = clerk.getToken;
 
+  const resolveToken = useCallback(
+    async (opts?: { skipCache?: boolean }) => {
+      const hookToken = await getToken(opts);
+      if (hookToken) return hookToken;
+      if (clerkApi.session) {
+        return clerkApi.session.getToken(opts);
+      }
+      return null;
+    },
+    [clerkApi, getToken],
+  );
+
   useEffect(() => {
-    setAuthTokenProvider(async opts => getToken(opts));
-  }, [getToken]);
+    setAuthTokenProvider(resolveToken);
+  }, [resolveToken]);
 
   const refreshSession = useCallback(async (): Promise<Session | null> => {
     if (!clerkLoaded) return null;
@@ -131,8 +141,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const run = async (): Promise<Session | null> => {
       setSessionFailed(false);
+      setSessionError(null);
+      lastSessionErrorRef.current = null;
+
       const load = async (skipCache = false) => {
-        const token = await getToken(
+        const token = await resolveToken(
           skipCache ? { skipCache: true } : undefined,
         );
         if (!token) return { kind: 'signed_out' as const };
@@ -156,17 +169,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         let result = await load(false);
 
-        // Retry for 401s — Google OAuth session tokens can take a few
-        // seconds longer than a single request to become verifiable
-        // server-side. Never surface a 401 to a signed-in Clerk user;
-        // keep retrying (well under the AuthContinuePage timeout) instead.
-        if (result.kind === 'unauthorized') {
-          const delays = [500, 1000, 1500];
-          for (const delay of delays) {
-            await new Promise(resolve => setTimeout(resolve, delay));
-            result = await load(true);
-            if (result.kind !== 'unauthorized') break;
-          }
+        // One brief retry handles fresh OAuth/sign-in session propagation without stalling
+        // permanent account blocks (e.g., suspended/deactivated users or bad credentials).
+        if (
+          result.kind === 'unauthorized' &&
+          !isPermanentAuthRejection(result.error)
+        ) {
+          await new Promise(resolve => setTimeout(resolve, 400));
+          result = await load(true);
         }
 
         if (result.kind === 'signed_out') {
@@ -179,31 +189,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return provisioned;
         }
         if (result.kind === 'unauthorized') {
-          const fallback = deriveFallbackSession(clerkUserRef.current);
-          if (fallback) {
-            setSession(fallback);
-            return fallback;
-          }
           setSession(null);
           setSessionFailed(true);
-          console.error(
-            'Session refresh unauthorized after retries:',
-            result.error.message,
-          );
+          const msg = result.error.message || 'Authentication failed';
+          lastSessionErrorRef.current = msg;
+          setSessionError(msg);
+          console.error('Session refresh unauthorized:', msg);
           return null;
         }
 
         setSession(result.next);
         return result.next;
       } catch (error) {
+        const msg =
+          error instanceof Error ? error.message : 'Unable to reach EventOK';
         console.error('Session refresh failed:', error);
-        const fallback = deriveFallbackSession(clerkUserRef.current);
-        if (fallback) {
-          setSession(fallback);
-          return fallback;
-        }
         setSession(null);
         setSessionFailed(true);
+        lastSessionErrorRef.current = msg;
+        setSessionError(msg);
         return null;
       }
     };
@@ -212,10 +216,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionInflight.current = null;
     });
     return sessionInflight.current;
-  }, [clerkLoaded, getToken]);
+  }, [clerkLoaded, resolveToken]);
 
   useEffect(() => {
     if (!clerkLoaded) return;
+    if (!clerkSignedIn) {
+      setSession(null);
+      setSessionFailed(false);
+      setSessionError(null);
+      setIsLoading(false);
+      return;
+    }
     let cancelled = false;
     setIsLoading(true);
     void refreshSession().finally(() => {
@@ -228,24 +239,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- auth-state gated
   }, [clerkLoaded, clerkSignedIn]);
 
-  useEffect(() => {
-    if (!session && clerkSignedIn && clerkUser) {
-      const fallback = deriveFallbackSession(clerkUser);
-      if (fallback) setSession(fallback);
-    }
-  }, [clerkSignedIn, clerkUser, session]);
-
   const activateSession = useCallback(
-    async (sessionId: string) => {
+    async (sessionId: string): Promise<SessionResult> => {
       try {
         setIsLoading(true);
         await clerkApi.setActive({ session: sessionId });
         const next = await refreshSession();
-        return next
-          ? null
-          : 'We could not open your account. Please try again.';
+        if (!next) {
+          return {
+            error:
+              lastSessionErrorRef.current ??
+              'We could not open your account. Please try again.',
+            session: null,
+          };
+        }
+        pendingFactorRef.current = null;
+        return { error: null, session: next };
       } catch (error) {
-        return clerkError(error);
+        return { error: clerkError(error), session: null };
       } finally {
         setIsLoading(false);
       }
@@ -253,31 +264,145 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clerkApi, refreshSession],
   );
 
-  const login = useCallback(
-    async (email: string, password: string): Promise<LoginResult> => {
-      if (!signInLoaded || !signIn) return { error: 'Clerk is still loading' };
-      try {
-        const result = await signIn.create({ identifier: email, password });
-        if (result.status === 'complete' && result.createdSessionId) {
-          return { error: await activateSession(result.createdSessionId) };
+  const handleSignInNextStep = useCallback(
+    async (
+      result: NonNullable<typeof signIn> extends never
+        ? never
+        : Awaited<ReturnType<NonNullable<typeof signIn>['create']>>,
+      password: string,
+      allowFirstFactorRetry: boolean,
+    ): Promise<LoginResult> => {
+      if (result.status === 'complete' && result.createdSessionId) {
+        return activateSession(result.createdSessionId);
+      }
+
+      if (result.status === 'needs_first_factor' && signIn) {
+        const hasPassword = result.supportedFirstFactors?.some(
+          factor => factor.strategy === 'password',
+        );
+        if (allowFirstFactorRetry && hasPassword && password) {
+          const passwordAttempt = await signIn.attemptFirstFactor({
+            strategy: 'password',
+            password,
+          });
+          return handleSignInNextStep(passwordAttempt, password, false);
         }
-        // New-device check (Device Trust) or email MFA: confirm with an email code.
-        const emailFactor = result.supportedSecondFactors?.find(
+        const emailFirst = result.supportedFirstFactors?.find(
           factor => factor.strategy === 'email_code',
         );
         if (
-          (result.status === 'needs_client_trust' ||
-            result.status === 'needs_second_factor') &&
-          emailFactor &&
-          'emailAddressId' in emailFactor
+          emailFirst &&
+          'emailAddressId' in emailFirst &&
+          typeof emailFirst.emailAddressId === 'string'
         ) {
-          await signIn.prepareSecondFactor({
+          await signIn.prepareFirstFactor({
             strategy: 'email_code',
-            emailAddressId: emailFactor.emailAddressId,
+            emailAddressId: emailFirst.emailAddressId,
           });
+          pendingFactorRef.current = {
+            kind: 'first',
+            emailAddressId: emailFirst.emailAddressId,
+          };
           return { error: null, needsCode: true };
         }
-        return { error: 'Additional sign-in verification is required' };
+      }
+
+      // New-device check (Device Trust) or email MFA: confirm with an email code.
+      const emailFactor = result.supportedSecondFactors?.find(
+        factor => factor.strategy === 'email_code',
+      );
+      if (
+        signIn &&
+        (result.status === 'needs_client_trust' ||
+          result.status === 'needs_second_factor') &&
+        emailFactor &&
+        'emailAddressId' in emailFactor &&
+        typeof emailFactor.emailAddressId === 'string'
+      ) {
+        await signIn.prepareSecondFactor({
+          strategy: 'email_code',
+          emailAddressId: emailFactor.emailAddressId,
+        });
+        pendingFactorRef.current = {
+          kind: 'second',
+          emailAddressId: emailFactor.emailAddressId,
+        };
+        return { error: null, needsCode: true };
+      }
+
+      return { error: 'Additional sign-in verification is required' };
+    },
+    [activateSession, signIn],
+  );
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<LoginResult> => {
+      if (!signInLoaded || !signIn) return { error: 'Clerk is still loading' };
+      const cleanEmail = email.trim();
+      const attempt = () => signIn.create({ identifier: cleanEmail, password });
+      try {
+        let result;
+        try {
+          result = await attempt();
+        } catch (err) {
+          if (clerkErrorCode(err) !== 'session_exists') throw err;
+          await clerkApi.signOut();
+          authService.clearLocalState();
+          setSession(null);
+          result = await attempt();
+        }
+        return await handleSignInNextStep(result, password, true);
+      } catch (error) {
+        return { error: clerkError(error) };
+      }
+    },
+    [clerkApi, handleSignInNextStep, signIn, signInLoaded],
+  );
+
+  const resendLoginCode = useCallback(async (): Promise<string | null> => {
+    if (!signInLoaded || !signIn || !pendingFactorRef.current) {
+      return 'Unable to resend code. Please go back and sign in again.';
+    }
+    try {
+      const pending = pendingFactorRef.current;
+      if (pending.kind === 'first') {
+        await signIn.prepareFirstFactor({
+          strategy: 'email_code',
+          emailAddressId: pending.emailAddressId,
+        });
+      } else {
+        await signIn.prepareSecondFactor({
+          strategy: 'email_code',
+          emailAddressId: pending.emailAddressId,
+        });
+      }
+      return null;
+    } catch (error) {
+      return clerkError(error);
+    }
+  }, [signIn, signInLoaded]);
+
+  const verifyLoginCode = useCallback(
+    async (code: string): Promise<SessionResult> => {
+      if (!signInLoaded || !signIn) {
+        return { error: 'Clerk is still loading' };
+      }
+      try {
+        const cleanCode = code.trim();
+        const result =
+          pendingFactorRef.current?.kind === 'first'
+            ? await signIn.attemptFirstFactor({
+                strategy: 'email_code',
+                code: cleanCode,
+              })
+            : await signIn.attemptSecondFactor({
+                strategy: 'email_code',
+                code: cleanCode,
+              });
+        if (result.status !== 'complete' || !result.createdSessionId) {
+          return { error: 'Verification is incomplete' };
+        }
+        return await activateSession(result.createdSessionId);
       } catch (error) {
         return { error: clerkError(error) };
       }
@@ -285,31 +410,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [activateSession, signIn, signInLoaded],
   );
 
-  const verifyLoginCode = useCallback(
-    async (code: string) => {
-      if (!signInLoaded || !signIn) return 'Clerk is still loading';
-      try {
-        const result = await signIn.attemptSecondFactor({
-          strategy: 'email_code',
-          code: code.trim(),
-        });
-        if (result.status !== 'complete' || !result.createdSessionId) {
-          return 'Verification is incomplete';
-        }
-        return await activateSession(result.createdSessionId);
-      } catch (error) {
-        return clerkError(error);
-      }
-    },
-    [activateSession, signIn, signInLoaded],
-  );
-
   const register = useCallback(
-    async (payload: RegisterPayload) => {
-      if (!signUpLoaded || !signUp) return 'Clerk is still loading';
+    async (payload: RegisterPayload): Promise<RegisterResult> => {
+      if (!signUpLoaded || !signUp) {
+        return { error: 'Clerk is still loading' };
+      }
+      setAuthIntent(payload.role === 'vendor' ? 'vendor' : 'customer');
       const [firstName, ...rest] = payload.name.trim().split(/\s+/);
-      try {
-        await signUp.create({
+      const createSignUp = () =>
+        signUp.create({
           emailAddress: payload.email.trim(),
           password: payload.password,
           firstName: firstName || undefined,
@@ -318,15 +427,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             eventok_role: payload.role === 'vendor' ? 'VENDOR' : 'CLIENT',
           },
         });
+      try {
+        let result;
+        try {
+          result = await createSignUp();
+        } catch (err) {
+          if (clerkErrorCode(err) !== 'session_exists') throw err;
+          await clerkApi.signOut();
+          authService.clearLocalState();
+          setSession(null);
+          result = await createSignUp();
+        }
+        if (result.status === 'complete' && result.createdSessionId) {
+          const activated = await activateSession(result.createdSessionId);
+          return { ...activated, needsVerification: false };
+        }
         await signUp.prepareEmailAddressVerification({
           strategy: 'email_code',
         });
-        return null;
+        return { error: null, needsVerification: true };
       } catch (error) {
-        return clerkError(error);
+        return { error: clerkError(error) };
       }
     },
-    [signUp, signUpLoaded],
+    [activateSession, clerkApi, signUp, signUpLoaded],
   );
 
   const resendRegistrationCode = useCallback(async () => {
@@ -340,18 +464,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [signUp, signUpLoaded]);
 
   const verifyRegistration = useCallback(
-    async (code: string) => {
-      if (!signUpLoaded || !signUp) return 'Clerk is still loading';
+    async (code: string): Promise<SessionResult> => {
+      if (!signUpLoaded || !signUp) {
+        return { error: 'Clerk is still loading' };
+      }
       try {
         const result = await signUp.attemptEmailAddressVerification({
           code: code.trim(),
         });
         if (result.status !== 'complete' || !result.createdSessionId) {
-          return 'Email verification is incomplete';
+          return { error: 'Email verification is incomplete' };
         }
         return await activateSession(result.createdSessionId);
       } catch (error) {
-        return clerkError(error);
+        return { error: clerkError(error) };
       }
     },
     [activateSession, signUp, signUpLoaded],
@@ -360,10 +486,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(
     async (nextPath?: string | null) => {
       if (!signUpLoaded || !signUp) return 'Clerk is still loading';
-      try {
-        // The destination rides along in the completion URL, so it survives the
-        // full-page round trip out to Google and back.
-        await signUp.authenticateWithRedirect({
+      const redirect = () =>
+        signUp.authenticateWithRedirect({
           strategy: 'oauth_google',
           redirectUrl: absoluteUrl(withNextPath(ROUTES.SSO_CALLBACK, nextPath)),
           redirectUrlComplete: absoluteUrl(
@@ -373,27 +497,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             eventok_role: peekAuthIntent() === 'vendor' ? 'VENDOR' : 'CLIENT',
           },
         });
+      try {
+        // The destination rides along in the completion URL, so it survives the
+        // full-page round trip out to Google and back.
+        try {
+          await redirect();
+        } catch (err) {
+          if (clerkErrorCode(err) !== 'session_exists') throw err;
+          await clerkApi.signOut();
+          authService.clearLocalState();
+          setSession(null);
+          await redirect();
+        }
         return null;
       } catch (error) {
         return clerkError(error);
       }
     },
-    [signUp, signUpLoaded],
+    [clerkApi, signUp, signUpLoaded],
   );
 
   const logout = useCallback(async () => {
     await clerk.signOut();
     authService.clearLocalState();
+    pendingFactorRef.current = null;
     setSession(null);
+    setSessionFailed(false);
+    setSessionError(null);
   }, [clerk]);
 
   const value = useMemo(
     () => ({
       session,
       isLoading: isLoading || !clerkLoaded,
+      clerkLoaded,
       isSignedIn: clerkSignedIn,
       sessionFailed,
+      sessionError,
       login,
+      resendLoginCode,
       verifyLoginCode,
       logout,
       register,
@@ -412,8 +554,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshSession,
       register,
+      resendLoginCode,
       resendRegistrationCode,
       session,
+      sessionError,
       sessionFailed,
       signInWithGoogle,
       verifyLoginCode,

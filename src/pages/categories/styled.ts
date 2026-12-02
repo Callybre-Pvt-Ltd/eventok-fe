@@ -114,6 +114,10 @@ export const MasterCard = styled(Link)`
   border: 1px solid var(--color-border);
   transition: transform 0.2s ease, border-color 0.2s ease;
 
+  ${media.belowSm} {
+    min-height: 280px;
+  }
+
   &:hover {
     transform: translateY(-2px);
     border-color: var(--color-primary);
@@ -253,7 +257,7 @@ export const SubItemCount = styled.span`
 
 export const PillarGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 1.25rem;
 `;
 

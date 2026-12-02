@@ -24,6 +24,7 @@ export interface VendorPrivate {
   userId: string;
   businessName: string;
   city: string;
+  state?: string;
   experience: number;
   description: string;
   categories: string[];
@@ -50,6 +51,7 @@ export interface PublicVendor {
   id: string;
   businessName: string;
   city: string;
+  state?: string;
   experience: number;
   description: string;
   categories: string[];

@@ -2,7 +2,6 @@ import { Button, Modal } from 'antd';
 import {
   CalendarDays,
   Check,
-  MessageCircle,
   Palette,
   ShieldCheck,
   ShoppingBag,
@@ -47,7 +46,6 @@ import {
   UpsellAddonTitle,
   UpsellFooterWrap,
   UpsellTotalsText,
-  WhatsAppButton,
 } from './styled';
 
 interface BookingCardProps {
@@ -214,11 +212,6 @@ export function BookingCard({
         <ShoppingBag size={16} />
         {t('storefront.pdpAddToCart')}
       </SecondaryButton>
-
-      <WhatsAppButton type="button">
-        <MessageCircle size={16} />
-        {t('storefront.pdpAskQuery')}
-      </WhatsAppButton>
 
       <TrustRow>
         <TrustItem>

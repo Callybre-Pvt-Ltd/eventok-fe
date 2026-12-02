@@ -55,13 +55,13 @@ export function PortalSidebar({
         $collapsed={collapsed}
         $mobileOpen={mobileOpen}
       >
-        <SidebarHeader $palette={palette}>
-          <BrandBlock>
+        <SidebarHeader $palette={palette} $collapsed={collapsed}>
+          <BrandBlock $collapsed={collapsed}>
             <SidebarEyebrow $collapsed={collapsed}>
               {portalEyebrow}
             </SidebarEyebrow>
             <BrandLogo
-              size={24}
+              size={26}
               color={brandColors.white}
               accentColor="#ea580c"
               collapsed={collapsed}

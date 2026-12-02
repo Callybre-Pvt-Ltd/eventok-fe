@@ -156,7 +156,7 @@ export const MobileSortSelect = styled.select`
   font-weight: 700;
   cursor: pointer;
   outline: none;
-  max-width: 9.5rem;
+  max-width: min(9.5rem, 48vw);
   text-overflow: ellipsis;
 
   &:focus {
@@ -260,11 +260,13 @@ export const ShopSearchBox = styled.div`
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
-  min-width: 14rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: 100%;
 
   ${media.md} {
     flex: 0 0 16rem;
+    width: auto;
   }
 `;
 

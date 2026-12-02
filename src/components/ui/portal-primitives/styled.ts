@@ -211,6 +211,13 @@ export const MessageBubble = styled.div<{
 export const ChatInput = styled.div`
   display: flex;
   gap: 0.5rem;
+  min-width: 0;
+
+  input,
+  textarea {
+    min-width: 0;
+    flex: 1;
+  }
 `;
 
 export const FormGrid = styled.div`

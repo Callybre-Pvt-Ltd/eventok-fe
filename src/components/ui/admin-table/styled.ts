@@ -103,6 +103,11 @@ export const AdminToolbarLeft = styled.div`
   min-width: 280px;
   flex-wrap: wrap;
 
+  ${media.belowMd} {
+    min-width: 0;
+    width: 100%;
+  }
+
   ${media.belowSm} {
     min-width: 0;
     width: 100%;

@@ -1716,6 +1716,9 @@ export const FormField = styled.label`
   input,
   select,
   textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
     padding: 0.6rem 0.75rem;
     border-radius: 0.75rem;

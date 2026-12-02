@@ -82,16 +82,16 @@ export default function ServiceDetailPage() {
   });
 
   const similarQuery = useQuery({
-    queryKey: ['marketplace', 'similar', serviceQuery.data?.categorySlug],
+    queryKey: ['marketplace', 'similar', serviceQuery.data?.raw.category_id],
     queryFn: async () => {
       const res = await marketplaceService.listServices({
-        category_id: serviceQuery.data?.categorySlug,
+        category_id: serviceQuery.data?.raw.category_id,
         page_size: 8,
       });
       if (res.error) throw new Error(res.error);
       return (res.data?.items ?? []).filter(item => item.id !== id).slice(0, 4);
     },
-    enabled: Boolean(serviceQuery.data?.categorySlug),
+    enabled: Boolean(serviceQuery.data?.raw.category_id),
   });
 
   const service = serviceQuery.data ?? null;

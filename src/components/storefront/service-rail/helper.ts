@@ -9,29 +9,39 @@ export function useServiceRail() {
   const { data: categories } = useQuery({
     queryKey: ['storefront', 'categories'],
     queryFn: async () => (await catalogService.getCategories()).data ?? [],
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 
   const { data } = useQuery({
-    queryKey: ['storefront', 'services', 'all'],
-    queryFn: async () => (await catalogService.list()).data ?? [],
-    staleTime: 60_000,
+    queryKey: ['storefront', 'services', tab],
+    queryFn: async () =>
+      (
+        await catalogService.list(
+          tab === 'all'
+            ? { pageSize: 48 }
+            : { categorySlug: tab, pageSize: 48 },
+        )
+      ).data ?? [],
+    staleTime: 15_000,
   });
 
   const tabs = useMemo(() => {
     const base = [{ value: 'all', label: 'All' }];
-    const cats = (categories ?? []).slice(0, 6).map(c => ({
+    // Prioritize categories that currently have published vendor services.
+    const sorted = [...(categories ?? [])].sort((a, b) => {
+      const aHas = a.serviceCount > 0 ? 1 : 0;
+      const bHas = b.serviceCount > 0 ? 1 : 0;
+      if (aHas !== bHas) return bHas - aHas;
+      return a.name.localeCompare(b.name);
+    });
+    const cats = sorted.slice(0, 6).map(c => ({
       value: c.slug,
       label: c.name,
     }));
     return [...base, ...cats];
   }, [categories]);
 
-  const services = useMemo(() => {
-    const all = data ?? [];
-    if (tab === 'all') return all;
-    return all.filter(service => service.categorySlug === tab);
-  }, [data, tab]);
+  const services = useMemo(() => data ?? [], [data]);
 
   const scrollBy = (direction: 1 | -1) => {
     railRef.current?.scrollBy({

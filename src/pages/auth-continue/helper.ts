@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { readNextPath } from '@/utils/auth/auth-return';
-import { getPostAuthPath, peekAuthIntent } from '@/utils/auth/post-auth';
+import { getPostAuthPath, getSafeReturnPath } from '@/utils/auth/post-auth';
 import type { Session } from '@/types';
 
-/** Shoppers land on the storefront; the vendor login sends vendors to their portal; admins to admin dashboard. */
-const landingPath = (session: Session) => {
-  if (session.user.role === 'admin' || session.user.role === 'super_admin') {
-    return ROUTES.ADMIN_DASHBOARD;
-  }
-  return peekAuthIntent() === 'vendor'
-    ? getPostAuthPath(session.user.role, session.user.vendorStatus)
-    : ROUTES.HOME;
-};
+/** Route each role to its proper portal or storefront destination. */
+const landingPath = (session: Session) =>
+  getPostAuthPath(session.user.role, session.user.vendorStatus);
 
 /** Resolves the correct portal after Clerk sign-in / SSO completes. */
 export function useAuthContinuePage() {
-  const { session, isLoading, isSignedIn, sessionFailed, refreshSession } =
-    useAuth();
+  const {
+    session,
+    isLoading,
+    isSignedIn,
+    sessionFailed,
+    sessionError,
+    refreshSession,
+    logout,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   // Read, never consumed: this render can run more than once (StrictMode remounts),
@@ -31,15 +31,30 @@ export function useAuthContinuePage() {
     setRetrying(true);
     void refreshSession().then(next => {
       setRetrying(false);
-      if (next) navigate(nextPath ?? landingPath(next), { replace: true });
+      if (next) {
+        const target = nextPath
+          ? getSafeReturnPath(nextPath, next.user.role, next.user.vendorStatus)
+          : landingPath(next);
+        navigate(target, { replace: true });
+      }
     });
   };
 
   return {
-    // An explicit destination (e.g. checkout) wins over the default landing page.
-    redirectTo: session ? nextPath ?? landingPath(session) : null,
+    // An explicit safe destination (e.g. checkout) wins over the default landing page.
+    redirectTo: session
+      ? nextPath
+        ? getSafeReturnPath(
+            nextPath,
+            session.user.role,
+            session.user.vendorStatus,
+          )
+        : landingPath(session)
+      : null,
     toLogin: !session && !isSignedIn && !isLoading,
     failed: isSignedIn && !session && !isLoading && sessionFailed && !retrying,
+    sessionError,
     retry,
+    signOut: () => void logout(),
   };
 }

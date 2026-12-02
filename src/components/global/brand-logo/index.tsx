@@ -33,7 +33,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const content = (
     <>
       <BrandIcon size={size} style={{ flexShrink: 0 }} />
-      {showWordmark && !collapsed && (
+      {showWordmark && (
         <Wordmark $collapsed={collapsed}>
           Event<Accent $accentColor={accentColor}>OK</Accent>
         </Wordmark>

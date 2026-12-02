@@ -62,7 +62,7 @@ export const HeaderSubtitle = styled.p`
 
 export const MetricsRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 1rem;
 `;
 
@@ -189,7 +189,7 @@ export const CityGrid = styled.div`
   padding: 1rem 1.25rem;
   border-top: 1px solid #f1f5f9;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 0.75rem;
   background: #ffffff;
 

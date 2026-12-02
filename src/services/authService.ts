@@ -1,4 +1,8 @@
-import { peekAuthIntent } from '@/utils/auth/post-auth';
+import {
+  clearAuthStorage,
+  consumePendingVendorDraft,
+  peekAuthIntent,
+} from '@/utils/auth/post-auth';
 import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import type { ServiceResponse, Session, User, UserRole } from '@/types';
 
@@ -55,18 +59,22 @@ const wrap = async <T>(fn: () => Promise<T>): Promise<ServiceResponse<T>> => {
 
 const SESSION_META_KEY = 'eventok_session_meta';
 
-const loadMeta = (): Partial<User> => {
+const metaKey = (userId: string) => `${SESSION_META_KEY}:${userId}`;
+
+const loadMeta = (userId?: string): Partial<User> => {
+  if (!userId) return {};
   try {
     return JSON.parse(
-      localStorage.getItem(SESSION_META_KEY) ?? '{}',
+      localStorage.getItem(metaKey(userId)) ?? '{}',
     ) as Partial<User>;
   } catch {
     return {};
   }
 };
 
-const saveMeta = (meta: Partial<User>) => {
-  localStorage.setItem(SESSION_META_KEY, JSON.stringify(meta));
+const saveMeta = (userId: string, meta: Partial<User>) => {
+  if (!userId) return;
+  localStorage.setItem(metaKey(userId), JSON.stringify(meta));
 };
 
 const mapVendorStatus = (status: string): User['vendorStatus'] => {
@@ -84,11 +92,15 @@ const ensureVendorProfile = async (input: {
   } catch (error) {
     // Only a missing profile may be created; a timeout must not POST a duplicate.
     if (!(error instanceof ApiError && error.status === 404)) throw error;
+    const pendingDraft = consumePendingVendorDraft();
     return apiRequest<{ id: string; status: string }>('/vendors', {
       method: 'POST',
       body: {
-        business_name: input.businessName || 'EventOK Vendor',
-        city: input.city || null,
+        business_name:
+          pendingDraft?.businessName || input.businessName || 'EventOK Vendor',
+        city: pendingDraft?.city || input.city || null,
+        mobile_number: pendingDraft?.phone || null,
+        owner_name: input.businessName || null,
         description: null,
       },
     });
@@ -101,14 +113,14 @@ const fetchMe = async (): Promise<User> => {
   const raw = await apiRequest<BackendUser>('/auth/me', {
     query: { role: peekAuthIntent() === 'vendor' ? 'VENDOR' : 'CLIENT' },
   });
-  const meta = loadMeta();
-  let vendorStatus = meta.vendorStatus;
-  let vendorId = meta.vendorId;
+  const meta = loadMeta(raw.id);
+  let vendorStatus: User['vendorStatus'];
+  let vendorId: string | undefined;
 
   if (raw.vendor_id) {
     vendorId = raw.vendor_id;
     vendorStatus = mapVendorStatus(raw.vendor_status ?? 'PENDING');
-    saveMeta({ ...meta, vendorStatus, vendorId, city: meta.city });
+    saveMeta(raw.id, { ...meta, vendorStatus, vendorId, city: meta.city });
   } else if (raw.role === 'VENDOR') {
     try {
       const vendor = await ensureVendorProfile({
@@ -117,24 +129,28 @@ const fetchMe = async (): Promise<User> => {
       });
       vendorId = vendor.id;
       vendorStatus = mapVendorStatus(vendor.status);
-      saveMeta({ ...meta, vendorStatus, vendorId, city: meta.city });
+      saveMeta(raw.id, { ...meta, vendorStatus, vendorId, city: meta.city });
     } catch {
-      vendorStatus ??= 'pending';
+      vendorStatus = meta.vendorStatus ?? 'pending';
+      vendorId = meta.vendorId;
     }
   } else if (
     (raw.role === 'ADMIN' || raw.role === 'SUPER_ADMIN') &&
-    vendorId &&
-    !vendorStatus
+    meta.vendorId
   ) {
-    try {
-      const vendor = await apiRequest<{ id: string; status: string }>(
-        '/vendors/me',
-      );
-      vendorId = vendor.id;
-      vendorStatus = mapVendorStatus(vendor.status);
-      saveMeta({ ...meta, vendorStatus, vendorId, city: meta.city });
-    } catch {
-      // Not a vendor or not found
+    vendorId = meta.vendorId;
+    vendorStatus = meta.vendorStatus;
+    if (!vendorStatus) {
+      try {
+        const vendor = await apiRequest<{ id: string; status: string }>(
+          '/vendors/me',
+        );
+        vendorId = vendor.id;
+        vendorStatus = mapVendorStatus(vendor.status);
+        saveMeta(raw.id, { ...meta, vendorStatus, vendorId, city: meta.city });
+      } catch {
+        // Not a vendor or not found
+      }
     }
   }
 
@@ -177,16 +193,24 @@ export const authService = {
       vendorStatus = mapVendorStatus(vendor.status);
     }
 
-    saveMeta({
+    const nextMeta: Partial<User> = {
       city: payload.city ?? '',
       vendorStatus,
       vendorId,
-    });
-    return { user: mapUser(raw, loadMeta()) };
+    };
+    saveMeta(raw.id, nextMeta);
+    return { user: mapUser(raw, nextMeta) };
   },
 
   clearLocalState(): void {
     localStorage.removeItem(SESSION_META_KEY);
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(`${SESSION_META_KEY}:`)) toRemove.push(key);
+    }
+    toRemove.forEach(key => localStorage.removeItem(key));
+    clearAuthStorage();
   },
 
   async updateMe(payload: {
@@ -198,7 +222,7 @@ export const authService = {
         method: 'PATCH',
         body: payload,
       });
-      return mapUser(raw, loadMeta());
+      return mapUser(raw, loadMeta(raw.id));
     });
   },
 

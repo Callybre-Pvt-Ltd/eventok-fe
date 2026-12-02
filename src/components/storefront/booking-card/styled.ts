@@ -190,29 +190,6 @@ export const SecondaryButton = styled.button`
   }
 `;
 
-export const WhatsAppButton = styled(SecondaryButton)`
-  border-color: ${brandColors.success500};
-  color: ${brandColors.success500};
-
-  &:hover {
-    border-color: ${brandColors.success500};
-    color: ${brandColors.success500};
-    background: ${brandColors.success50};
-  }
-
-  [data-theme='dark'] & {
-    background: transparent;
-    border-color: #10b981;
-    color: #34d399;
-
-    &:hover {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: #10b981;
-      color: #34d399;
-    }
-  }
-`;
-
 export const TrustRow = styled.div`
   display: grid;
   gap: 0.5rem;

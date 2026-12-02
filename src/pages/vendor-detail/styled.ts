@@ -239,8 +239,12 @@ export const BeforeAfter = styled.div`
 
   & > div {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
+
+    ${media.sm} {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 `;
 
@@ -294,6 +298,9 @@ export const ReviewAvatar = styled.div`
 `;
 
 export const ReviewBody = styled.div`
+  min-width: 0;
+  overflow-wrap: anywhere;
+
   p {
     margin: 8px 0;
     line-height: 1.6;
@@ -309,8 +316,9 @@ export const ReviewBody = styled.div`
 
 export const CalendarGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  width: 100%;
   max-width: 360px;
 `;
 
@@ -372,6 +380,6 @@ export const FaqAnswer = styled.p<{ $palette: ThemePalette }>`
 
 export const RelatedRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 1.25rem;
 `;

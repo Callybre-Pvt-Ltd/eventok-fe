@@ -237,7 +237,7 @@ export const catalogService = {
             ? filters.sort
             : undefined,
         page: 1,
-        page_size: DEFAULT_PAGE_SIZE,
+        page_size: Math.min(100, filters.pageSize ?? DEFAULT_PAGE_SIZE),
       });
       if (page.error || !page.data) {
         throw new Error(page.error ?? 'Failed to load services');

@@ -21,6 +21,7 @@ import { useUser } from '@clerk/react';
 import { BrandLogo } from '@/components/global/brand-logo';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
+import { brandColors } from '@/theme/brand';
 import type { UserRole } from '@/types';
 import { getRoleLabel } from '@/utils/auth/roles';
 import { useMobileMenu } from './helper';
@@ -110,7 +111,13 @@ export function MobileMenu({
       <Overlay $open={open} onClick={onClose} aria-hidden />
       <Drawer $open={open} aria-hidden={!open}>
         <DrawerHead>
-          <BrandLogo size={26} to={ROUTES.HOME} onClick={onClose} />
+          <BrandLogo
+            size={26}
+            color={brandColors.white}
+            accentColor="#ea580c"
+            to={ROUTES.HOME}
+            onClick={onClose}
+          />
           <CloseButton
             type="button"
             onClick={onClose}

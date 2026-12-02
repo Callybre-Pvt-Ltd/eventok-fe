@@ -111,7 +111,7 @@ export const ServiceList = styled.div`
 
 export const ServiceRow = styled.label<{ $active: boolean }>`
   display: grid;
-  grid-template-columns: auto 4.5rem 1fr auto;
+  grid-template-columns: auto 4.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.875rem;
   padding: 0.75rem;
@@ -123,6 +123,11 @@ export const ServiceRow = styled.label<{ $active: boolean }>`
   color: var(--color-text);
   cursor: pointer;
   transition: all 0.15s ease;
+
+  ${media.belowSm} {
+    grid-template-columns: auto 3.5rem minmax(0, 1fr);
+    gap: 0.65rem;
+  }
 
   &:hover {
     border-color: var(--color-primary);
@@ -146,12 +151,20 @@ export const RowTitle = styled.span`
   font-size: ${fontSizes.sm};
   font-weight: 700;
   color: var(--color-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 export const RowPrice = styled.span`
   font-size: ${fontSizes.sm};
   font-weight: 800;
   color: var(--color-primary);
+  white-space: nowrap;
+
+  ${media.belowSm} {
+    grid-column: 3;
+    justify-self: start;
+  }
 `;
 
 export const ReviewCard = styled.div`
@@ -187,6 +200,11 @@ export const StickyBar = styled.div`
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   box-shadow: ${shadows.lg};
+
+  @media (max-width: 380px) {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
 
   ${media.lg} {
     padding: 1rem 2.5rem;
