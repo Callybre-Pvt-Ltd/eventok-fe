@@ -17,6 +17,11 @@ export const NavScroller = styled.div`
   align-items: stretch;
   gap: 1.25rem;
   padding: 0 clamp(1rem, 3.5vw, 2.5rem);
+
+  @media (max-width: 575px) {
+    gap: 0.875rem;
+    padding: 0 0.75rem;
+  }
   max-width: 1440px;
   margin: 0 auto;
   overflow-x: auto;
@@ -49,6 +54,12 @@ export const NavTrigger = styled(Link)<{ $active?: boolean }>`
   align-items: center;
   gap: 0.25rem;
   padding: 0.875rem 0;
+
+  @media (max-width: 575px) {
+    padding: 0.625rem 0;
+    min-height: 44px;
+    font-size: 0.8125rem;
+  }
   font-size: ${fontSizes.sm};
   font-weight: 700;
   white-space: nowrap;

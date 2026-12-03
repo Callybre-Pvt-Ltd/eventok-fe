@@ -71,6 +71,7 @@ export const PillarSection = styled.section`
 
 export const PillarHead = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
@@ -93,11 +94,15 @@ export const PillarSub = styled.p`
 
 export const WeddingLayout = styled.div`
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 1.5rem;
 
+  & > * {
+    min-width: 0;
+  }
+
   ${media.belowLg} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 

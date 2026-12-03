@@ -6,10 +6,14 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 export const Page = styled.div`
   max-width: 1360px;
   margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
+  padding: 0.875rem 0.75rem 3rem;
+
+  ${media.sm} {
+    padding: 1.25rem 1rem 3rem;
+  }
 
   ${media.belowLg} {
-    padding-bottom: 6rem;
+    padding-bottom: 6.5rem;
   }
 
   ${media.lg} {
@@ -19,8 +23,12 @@ export const Page = styled.div`
 
 export const Layout = styled.div`
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
@@ -64,6 +72,7 @@ export const Title = styled.h1`
   line-height: 1.25;
   color: ${brandColors.chocolate};
   margin-bottom: 1rem;
+  overflow-wrap: anywhere;
 
   [data-theme='dark'] & {
     color: var(--color-text);
@@ -73,9 +82,16 @@ export const Title = styled.h1`
 export const DescriptionCard = styled.section`
   margin-top: 1.5rem;
   padding: 1.125rem;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
   border-radius: ${radii.lg};
   border: 1px solid ${brandColors.tan};
   background: ${brandColors.white};
+
+  ${media.belowSm} {
+    padding: 0.875rem;
+  }
 
   [data-theme='dark'] & {
     background: var(--color-surface);
@@ -323,6 +339,11 @@ export const MobileStickyBar = styled.div`
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.15rem max(0.75rem, env(safe-area-inset-bottom, 12px));
+
+  ${media.belowSm} {
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem max(0.625rem, env(safe-area-inset-bottom, 10px));
+  }
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
@@ -364,9 +385,15 @@ export const StickyBookButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   gap: 0.45rem;
   min-height: 46px;
   padding: 0.75rem 1.5rem;
+
+  ${media.belowSm} {
+    min-height: 44px;
+    padding: 0.625rem 1.125rem;
+  }
   border: none;
   border-radius: ${radii.full};
   background: var(--color-primary);

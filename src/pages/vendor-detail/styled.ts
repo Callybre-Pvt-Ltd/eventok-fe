@@ -40,17 +40,27 @@ export const MasonryItem = styled.div<{
 export const Layout = styled.div`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem clamp(1rem, 4vw, 2rem) 4rem;
+  padding: 1.5rem 0.75rem 3.5rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 
+  & > * {
+    min-width: 0;
+  }
+
+  ${media.sm} {
+    padding: 2rem clamp(1rem, 4vw, 2rem) 4rem;
+  }
+
   ${media.lg} {
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     align-items: start;
   }
 `;
 
 export const Content = styled.div`
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3rem;
@@ -193,7 +203,7 @@ export const ServiceItem = styled.li<{ $palette: ThemePalette }>`
 
 export const VideoGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 1rem;
 `;
 
@@ -239,11 +249,11 @@ export const BeforeAfter = styled.div`
 
   & > div {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
 
     ${media.sm} {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 `;

@@ -3,7 +3,13 @@ import { brandColors, fontFamily, fontSizes, fontWeight, radii } from '@/theme';
 
 export const Wrap = styled.section`
   margin-top: 1.5rem;
+  min-width: 0;
+  width: 100%;
   padding: 1.25rem;
+
+  @media (max-width: 575px) {
+    padding: 0.875rem;
+  }
   border: 1px solid ${brandColors.tan};
   border-radius: ${radii.lg};
   background: ${brandColors.white};
@@ -48,6 +54,13 @@ export const Row = styled.li<{ $selected?: boolean }>`
   justify-content: space-between;
   gap: 0.9rem;
   padding: 0.75rem 0.9rem;
+
+  @media (max-width: 575px) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
   border: 1.5px solid
     ${({ $selected }) =>
       $selected ? brandColors.pink500 : brandColors.gray200};
@@ -94,6 +107,9 @@ export const CheckBox = styled.span<{ $checked: boolean }>`
 `;
 
 export const RowMain = styled.div`
+  flex: 1 1 11rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;

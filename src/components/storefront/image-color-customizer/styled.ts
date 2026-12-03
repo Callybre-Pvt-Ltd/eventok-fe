@@ -4,8 +4,12 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export const StudioGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);

@@ -44,10 +44,14 @@ export const CrumbCurrent = styled.span`
 export const Layout = styled.div`
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
-    grid-template-columns: 19.5rem 1fr;
+    grid-template-columns: 19.5rem minmax(0, 1fr);
     gap: 2.25rem;
   }
 `;
@@ -446,9 +450,13 @@ export const UpdatingBar = styled.div<{ $active: boolean }>`
 export const Grid = styled.div<{ $updating?: boolean }>`
   display: grid;
   gap: 1.35rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   opacity: ${({ $updating }) => ($updating ? 0.68 : 1)};
   transition: opacity 0.2s ease;
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.sm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));

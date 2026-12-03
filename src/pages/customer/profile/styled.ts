@@ -35,6 +35,7 @@ export const ProfileSub = styled.p`
 `;
 
 export const ProfileSection = styled.div`
+  min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: ${radii.md};
@@ -43,10 +44,16 @@ export const ProfileSection = styled.div`
   flex-direction: column;
   gap: 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  ${media.belowSm} {
+    padding: 1rem;
+  }
 `;
 
 export const SectionHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--color-border);
@@ -63,11 +70,11 @@ export const SectionTitle = styled.h2`
 
 export const FormRow = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 
   ${media.belowSm} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
