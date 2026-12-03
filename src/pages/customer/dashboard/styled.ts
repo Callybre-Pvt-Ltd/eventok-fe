@@ -35,15 +35,20 @@ export const HubSub = styled.p`
 
 export const HubGrid = styled.div`
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 1.5rem;
 
+  & > * {
+    min-width: 0;
+  }
+
   ${media.belowLg} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 export const SectionBlock = styled.section`
+  min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: ${radii.md};
@@ -52,10 +57,15 @@ export const SectionBlock = styled.section`
   flex-direction: column;
   gap: 1rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  ${media.belowSm} {
+    padding: 0.875rem;
+  }
 `;
 
 export const BlockHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -73,6 +83,7 @@ export const BlockTitle = styled.h2`
 
 export const BookingRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;

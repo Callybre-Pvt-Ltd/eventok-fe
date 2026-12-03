@@ -6,7 +6,11 @@ import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
 export const Page = styled.div`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
+  padding: 0.875rem 0.75rem 3rem;
+
+  ${media.sm} {
+    padding: 1.25rem 1rem 3rem;
+  }
 
   ${media.lg} {
     padding: 1.5rem clamp(1.25rem, 2vw, 2rem) 3rem;
@@ -28,7 +32,11 @@ export const Title = styled.h1`
 export const Layout = styled.div`
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
@@ -40,6 +48,7 @@ export const Lines = styled.div`
   display: grid;
   gap: 1rem;
   align-content: start;
+  min-width: 0;
 `;
 
 export const LineCard = styled.article`

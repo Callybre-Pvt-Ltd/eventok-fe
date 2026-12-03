@@ -29,9 +29,14 @@ export const BackLink = styled(Link)`
 
 export const Layout = styled.div`
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   margin-top: 1rem;
   align-items: start;
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
     grid-template-columns: minmax(0, 1fr) 21rem;

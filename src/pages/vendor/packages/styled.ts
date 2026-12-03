@@ -7,27 +7,34 @@ export * from '@/components/ui/portal-primitives/styled';
 
 export const Toolbar = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
 `;
 
 export const PackageGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
 
   ${media.belowSm} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 export const PackageCard = styled.div<{ $palette: ThemePalette }>`
+  min-width: 0;
   background: ${({ $palette }) => $palette.surface};
   border: 1px solid ${brandColors.tan};
   border-radius: 1rem;
   padding: 1.25rem;
   box-shadow: 0 8px 22px rgba(${brandRgb.ink}, 0.04);
+
+  ${media.belowSm} {
+    padding: 0.875rem;
+  }
 
   [data-theme='dark'] & {
     border-color: var(--color-border);

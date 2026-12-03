@@ -74,10 +74,14 @@ export const HeaderLink = styled(Link)`
 export const WeddingSplitGrid = styled.div`
   display: grid;
   gap: 1.75rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.lg} {
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: stretch;
   }
 `;
@@ -192,18 +196,23 @@ export const BookCta = styled(Link)`
 export const MiniGrid = styled.div`
   display: grid;
   gap: 1rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.sm} {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   ${media.lg} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 export const MiniCard = styled(Link)`
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -259,10 +268,14 @@ export const MiniPrice = styled.span`
 export const BirthdayTrioGrid = styled.div`
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    min-width: 0;
+  }
 
   ${media.md} {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 `;
 

@@ -65,12 +65,21 @@ export const Grid = styled.div<{ $compact?: boolean }>`
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(${({ $compact }) => ($compact ? '12.5rem' : '14.25rem')}, 1fr)
+    minmax(
+      min(100%, ${({ $compact }) => ($compact ? '12.5rem' : '14.25rem')}),
+      1fr
+    )
   );
   gap: 0.9rem;
+
+  @media (max-width: 479px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
 export const Card = styled.article`
+  min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -160,6 +169,7 @@ export const FooterRow = styled.div`
   margin-top: auto;
   padding-top: 0.35rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;

@@ -195,7 +195,7 @@ export const PresetPill = styled.button<{ $active?: boolean }>`
 
 export const PriceInputsRow = styled.div`
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem;
 `;
@@ -225,6 +225,7 @@ export const PriceInputLabel = styled.span`
 
 export const PriceInput = styled.input`
   width: 100%;
+  min-width: 0;
   border: none;
   background: transparent;
   color: var(--color-text);

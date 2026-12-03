@@ -4,6 +4,8 @@ import { fontSizes, radii } from '@/theme';
 
 export const Panel = styled.section`
   margin-top: 1.5rem;
+  min-width: 0;
+  width: 100%;
   border-radius: ${radii.lg};
   border: 1px solid ${brandColors.tan};
   background: ${brandColors.white};
@@ -23,6 +25,13 @@ export const TabBar = styled.div`
   overflow-x: auto;
   scrollbar-width: none;
 
+  @media (max-width: 575px) {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.375rem 0.875rem;
+    overflow-x: visible;
+  }
+
   [data-theme='dark'] & {
     border-bottom-color: var(--color-border);
   }
@@ -41,6 +50,13 @@ export const Tab = styled.button<{ $active: boolean }>`
   cursor: pointer;
   font-size: ${fontSizes.sm};
   font-weight: 700;
+
+  @media (max-width: 575px) {
+    padding: 0.5rem 0;
+    font-size: 0.8125rem;
+    white-space: normal;
+    text-align: left;
+  }
   color: ${({ $active }) =>
     $active ? brandColors.pink500 : brandColors.gray600};
 
@@ -68,6 +84,12 @@ export const Tab = styled.button<{ $active: boolean }>`
 
 export const Body = styled.div`
   padding: 1.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 575px) {
+    padding: 0.875rem;
+  }
 `;
 
 export const Intro = styled.p`
@@ -87,6 +109,12 @@ export const FeatureRow = styled.div`
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0;
+
+  @media (max-width: 575px) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
   border-bottom: 1px solid ${brandColors.tan};
 
   &:last-child {
@@ -99,6 +127,8 @@ export const FeatureRow = styled.div`
 `;
 
 export const FeatureName = styled.span`
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: ${fontSizes.sm};
   font-weight: 700;
   color: ${brandColors.chocolate};

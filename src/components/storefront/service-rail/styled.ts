@@ -5,11 +5,15 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 export const AsymmetricLayout = styled.div`
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 
+  & > * {
+    min-width: 0;
+  }
+
   ${media.lg} {
-    grid-template-columns: 24rem 1fr;
+    grid-template-columns: 24rem minmax(0, 1fr);
     gap: 2rem;
   }
 `;

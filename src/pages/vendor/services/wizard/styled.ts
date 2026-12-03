@@ -335,7 +335,7 @@ export const EstimateNote = styled.p`
 
 export const CategoryGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   gap: 0.75rem;
 `;
 
@@ -451,7 +451,7 @@ export const UploadZone = styled.label`
 
 export const PhotoGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
   gap: 1rem;
 `;
 
@@ -843,8 +843,12 @@ export const AddItemForm = styled.div`
   gap: 0.55rem;
   align-items: center;
 
+  & > * {
+    min-width: 0;
+  }
+
   @media (max-width: 720px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
@@ -866,8 +870,12 @@ export const StructuredItemRow = styled.div`
   border: 1px solid ${brandColors.gray200};
   background: ${brandColors.cream};
 
+  & > * {
+    min-width: 0;
+  }
+
   @media (max-width: 640px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   [data-theme='dark'] & {

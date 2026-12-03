@@ -44,7 +44,16 @@ export const BadgeRow = styled.div`
   left: 0.875rem;
   bottom: 0.875rem;
   display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - 1.75rem);
   gap: 0.5rem;
+
+  @media (max-width: 575px) {
+    left: 0.625rem;
+    bottom: 0.625rem;
+    max-width: calc(100% - 1.25rem);
+    gap: 0.375rem;
+  }
 `;
 
 export const Badge = styled.span`
@@ -78,6 +87,13 @@ export const CustomizeButton = styled.button`
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.85rem;
+
+  @media (max-width: 575px) {
+    top: 0.625rem;
+    right: 0.625rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+  }
   border: none;
   border-radius: ${radii.full};
   background: ${brandColors.pink500};
@@ -148,8 +164,14 @@ export const Thumbs = styled.div`
 `;
 
 export const Thumb = styled.button<{ $active: boolean }>`
+  flex-shrink: 0;
   width: 5.5rem;
   height: 4.25rem;
+
+  @media (max-width: 575px) {
+    width: 4.5rem;
+    height: 3.5rem;
+  }
   flex: 0 0 auto;
   padding: 0;
   overflow: hidden;

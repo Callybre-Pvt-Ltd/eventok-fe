@@ -18,17 +18,25 @@ export const HeroInner = styled.div`
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  gap: 2.5rem;
-  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
 
+  & > * {
+    min-width: 0;
+  }
+
+  ${media.md} {
+    gap: 2.5rem;
+  }
+
   ${media.lg} {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 3.5rem;
   }
 
   ${media.xl} {
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     gap: 4.5rem;
   }
 `;

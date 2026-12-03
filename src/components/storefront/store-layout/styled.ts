@@ -12,5 +12,6 @@ export const Shell = styled.div`
 
 export const Main = styled.main`
   flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
 `;
