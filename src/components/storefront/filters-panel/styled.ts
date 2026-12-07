@@ -59,7 +59,7 @@ export const ActiveBadge = styled.span`
   justify-content: center;
   padding: 0.15rem 0.55rem;
   border-radius: ${radii.full};
-  background: rgba(234, 88, 12, 0.12);
+  background: rgba(225, 29, 98, 0.12);
   color: var(--color-primary);
   font-size: 0.6875rem;
   font-weight: 800;
@@ -83,7 +83,7 @@ export const ResetButton = styled.button<{ $visible?: boolean }>`
   transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
 
   &:hover:not(:disabled) {
-    background: rgba(234, 88, 12, 0.08);
+    background: rgba(225, 29, 98, 0.08);
   }
 
   &:active:not(:disabled) {
@@ -174,7 +174,7 @@ export const PresetPill = styled.button<{ $active?: boolean }>`
     ${({ $active }) =>
       $active ? 'var(--color-primary)' : 'var(--color-border)'};
   background: ${({ $active }) =>
-    $active ? 'rgba(234, 88, 12, 0.1)' : 'var(--color-bg-alt)'};
+    $active ? 'rgba(225, 29, 98, 0.1)' : 'var(--color-bg-alt)'};
   color: ${({ $active }) =>
     $active ? 'var(--color-primary)' : 'var(--color-text-secondary)'};
   font-family: ${fontFamily.body};
@@ -259,7 +259,7 @@ export const Slider = styled.input<{ $fill: number }>`
   margin-top: 0.25rem;
 
   &:focus-visible {
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+    box-shadow: 0 0 0 3px rgba(225, 29, 98, 0.22);
   }
 
   &::-webkit-slider-thumb {
@@ -366,9 +366,9 @@ export const TagRow = styled.label<{ $checked?: boolean }>`
   padding: 0.5rem 0.6rem;
   border-radius: ${radii.md};
   border: 1px solid
-    ${({ $checked }) => ($checked ? 'rgba(234, 88, 12, 0.28)' : 'transparent')};
+    ${({ $checked }) => ($checked ? 'rgba(225, 29, 98, 0.28)' : 'transparent')};
   background: ${({ $checked }) =>
-    $checked ? 'rgba(234, 88, 12, 0.06)' : 'transparent'};
+    $checked ? 'rgba(225, 29, 98, 0.06)' : 'transparent'};
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
   font-weight: ${({ $checked }) => ($checked ? '700' : '500')};
@@ -379,7 +379,7 @@ export const TagRow = styled.label<{ $checked?: boolean }>`
 
   &:hover {
     background: ${({ $checked }) =>
-      $checked ? 'rgba(234, 88, 12, 0.09)' : 'var(--color-bg-alt)'};
+      $checked ? 'rgba(225, 29, 98, 0.09)' : 'var(--color-bg-alt)'};
     color: var(--color-text);
   }
 `;
@@ -416,7 +416,7 @@ export const CustomCheck = styled.span<{ $checked?: boolean }>`
   transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 
   ${TagRow}:focus-within & {
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+    box-shadow: 0 0 0 3px rgba(225, 29, 98, 0.2);
   }
 `;
 

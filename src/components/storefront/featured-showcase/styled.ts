@@ -4,341 +4,238 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export const ShowcaseSection = styled.section`
   width: 100%;
-  padding: 3.5rem clamp(1rem, 3.5vw, 2.5rem);
-  background: var(--color-bg);
+  background: #ffffff;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem);
 
-  ${media.md} {
-    padding: 4.5rem clamp(1.5rem, 4vw, 3rem);
+  ${media.lg} {
+    padding: 2.75rem clamp(1.25rem, 3vw, 2.5rem);
   }
 `;
 
 export const ShowcaseInner = styled.div`
   max-width: 1400px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 3.5rem;
 `;
 
-export const SectionHeader = styled.div`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+export const SplitLayout = styled.div`
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+
+  & > * {
+    min-width: 0;
+  }
+
+  ${media.lg} {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.32fr);
+    gap: 2.5rem;
+  }
 `;
 
-export const HeaderContent = styled.div`
+export const LeftColumn = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.75rem;
 `;
 
 export const Eyebrow = styled.span`
-  font-size: ${fontSizes.xs};
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: #e11d62;
+
+  &::before {
+    content: '';
+    width: 1.5rem;
+    height: 2px;
+    background: #e11d62;
+    border-radius: 2px;
+  }
 `;
 
 export const Title = styled.h2`
   font-family: ${fontFamily.display};
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
-  line-height: 1.15;
-  color: var(--color-text);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #111827;
 `;
 
-export const Subtitle = styled.p`
-  font-size: ${fontSizes.sm};
-  color: var(--color-text-secondary);
-  max-width: 38rem;
+export const GridHeaderMeta = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
 `;
 
-export const HeaderLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  color: var(--color-primary);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--color-primary-hover);
-    text-decoration: underline;
-  }
+export const ChooseLabel = styled.span`
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
 `;
 
-export const WeddingSplitGrid = styled.div`
+export const MiniTileGrid = styled.div`
   display: grid;
-  gap: 1.75rem;
-  grid-template-columns: minmax(0, 1fr);
-
-  & > * {
-    min-width: 0;
-  }
-
-  ${media.lg} {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-`;
-
-export const MasterFeatureCard = styled.div`
-  position: relative;
-  border-radius: ${radii.xl};
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-`;
-
-export const MasterMedia = styled.div`
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.4s ease;
-  }
-
-  ${MasterFeatureCard}:hover img {
-    transform: scale(1.03);
-  }
-`;
-
-export const MasterBadge = styled.span`
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: ${radii.full};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-`;
-
-export const MasterBody = styled.div`
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  flex: 1;
-  justify-content: space-between;
-`;
-
-export const MasterMeta = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-`;
-
-export const MasterTitle = styled.h3`
-  font-size: ${fontSizes.lg};
-  font-weight: 800;
-  color: var(--color-text);
-`;
-
-export const MasterDesc = styled.p`
-  font-size: ${fontSizes.sm};
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-`;
-
-export const MasterFoot = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 1rem;
-`;
-
-export const PriceBlock = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-export const PriceTag = styled.span`
-  font-size: ${fontSizes.lg};
-  font-weight: 800;
-  color: var(--color-primary);
-`;
-
-export const BookCta = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
-  border-radius: ${radii.full};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.18s ease;
-
-  &:hover {
-    background: var(--color-primary-hover);
-  }
-`;
-
-export const MiniGrid = styled.div`
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-
-  & > * {
-    min-width: 0;
-  }
+  gap: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   ${media.sm} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  ${media.lg} {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 `;
 
-export const MiniCard = styled(Link)`
-  min-width: 0;
+export const MiniTileCard = styled(Link)`
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 0.875rem;
-  border-radius: ${radii.lg};
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  background: #ffffff;
   text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease;
 
   &:hover {
     transform: translateY(-2px);
-    border-color: var(--color-primary);
+    border-color: #fbcfe8;
+    box-shadow: 0 8px 18px -4px rgba(225, 29, 98, 0.12);
   }
 `;
 
 export const MiniThumb = styled.img`
-  width: 5rem;
-  height: 5rem;
-  border-radius: ${radii.md};
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
   object-fit: cover;
-  flex-shrink: 0;
+  background: #f8fafc;
 `;
 
-export const MiniDetails = styled.div`
+export const MiniLabel = styled.span`
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #111827;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+`;
+
+export const EditorialGrid = styled.div`
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+
+  ${media.sm} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+`;
+
+export const StoryTile = styled(Link)`
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
+  align-items: flex-end;
+  min-height: 13.5rem;
+  border-radius: 18px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #09090b;
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.16);
+  transition: transform 0.22s ease;
+
+  ${media.lg} {
+    min-height: 15.5rem;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+`;
+
+export const StoryImg = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+
+  ${StoryTile}:hover & {
+    transform: scale(1.05);
+  }
+`;
+
+export const StoryScrim = styled.div`
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.04) 20%,
+    rgba(9, 9, 11, 0.78) 100%
+  );
+`;
+
+export const StoryContent = styled.div`
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.125rem;
+`;
+
+export const StoryText = styled.div`
   min-width: 0;
 `;
 
-export const MiniTitle = styled.h4`
-  font-size: ${fontSizes.sm};
+export const StoryEyebrow = styled.span`
+  display: block;
+  font-size: 0.625rem;
   font-weight: 700;
-  color: var(--color-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+`;
+
+export const StoryTitle = styled.h3`
+  margin-top: 0.15rem;
+  font-family: ${fontFamily.display};
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+`;
+
+export const StoryDesc = styled.p`
+  margin-top: 0.2rem;
+  font-size: ${fontSizes.xs};
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 `;
 
-export const MiniTag = styled.span`
-  font-size: ${fontSizes.xs};
-  color: var(--color-text-muted);
-`;
-
-export const MiniPrice = styled.span`
-  font-size: ${fontSizes.sm};
-  font-weight: 800;
-  color: var(--color-primary);
-`;
-
-export const BirthdayTrioGrid = styled.div`
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: minmax(0, 1fr);
-
-  & > * {
-    min-width: 0;
-  }
-
-  ${media.md} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`;
-
-export const TrioCard = styled(Link)`
-  display: flex;
-  flex-direction: column;
-  border-radius: ${radii.xl};
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-
-  &:hover {
-    transform: translateY(-3px);
-    border-color: var(--color-primary);
-  }
-`;
-
-export const TrioMedia = styled.div`
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.35s ease;
-  }
-
-  ${TrioCard}:hover img {
-    transform: scale(1.04);
-  }
-`;
-
-export const TrioBody = styled.div`
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  flex: 1;
-`;
-
-export const TrioTag = styled.span`
-  font-size: 0.6875rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--color-primary);
-  letter-spacing: 0.05em;
-`;
-
-export const TrioTitle = styled.h4`
-  font-size: ${fontSizes.md};
-  font-weight: 700;
-  color: var(--color-text);
-`;
-
-export const TrioPrice = styled.span`
-  font-size: ${fontSizes.sm};
-  font-weight: 800;
-  color: var(--color-text);
-  margin-top: auto;
-  padding-top: 0.5rem;
+export const StoryCircleBtn = styled.span<{ $accent?: boolean }>`
+  width: 2.15rem;
+  height: 2.15rem;
+  flex-shrink: 0;
+  border-radius: ${radii.full};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: ${({ $accent }) => ($accent ? '#e11d62' : '#ffffff')};
+  color: ${({ $accent }) => ($accent ? '#ffffff' : '#111827')};
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 `;

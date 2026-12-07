@@ -17,8 +17,8 @@ export const EyebrowBadge = styled.span`
   padding: 0.35rem 0.85rem;
   margin-bottom: 0.85rem;
   border-radius: 9999px;
-  background: rgba(234, 88, 12, 0.08);
-  border: 1px solid rgba(234, 88, 12, 0.2);
+  background: rgba(225, 29, 98, 0.08);
+  border: 1px solid rgba(225, 29, 98, 0.2);
   color: var(--color-primary);
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.xs};
@@ -27,8 +27,8 @@ export const EyebrowBadge = styled.span`
   text-transform: uppercase;
 
   [data-theme='dark'] & {
-    background: rgba(234, 88, 12, 0.15);
-    border-color: rgba(234, 88, 12, 0.3);
+    background: rgba(225, 29, 98, 0.15);
+    border-color: rgba(225, 29, 98, 0.3);
   }
 `;
 
@@ -80,7 +80,7 @@ export const FilterPill = styled.button<{ $active?: boolean }>`
   white-space: nowrap;
   box-shadow: ${({ $active }) =>
     $active
-      ? '0 4px 14px -2px rgba(234, 88, 12, 0.35)'
+      ? '0 4px 14px -2px rgba(225, 29, 98, 0.32)'
       : '0 1px 3px rgba(0, 0, 0, 0.03)'};
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -165,7 +165,7 @@ export const Tile = styled(Link)`
     &:hover {
       border-color: var(--color-primary);
       transform: translateY(-5px);
-      box-shadow: 0 16px 32px -8px rgba(234, 88, 12, 0.18),
+      box-shadow: 0 16px 32px -8px rgba(225, 29, 98, 0.16),
         0 4px 12px -2px rgba(0, 0, 0, 0.05);
     }
   }
@@ -249,7 +249,7 @@ export const TileBadge = styled.span`
 
   [data-theme='dark'] & {
     background: rgba(22, 27, 40, 0.9);
-    color: #fed7aa;
+    color: #fbcfe8;
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
@@ -270,7 +270,7 @@ export const TileHoverAction = styled.div`
   font-family: ${fontFamily.body};
   font-size: 0.6875rem;
   font-weight: 700;
-  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.4);
+  box-shadow: 0 4px 10px rgba(225, 29, 98, 0.35);
   opacity: 0;
   transform: translateY(4px);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -346,13 +346,13 @@ export const TileAction = styled.div`
   height: 1.85rem;
   border-radius: 50%;
   flex-shrink: 0;
-  background: rgba(234, 88, 12, 0.08);
+  background: rgba(225, 29, 98, 0.08);
   color: var(--color-primary);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   [data-theme='dark'] & {
-    background: rgba(234, 88, 12, 0.16);
-    color: #fb923c;
+    background: rgba(225, 29, 98, 0.16);
+    color: #f472b6;
   }
 
   ${Tile}:hover & {
@@ -417,12 +417,12 @@ export const FooterExploreBtn = styled(Link)`
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  box-shadow: 0 4px 12px rgba(225, 29, 98, 0.28);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
+    box-shadow: 0 6px 18px rgba(225, 29, 98, 0.38);
     color: #ffffff;
   }
 

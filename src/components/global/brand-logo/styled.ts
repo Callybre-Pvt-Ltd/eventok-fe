@@ -42,5 +42,5 @@ export const Wordmark = styled.span<{ $collapsed?: boolean }>`
 `;
 
 export const Accent = styled.span<{ $accentColor?: string }>`
-  color: ${({ $accentColor }) => $accentColor ?? '#ea580c'};
+  color: ${({ $accentColor }) => $accentColor ?? '#E11D62'};
 `;

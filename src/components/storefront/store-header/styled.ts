@@ -7,31 +7,38 @@ export const HeaderRoot = styled.header`
   top: 0;
   z-index: 40;
   width: 100%;
+  background: #09090b;
 `;
 
 export const TopAnnouncementBar = styled.div`
   display: none;
 `;
 
+export const MainBarOuter = styled.div`
+  width: 100%;
+  background: #09090b;
+  border-bottom: 1px solid #1f1f23;
+`;
+
 export const MainBar = styled.div`
   position: relative;
   z-index: 20;
+  max-width: 1400px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  transition: background 0.25s ease, border-color 0.25s ease;
+  color: #ffffff;
 
   ${media.belowSm} {
-    gap: 0.375rem;
+    gap: 0.45rem;
     padding: 0.5rem 0.625rem;
   }
 
   ${media.lg} {
-    gap: 1.25rem;
-    padding: 0.75rem 2.5rem;
+    gap: 1.125rem;
+    padding: 0.7rem clamp(1.25rem, 3vw, 2.5rem);
   }
 `;
 
@@ -56,7 +63,7 @@ export const BrandWord = styled.span`
   font-size: ${fontSizes.lg};
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: var(--color-text);
+  color: #ffffff;
   display: none;
 
   ${media.md} {
@@ -67,56 +74,56 @@ export const BrandWord = styled.span`
 export const LocationChip = styled.button`
   display: none;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: ${radii.full};
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-alt);
-  color: var(--color-text);
-  font-size: ${fontSizes.sm};
+  gap: 0.4rem;
+  padding: 0.475rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #27272a;
+  background: #141418;
+  color: #f4f4f5;
+  font-family: ${fontFamily.body};
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
 
   ${media.lg} {
     display: inline-flex;
   }
 
   &:hover {
-    border-color: var(--color-primary);
+    border-color: #e11d62;
+    background: #1c1c22;
   }
 `;
 
 export const SearchForm = styled.form`
   flex: 1 1 auto;
   min-width: 0;
+  max-width: 34rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0.25rem 0.25rem 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: ${radii.full};
+  padding: 0.2rem 0.2rem 0.2rem 0.85rem;
+  background: #141418;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
 
-  [data-theme='light'] & {
-    background: var(--color-bg);
-    border-color: var(--color-border);
-  }
-
-  [data-theme='dark'] & {
-    background: var(--color-surface);
-    border-color: var(--color-border);
+  &:focus-within {
+    border-color: #e11d62;
   }
 
   ${media.belowSm} {
     gap: 0.25rem;
-    padding: 0.2rem 0.2rem 0.2rem 0.7rem;
+    padding: 0.2rem 0.2rem 0.2rem 0.65rem;
   }
 `;
 
 export const SearchIcon = styled.span`
   display: inline-flex;
-  color: var(--color-text-muted);
+  color: #71717a;
   flex: 0 0 auto;
 
   @media (max-width: 420px) {
@@ -131,12 +138,12 @@ export const SearchInput = styled.input`
   outline: none;
   background: transparent;
   font-family: ${fontFamily.body};
-  font-size: ${fontSizes.sm};
-  font-weight: 600;
-  color: var(--color-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #ffffff;
 
   &::placeholder {
-    color: var(--color-text-muted);
+    color: #71717a;
     font-weight: 500;
   }
 `;
@@ -145,24 +152,23 @@ export const SearchSubmit = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.2rem;
+  height: 2.2rem;
   flex: 0 0 auto;
   border: none;
-  border-radius: ${radii.full};
-  background: var(--color-primary);
+  border-radius: 8px;
+  background: #e11d62;
   color: #ffffff;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  transition: background 0.2s ease, transform 0.15s ease;
 
   @media (max-width: 420px) {
-    width: 2rem;
-    height: 2rem;
+    width: 1.95rem;
+    height: 1.95rem;
   }
 
   &:hover {
-    background: var(--color-primary-hover);
-    transform: scale(1.04);
+    background: #be185d;
   }
 
   &:active {
@@ -174,6 +180,7 @@ export const Actions = styled.div`
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-left: auto;
   flex: 0 0 auto;
 
   ${media.belowSm} {
@@ -184,8 +191,8 @@ export const Actions = styled.div`
 export const VendorLink = styled(Link)`
   display: none;
   font-size: ${fontSizes.sm};
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 600;
+  color: #f4f4f5;
   text-decoration: none;
   white-space: nowrap;
 
@@ -194,7 +201,7 @@ export const VendorLink = styled(Link)`
   }
 
   &:hover {
-    color: var(--color-primary);
+    color: #f472b6;
   }
 `;
 
@@ -203,10 +210,10 @@ export const VendorButton = styled.button`
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0;
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  color: var(--color-text);
+  padding: 0 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f4f4f5;
   white-space: nowrap;
 
   ${media.xl} {
@@ -214,7 +221,7 @@ export const VendorButton = styled.button`
   }
 
   &:hover {
-    color: var(--color-primary);
+    color: #f472b6;
   }
 `;
 
@@ -240,23 +247,19 @@ export const MenuButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  border: none;
-  border-radius: ${radii.full};
-  background: var(--color-bg-alt);
-  color: var(--color-text);
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  background: #141418;
+  color: #ffffff;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
-
-  @media (max-width: 360px) {
-    min-width: 38px;
-    min-height: 38px;
-  }
+  transition: background 0.15s ease, transform 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
-    background: var(--color-primary);
-    color: #ffffff;
+    background: #e11d62;
+    border-color: #e11d62;
   }
 
   &:active {
@@ -269,21 +272,16 @@ export const IconLink = styled(Link)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: ${radii.full};
-  color: var(--color-text);
+  color: #f4f4f5;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
 
-  @media (max-width: 360px) {
-    min-width: 38px;
-    min-height: 38px;
-  }
-
   &:hover {
-    background: var(--color-bg-alt);
-    color: var(--color-primary);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f472b6;
   }
 
   &:active {
@@ -293,10 +291,10 @@ export const IconLink = styled(Link)`
 
 export const Badge = styled.span`
   position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  min-width: 1.1rem;
-  height: 1.1rem;
+  top: 0.2rem;
+  right: 0.2rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
   padding: 0 0.25rem;
 
   ${media.belowLg} {
@@ -312,7 +310,7 @@ export const Badge = styled.span`
   align-items: center;
   justify-content: center;
   border-radius: ${radii.full};
-  background: var(--color-primary);
+  background: #e11d62;
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 800;
@@ -321,19 +319,21 @@ export const Badge = styled.span`
 export const LoginButton = styled(Link)`
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 1.125rem;
+  gap: 0.4rem;
+  padding: 0.525rem 1.15rem;
   border-radius: ${radii.full};
-  background: var(--color-primary);
+  background: #e11d62;
   color: #ffffff;
-  font-size: ${fontSizes.sm};
+  font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(225, 29, 98, 0.32);
   transition: transform 0.2s ease, background 0.2s ease;
 
   &:hover {
-    background: var(--color-primary-hover);
+    background: #be185d;
+    color: #ffffff;
     transform: translateY(-1px);
   }
 `;
@@ -343,5 +343,35 @@ export const LoginLabel = styled.span`
 
   ${media.md} {
     display: inline;
+  }
+`;
+
+export const CityGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+
+  ${media.sm} {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+`;
+
+export const CityOptionBtn = styled.button<{ $active?: boolean }>`
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid ${({ $active }) => ($active ? '#e11d62' : '#e5e7eb')};
+  background: ${({ $active }) => ($active ? '#fdf2f8' : '#ffffff')};
+  color: ${({ $active }) => ($active ? '#be185d' : '#111827')};
+  font-family: ${fontFamily.body};
+  font-size: 0.8125rem;
+  font-weight: ${({ $active }) => ($active ? 700 : 600)};
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: #e11d62;
+    color: #be185d;
+    background: #fdf2f8;
   }
 `;

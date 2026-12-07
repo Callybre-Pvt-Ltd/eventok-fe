@@ -1,52 +1,75 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProductCard } from '@/components/storefront/product-card';
+import { ROUTES } from '@/constants/routes';
 import {
-  Eyebrow,
   RailControls,
   RoundButton,
   Section,
   SectionHead,
   SectionInner,
   SectionSubtitle,
-  SectionTitle,
   TabItem,
   TabRow,
 } from '@/components/storefront/shared/styled';
 import { useServiceRail } from './helper';
-import { CardSlot, Rail } from './styled';
+import {
+  BottomCtaRow,
+  BottomOutlineLink,
+  CardSlot,
+  ExploreCardPill,
+  ExploreCardSub,
+  ExploreCardTitle,
+  ExploreCircle,
+  ExploreMoreCard,
+  ExploreTextLink,
+  HeadActions,
+  HeadTitle,
+  HeadTitleGroup,
+  Rail,
+} from './styled';
 
 export function ServiceRail() {
   const { t } = useTranslation();
   const rail = useServiceRail();
 
+  const activeTabObj = rail.tabs.find(item => item.value === rail.tab);
+  const activeHeading =
+    rail.tab === 'all' || !activeTabObj
+      ? t('storefront.trendingTitle')
+      : activeTabObj.label;
+  const exploreHref =
+    rail.tab === 'all' ? ROUTES.SHOP : `/category/${rail.tab}`;
+
   return (
     <Section>
       <SectionInner>
         <SectionHead>
-          <div>
-            <Eyebrow>{t('storefront.recentCelebrations')}</Eyebrow>
-            <SectionTitle>{t('storefront.trendingTitle')}</SectionTitle>
-            <SectionSubtitle>
-              {t('storefront.trendingSubtitle')}
-            </SectionSubtitle>
-          </div>
-          <RailControls>
-            <RoundButton
-              type="button"
-              onClick={() => rail.scrollBy(-1)}
-              aria-label={t('storefront.scrollLeft')}
-            >
-              <ChevronLeft size={18} />
-            </RoundButton>
-            <RoundButton
-              type="button"
-              onClick={() => rail.scrollBy(1)}
-              aria-label={t('storefront.scrollRight')}
-            >
-              <ChevronRight size={18} />
-            </RoundButton>
-          </RailControls>
+          <HeadTitleGroup>
+            <HeadTitle>{activeHeading}</HeadTitle>
+          </HeadTitleGroup>
+
+          <HeadActions>
+            <ExploreTextLink to={exploreHref}>
+              Explore More <ArrowRight size={15} />
+            </ExploreTextLink>
+            <RailControls>
+              <RoundButton
+                type="button"
+                onClick={() => rail.scrollBy(-1)}
+                aria-label={t('storefront.scrollLeft')}
+              >
+                <ChevronLeft size={16} />
+              </RoundButton>
+              <RoundButton
+                type="button"
+                onClick={() => rail.scrollBy(1)}
+                aria-label={t('storefront.scrollRight')}
+              >
+                <ChevronRight size={16} />
+              </RoundButton>
+            </RailControls>
+          </HeadActions>
         </SectionHead>
 
         <TabRow role="tablist">
@@ -76,13 +99,33 @@ export function ServiceRail() {
               publish listings from their dashboard.
             </SectionSubtitle>
           ) : (
-            rail.services.map(service => (
-              <CardSlot key={service.id}>
-                <ProductCard service={service} />
-              </CardSlot>
-            ))
+            <>
+              {rail.services.map(service => (
+                <CardSlot key={service.id}>
+                  <ProductCard service={service} />
+                </CardSlot>
+              ))}
+              <ExploreMoreCard to={exploreHref}>
+                <ExploreCircle>
+                  <ArrowRight size={20} />
+                </ExploreCircle>
+                <ExploreCardTitle>Explore More</ExploreCardTitle>
+                <ExploreCardSub>
+                  All curated setups &amp; celebration decorations
+                </ExploreCardSub>
+                <ExploreCardPill>
+                  {t('storefront.viewAll')} <ArrowRight size={13} />
+                </ExploreCardPill>
+              </ExploreMoreCard>
+            </>
           )}
         </Rail>
+
+        <BottomCtaRow>
+          <BottomOutlineLink to={exploreHref}>
+            Explore More {activeHeading} <ArrowRight size={15} />
+          </BottomOutlineLink>
+        </BottomCtaRow>
       </SectionInner>
     </Section>
   );

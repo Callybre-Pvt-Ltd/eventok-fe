@@ -6,64 +6,63 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-shadow: none !important;
-  text-shadow: none !important;
 }
 
 :root,
 [data-theme='light'],
 [data-theme='dark'] {
   color-scheme: light;
-  --color-bg: #faf7f2;
-  --color-bg-alt: #f3ece2;
-  --color-bg-tint: #fff3e6;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f8fafc;
+  --color-bg-tint: #fdf2f8;
   --color-surface: #ffffff;
-  --color-surface-elevated: #fffdfb;
-  --color-surface-warm: #faf2e8;
-  --color-text: #1c1917;
-  --color-text-secondary: #57534e;
-  --color-text-muted: #8c827a;
-  --color-primary: #ea580c;
-  --color-primary-hover: #c2410c;
-  --color-primary-dark: #9a3412;
-  --color-primary-light: #fff7ed;
-  --color-primary-subtle: #ffedd5;
-  --color-accent: #0284c7;
-  --color-accent-soft: #f0f9ff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-warm: #fdf2f8;
+  --color-surface-hover: #f3f4f6;
+  --color-text: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-primary: #e11d62;
+  --color-primary-hover: #be185d;
+  --color-primary-dark: #9d174d;
+  --color-primary-light: #fdf2f8;
+  --color-primary-subtle: #fce7f3;
+  --color-accent: #6366f1;
+  --color-accent-soft: #eef2ff;
   --color-highlight: #fef3c7;
   --color-gold: #f59e0b;
   --color-gold-light: #fef3c7;
-  --color-peach: #fed7aa;
-  --color-border: #e8e1d5;
-  --color-border-light: #f2ece1;
-  --color-border-hover: #ea580c;
-  --color-shadow: none;
-  --color-shadow-strong: none;
-  --color-shadow-subtle: none;
-  --color-overlay: rgba(28, 25, 23, 0.6);
-  --color-glass: rgba(255, 253, 250, 0.95);
+  --color-peach: #fbcfe8;
+  --color-border: #e5e7eb;
+  --color-border-light: #f3f4f6;
+  --color-border-hover: #e11d62;
+  --color-shadow: rgba(15, 23, 42, 0.06);
+  --color-shadow-strong: rgba(15, 23, 42, 0.12);
+  --color-shadow-subtle: rgba(15, 23, 42, 0.04);
+  --color-overlay: rgba(9, 9, 11, 0.6);
+  --color-glass: rgba(255, 255, 255, 0.96);
 
   /* Nav & Header */
-  --nav-topbar-bg: #faf7f2;
-  --nav-topbar-text: #1c1917;
-  --nav-scrolled-bg: rgba(250, 247, 242, 0.96);
-  --nav-scrolled-border: #e8e1d5;
-  --nav-scrolled-shadow: none;
+  --nav-topbar-bg: #09090b;
+  --nav-topbar-text: #ffffff;
+  --nav-scrolled-bg: rgba(9, 9, 11, 0.96);
+  --nav-scrolled-border: #1f1f23;
+  --nav-scrolled-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
 
   /* Footer */
-  --footer-bg: #f3ece2;
-  --footer-text: #1c1917;
-  --footer-watermark: rgba(234, 88, 12, 0.05);
+  --footer-bg: #09090b;
+  --footer-text: #f9fafb;
+  --footer-watermark: rgba(225, 29, 98, 0.06);
 
-  /* Solid button - strictly NO gradients */
-  --button-primary-gradient: #ea580c;
-  --button-primary-shadow: none;
+  /* Hero / Offer CTAs */
+  --button-primary-gradient: linear-gradient(90deg, #f97316 0%, #e11d62 100%);
+  --button-primary-shadow: rgba(225, 29, 98, 0.32);
 
   /* Theme Toggle */
-  --theme-toggle-border: #e8e1d5;
+  --theme-toggle-border: #e5e7eb;
   --theme-toggle-bg: #ffffff;
-  --theme-toggle-color: #ea580c;
-  --theme-toggle-hover-bg: #fff7ed;
+  --theme-toggle-color: #e11d62;
+  --theme-toggle-hover-bg: #fdf2f8;
   --theme-toggle-shadow: none;
 }
 
@@ -229,8 +228,8 @@ button {
 
 .ant-select-dropdown
   .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-  background-color: #fff7ed !important;
-  color: #ea580c !important;
+  background-color: #fdf2f8 !important;
+  color: #e11d62 !important;
   font-weight: 600 !important;
 }
 
@@ -249,8 +248,8 @@ button {
     .ant-select-customize-input
   )
   .ant-select-selector {
-  border-color: #ea580c !important;
-  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15) !important;
+  border-color: #e11d62 !important;
+  box-shadow: 0 0 0 2px rgba(225, 29, 98, 0.15) !important;
 }
 
 /* ==========================================================================

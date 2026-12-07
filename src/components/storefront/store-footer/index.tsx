@@ -13,6 +13,12 @@ import { useStoreFooter } from './helper';
 import {
   BottomBar,
   BrandBlock,
+  CityColumns,
+  CityGroupTitle,
+  CityLink,
+  CityLinkList,
+  CitySection,
+  CitySectionEyebrow,
   Column,
   ColumnLink,
   ColumnTitle,
@@ -33,30 +39,30 @@ const socials = [
 
 export function StoreFooter() {
   const { t } = useTranslation();
-  const { columns, year } = useStoreFooter();
-  const mainColumns = columns.filter(
-    col => col.titleKey !== 'storefront.footerLegal',
-  );
-  const legalColumn = columns.find(
-    col => col.titleKey === 'storefront.footerLegal',
-  );
+  const { columns, cityDirectory, year } = useStoreFooter();
 
   return (
     <FooterRoot>
       <Inner>
         <BrandBlock>
-          <BrandLogo size={30} fontSize={fontSizes.lg} to={ROUTES.HOME} />
+          <BrandLogo
+            size={30}
+            fontSize={fontSizes.lg}
+            color="#FFFFFF"
+            accentColor="#F43F5E"
+            to={ROUTES.HOME}
+          />
           <Tagline>{t('storefront.footerTagline')}</Tagline>
           <Socials>
             {socials.map(({ key, Icon }) => (
               <SocialButton key={key} href="#" aria-label={key}>
-                <Icon size={16} />
+                <Icon size={15} />
               </SocialButton>
             ))}
           </Socials>
         </BrandBlock>
 
-        {mainColumns.map(column => (
+        {columns.map(column => (
           <Column key={column.titleKey}>
             <ColumnTitle>{t(column.titleKey)}</ColumnTitle>
             {column.links.map(link => (
@@ -68,38 +74,27 @@ export function StoreFooter() {
         ))}
       </Inner>
 
-      <BottomBar>
-        {legalColumn && (
-          <div
-            style={{
-              marginBottom: '1.25rem',
-              textAlign: 'left',
-              maxWidth: '1440px',
-              margin: '0 auto 1.25rem',
-            }}
-          >
-            <ColumnTitle style={{ marginBottom: '0.5rem' }}>
-              {t(legalColumn.titleKey)}
-            </ColumnTitle>
-            <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
-              {legalColumn.links.map(link => (
-                <ColumnLink key={link.label} to={link.to}>
-                  {link.label}
-                </ColumnLink>
-              ))}
+      <CitySection>
+        <CitySectionEyebrow>
+          Popular celebration &amp; wedding services by city
+        </CitySectionEyebrow>
+        <CityColumns>
+          {cityDirectory.map(group => (
+            <div key={group.city}>
+              <CityGroupTitle>{group.city}</CityGroupTitle>
+              <CityLinkList>
+                {group.links.map(item => (
+                  <CityLink key={item.label} to={item.to}>
+                    {item.label}
+                  </CityLink>
+                ))}
+              </CityLinkList>
             </div>
-          </div>
-        )}
-        <div
-          style={{
-            paddingTop: '1rem',
-            borderTop: '1px solid var(--color-border)',
-            textAlign: 'center',
-          }}
-        >
-          {t('storefront.footerRights', { year })}
-        </div>
-      </BottomBar>
+          ))}
+        </CityColumns>
+      </CitySection>
+
+      <BottomBar>{t('storefront.footerRights', { year })}</BottomBar>
     </FooterRoot>
   );
 }
