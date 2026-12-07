@@ -1,87 +1,102 @@
 import { ArrowRight } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
+import { photography } from '@/design-system/tokens/photography';
 import {
-  BirthdayTrioGrid,
-  BookCta,
+  ChooseLabel,
+  EditorialGrid,
   Eyebrow,
-  HeaderContent,
-  HeaderLink,
-  MasterBadge,
-  MasterBody,
-  MasterDesc,
-  MasterFeatureCard,
-  MasterFoot,
-  MasterMedia,
-  MasterMeta,
-  MasterTitle,
-  MiniCard,
-  MiniDetails,
-  MiniGrid,
-  MiniPrice,
-  MiniTag,
+  GridHeaderMeta,
+  LeftColumn,
+  MiniLabel,
   MiniThumb,
-  MiniTitle,
-  PriceBlock,
-  PriceTag,
-  SectionHeader,
+  MiniTileCard,
+  MiniTileGrid,
   ShowcaseInner,
   ShowcaseSection,
-  Subtitle,
+  SplitLayout,
+  StoryCircleBtn,
+  StoryContent,
+  StoryDesc,
+  StoryEyebrow,
+  StoryImg,
+  StoryScrim,
+  StoryText,
+  StoryTile,
+  StoryTitle,
   Title,
-  TrioBody,
-  TrioCard,
-  TrioMedia,
-  TrioPrice,
-  TrioTag,
-  TrioTitle,
-  WeddingSplitGrid,
 } from './styled';
 
-const WEDDING_MINIS = [
+const WEDDING_TILES = [
   {
-    title: 'Vibrant Haldi Marigold Pavilion',
-    tag: 'Traditional & Floral',
-    price: '₹9,500',
-    img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=400&q=80',
-    link: `${ROUTES.SHOP}?event=wedding&theme=haldi`,
+    label: 'Mandap Decoration',
+    img: photography.hero.wedding,
+    to: `${ROUTES.SHOP}?event=wedding&q=mandap`,
   },
   {
-    title: 'Glow Mehndi & Fairy Light Lounge',
-    tag: 'Intimate Gathering',
-    price: '₹12,000',
-    img: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=400&q=80',
-    link: `${ROUTES.SHOP}?event=wedding&theme=mehndi`,
+    label: 'Stage Decoration',
+    img: photography.weddings[0],
+    to: `${ROUTES.SHOP}?event=wedding&q=stage`,
   },
   {
-    title: 'Royal Varmala Stage Backdrop',
-    tag: 'Stage & Framing',
-    price: '₹16,800',
-    img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=400&q=80',
-    link: `${ROUTES.SHOP}?event=wedding&theme=stage`,
+    label: 'Engagement Decor',
+    img: photography.weddings[1],
+    to: '/category/engagement-ring-ceremony',
+  },
+  {
+    label: 'Haldi',
+    img: photography.weddings[2],
+    to: '/category/haldi-mehendi',
+  },
+  {
+    label: 'Mehndi',
+    img: photography.weddings[3],
+    to: '/category/haldi-mehendi',
+  },
+  {
+    label: 'Floral Decor',
+    img: photography.gallery[1],
+    to: '/category/floral-decor',
+  },
+  {
+    label: 'Entry Gate',
+    img: photography.hero.venue,
+    to: '/category/entrance-welcome-gate',
+  },
+  {
+    label: 'Photography',
+    img: photography.gallery[0],
+    to: '/category/photography-videography',
   },
 ];
 
-const BIRTHDAY_TRIO = [
+const EDITORIAL_STORIES = [
   {
-    title: 'Organic Pastel Balloon Arch & Custom Signage',
-    tag: 'Milestone Birthdays',
-    price: 'From ₹4,500',
-    img: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80',
-    link: `${ROUTES.SHOP}?event=birthday&style=balloon`,
+    title: 'Pre Wedding',
+    desc: 'Beautiful celebrations before the big day',
+    img: photography.weddings[1],
+    to: `${ROUTES.SHOP}?event=wedding&q=pre`,
+    accent: true,
   },
   {
-    title: 'Neon Glow Starlight Cocktail Setup',
-    tag: 'Evening Soiree',
-    price: 'From ₹7,200',
-    img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80',
-    link: `${ROUTES.SHOP}?event=birthday&style=neon`,
+    title: 'Wedding Day',
+    desc: 'Elegant setups for your wedding ceremony',
+    img: photography.hero.wedding,
+    to: `${ROUTES.SHOP}?event=wedding`,
+    accent: false,
   },
   {
-    title: 'Boho Teepee & Floral Canopy Picnic',
-    tag: 'Anniversaries & Proposals',
-    price: 'From ₹6,000',
-    img: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=600&q=80',
-    link: `${ROUTES.SHOP}?event=anniversary&style=boho`,
+    title: 'Post Wedding Day',
+    desc: 'Graceful setups for post-wedding warmth',
+    img: photography.weddings[2],
+    to: `${ROUTES.SHOP}?event=wedding&q=floral`,
+    accent: false,
+  },
+  {
+    title: 'Reception',
+    desc: 'Celebrate the start of your forever',
+    img: photography.weddings[3],
+    to: `${ROUTES.SHOP}?event=wedding&q=reception`,
+    accent: false,
   },
 ];
 
@@ -89,109 +104,43 @@ export function FeaturedShowcase() {
   return (
     <ShowcaseSection>
       <ShowcaseInner>
-        {/* Pillar 1: Wedding Collections */}
-        <div>
-          <SectionHeader>
-            <HeaderContent>
-              <Eyebrow>Curated Collections</Eyebrow>
-              <Title>Weddings &amp; Grand Ceremonies</Title>
-              <Subtitle>
-                Handcrafted Mandap staging, floral arches, and thematic
-                ceremonial decor designed by India&apos;s leading wedding
-                stylists.
-              </Subtitle>
-            </HeaderContent>
-            <HeaderLink to={`${ROUTES.SHOP}?event=wedding`}>
-              View All Wedding Decor <ArrowRight size={16} />
-            </HeaderLink>
-          </SectionHeader>
+        <SplitLayout>
+          <LeftColumn>
+            <Eyebrow>Wedding Services</Eyebrow>
+            <Title>Everything for Your Perfect Wedding</Title>
+            <GridHeaderMeta>
+              <ChooseLabel>Choose a service</ChooseLabel>
+            </GridHeaderMeta>
 
-          <WeddingSplitGrid style={{ marginTop: '1.75rem' }}>
-            <MasterFeatureCard>
-              <MasterMedia>
-                <img
-                  src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80"
-                  alt="Luxe Floral Wedding Staging"
-                />
-                <MasterBadge>Signature Setup</MasterBadge>
-              </MasterMedia>
-              <MasterBody>
-                <MasterMeta>
-                  <MasterTitle>
-                    Ivory &amp; Rose Golden Mandap Pavilion
-                  </MasterTitle>
-                  <MasterDesc>
-                    Complete setup including brass urli accents, fragrant
-                    jasmine curtains, cushioned seating for 20, and precision
-                    warm spotlighting.
-                  </MasterDesc>
-                </MasterMeta>
-                <MasterFoot>
-                  <PriceBlock>
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: 'var(--color-text-muted)',
-                      }}
-                    >
-                      All-Inclusive Package
-                    </span>
-                    <PriceTag>₹32,000</PriceTag>
-                  </PriceBlock>
-                  <BookCta to={`${ROUTES.SHOP}?event=wedding`}>
-                    View Details <ArrowRight size={14} />
-                  </BookCta>
-                </MasterFoot>
-              </MasterBody>
-            </MasterFeatureCard>
-
-            <MiniGrid>
-              {WEDDING_MINIS.map(mini => (
-                <MiniCard key={mini.title} to={mini.link}>
-                  <MiniThumb src={mini.img} alt={mini.title} />
-                  <MiniDetails>
-                    <MiniTag>{mini.tag}</MiniTag>
-                    <MiniTitle>{mini.title}</MiniTitle>
-                    <MiniPrice>{mini.price}</MiniPrice>
-                  </MiniDetails>
-                  <ArrowRight size={16} color="var(--color-primary)" />
-                </MiniCard>
+            <MiniTileGrid>
+              {WEDDING_TILES.map(tile => (
+                <MiniTileCard key={tile.label} to={tile.to}>
+                  <MiniThumb src={tile.img} alt={tile.label} loading="lazy" />
+                  <MiniLabel>{tile.label}</MiniLabel>
+                </MiniTileCard>
               ))}
-            </MiniGrid>
-          </WeddingSplitGrid>
-        </div>
+            </MiniTileGrid>
+          </LeftColumn>
 
-        {/* Pillar 2: Birthdays, Anniversaries & Private Soirees */}
-        <div>
-          <SectionHeader>
-            <HeaderContent>
-              <Eyebrow>Intimate Gatherings</Eyebrow>
-              <Title>Birthdays, Anniversaries &amp; Parties</Title>
-              <Subtitle>
-                Expressive backdrops, bespoke balloon installations, and
-                romantic setups customized to your space in under 3 hours.
-              </Subtitle>
-            </HeaderContent>
-            <HeaderLink to={`${ROUTES.SHOP}?event=birthday`}>
-              Explore Party Themes <ArrowRight size={16} />
-            </HeaderLink>
-          </SectionHeader>
-
-          <BirthdayTrioGrid style={{ marginTop: '1.75rem' }}>
-            {BIRTHDAY_TRIO.map(trio => (
-              <TrioCard key={trio.title} to={trio.link}>
-                <TrioMedia>
-                  <img src={trio.img} alt={trio.title} />
-                </TrioMedia>
-                <TrioBody>
-                  <TrioTag>{trio.tag}</TrioTag>
-                  <TrioTitle>{trio.title}</TrioTitle>
-                  <TrioPrice>{trio.price}</TrioPrice>
-                </TrioBody>
-              </TrioCard>
+          <EditorialGrid>
+            {EDITORIAL_STORIES.map(story => (
+              <StoryTile key={story.title} to={story.to}>
+                <StoryImg src={story.img} alt={story.title} loading="lazy" />
+                <StoryScrim />
+                <StoryContent>
+                  <StoryText>
+                    <StoryEyebrow>Explore</StoryEyebrow>
+                    <StoryTitle>{story.title}</StoryTitle>
+                    <StoryDesc>{story.desc}</StoryDesc>
+                  </StoryText>
+                  <StoryCircleBtn $accent={story.accent}>
+                    <ArrowRight size={15} />
+                  </StoryCircleBtn>
+                </StoryContent>
+              </StoryTile>
             ))}
-          </BirthdayTrioGrid>
-        </div>
+          </EditorialGrid>
+        </SplitLayout>
       </ShowcaseInner>
     </ShowcaseSection>
   );

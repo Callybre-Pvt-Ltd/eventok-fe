@@ -63,7 +63,7 @@ export function PortalSidebar({
             <BrandLogo
               size={26}
               color={brandColors.white}
-              accentColor="#ea580c"
+              accentColor="#E11D62"
               collapsed={collapsed}
               to={ROUTES.HOME}
             />

@@ -153,7 +153,7 @@ export const UserBadge = styled.span`
   color: var(--color-primary);
   margin-top: 0.25rem;
   align-self: flex-start;
-  border: 1px solid rgba(234, 88, 12, 0.2);
+  border: 1px solid rgba(225, 29, 98, 0.2);
 `;
 
 export const Section = styled.div`

@@ -1,4 +1,5 @@
-import { Heart } from 'lucide-react';
+import { Heart, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { CatalogService } from '@/types/catalog';
 import { useProductCard } from './helper';
 import {
@@ -7,13 +8,14 @@ import {
   Card,
   EmptyMedia,
   Image,
-  InclusionHint,
   Media,
+  NewChip,
+  OnwardsLabel,
   Price,
+  PriceGroup,
   PriceRow,
-  RatingText,
-  Ribbon,
   TitleLink,
+  TitleRow,
   WishButton,
 } from './styled';
 
@@ -23,9 +25,11 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ service, width }: ProductCardProps) {
+  const { t } = useTranslation();
   const card = useProductCard(service);
   const cover = service.images[0];
-  const tag = service.tags?.[0] || 'Decor';
+  const badgeText =
+    service.rating > 0 ? service.rating.toFixed(1) : t('storefront.newTag');
 
   return (
     <Card $width={width}>
@@ -35,7 +39,6 @@ export function ProductCard({ service, width }: ProductCardProps) {
         ) : (
           <EmptyMedia aria-hidden>No photo</EmptyMedia>
         )}
-        <Ribbon>{tag}</Ribbon>
         <WishButton
           type="button"
           $active={card.wishlisted}
@@ -49,21 +52,21 @@ export function ProductCard({ service, width }: ProductCardProps) {
       </Media>
 
       <Body>
-        <TitleLink to={card.to}>{service.title}</TitleLink>
-        {service.whatsIncluded.length > 0 ? (
-          <InclusionHint>
-            {service.whatsIncluded.length} items included
-          </InclusionHint>
-        ) : null}
+        <TitleRow>
+          <TitleLink to={card.to}>{service.title}</TitleLink>
+          <NewChip>
+            <Star size={10} fill="currentColor" />
+            {badgeText}
+          </NewChip>
+        </TitleRow>
+
         <PriceRow>
-          <Price>{card.price}</Price>
-          {service.rating ? (
-            <RatingText>
-              ★ {service.rating} ({service.reviewCount ?? 120})
-            </RatingText>
-          ) : null}
+          <PriceGroup>
+            <Price>{card.price}</Price>
+            <OnwardsLabel>Onwards</OnwardsLabel>
+          </PriceGroup>
+          <BookButton to={card.to}>{t('storefront.bookNow')}</BookButton>
         </PriceRow>
-        <BookButton to={card.to}>Book Service</BookButton>
       </Body>
     </Card>
   );

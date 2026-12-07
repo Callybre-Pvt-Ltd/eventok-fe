@@ -4,37 +4,33 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export const Section = styled.section<{ $tint?: boolean; $dark?: boolean }>`
   width: 100%;
-  padding: 2.5rem clamp(1rem, 3.5vw, 2.5rem);
+  padding: 2rem clamp(1rem, 3vw, 2.5rem);
   background: ${({ $tint, $dark }) =>
-    $dark
-      ? 'var(--color-bg-alt)'
-      : $tint
-      ? 'var(--color-bg-alt)'
-      : 'var(--color-bg)'};
+    $dark ? '#09090b' : $tint ? '#fafafa' : '#ffffff'};
   color: var(--color-text);
   transition: background 0.25s ease, color 0.25s ease;
 
   ${media.md} {
-    padding: 3rem clamp(1.25rem, 3.5vw, 2.5rem);
+    padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem);
   }
 
   ${media.lg} {
-    padding: 3.5rem clamp(1.5rem, 4vw, 3rem);
+    padding: 2.75rem clamp(1.5rem, 3vw, 2.5rem);
   }
 `;
 
 export const SectionInner = styled.div`
   width: 100%;
-  max-width: 1440px;
+  max-width: 1400px;
   margin: 0 auto;
 `;
 
 export const SectionHead = styled.div`
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   flex-wrap: wrap;
 `;
 
@@ -159,9 +155,11 @@ export const Rail = styled.div`
 
 export const TabRow = styled.div`
   display: flex;
-  gap: 0.625rem;
+  align-items: center;
+  gap: 1.5rem;
   overflow-x: auto;
-  margin-bottom: 1.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1.25rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 
@@ -171,23 +169,22 @@ export const TabRow = styled.div`
 `;
 
 export const TabItem = styled.button<{ $active: boolean }>`
-  padding: 0.5rem 1.25rem;
-  border-radius: ${radii.full};
-  border: 1px solid
-    ${({ $active }) =>
-      $active ? 'var(--color-primary)' : 'var(--color-border)'};
-  background: ${({ $active }) =>
-    $active ? 'var(--color-primary)' : 'var(--color-surface)'};
-  color: ${({ $active }) =>
-    $active ? '#ffffff' : 'var(--color-text-secondary)'};
+  position: relative;
+  padding: 0.625rem 0.125rem;
+  border: none;
+  border-bottom: 2px solid
+    ${({ $active }) => ($active ? '#e11d62' : 'transparent')};
+  border-radius: 0;
+  background: transparent;
+  color: ${({ $active }) => ($active ? '#be185d' : '#4b5563')};
+  font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
-  font-weight: 700;
+  font-weight: ${({ $active }) => ($active ? 700 : 600)};
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    border-color: var(--color-primary);
-    color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-primary)')};
+    color: ${({ $active }) => ($active ? '#be185d' : '#111827')};
   }
 `;

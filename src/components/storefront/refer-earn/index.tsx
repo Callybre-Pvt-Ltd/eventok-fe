@@ -3,20 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { Section, SectionInner } from '@/components/storefront/shared/styled';
 import { useReferEarn } from './helper';
 import {
+  ActionSplit,
   Chip,
   Chips,
   CodeCard,
   CodeRow,
   CodeValue,
-  CopyButton,
   Copy,
+  CopyButton,
   Helper,
   Input,
   Label,
   Panel,
   Pill,
   ReferButton,
-  SparklesWrap,
   Text,
   Title,
 } from './styled';
@@ -26,45 +26,21 @@ export function ReferEarn() {
   const refer = useReferEarn();
 
   return (
-    <Section $tint>
+    <Section style={{ paddingTop: '1rem', paddingBottom: '2.5rem' }}>
       <SectionInner>
         <Panel>
-          <SparklesWrap aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"
-                fill="rgba(255, 255, 255, 0.75)"
-              />
-            </svg>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              style={{ marginTop: '12px' }}
-            >
-              <path
-                d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"
-                fill="rgba(255, 255, 255, 0.55)"
-              />
-            </svg>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"
-                fill="rgba(255, 255, 255, 0.65)"
-              />
-            </svg>
-          </SparklesWrap>
           <Copy>
             <Pill>{t('storefront.referEyebrow')}</Pill>
-            <Title>{t('storefront.referTitle')}</Title>
+            <Title>
+              Share EventOK &amp; <span>earn ₹100 rewards</span>
+            </Title>
             <Text>{t('storefront.referCopy')}</Text>
             <Chips>
-              <Chip>
+              <Chip $variant="indigo">
                 <Gift size={12} />
                 {t('storefront.referChipReward')}
               </Chip>
-              <Chip>
+              <Chip $variant="rose">
                 <Check size={12} />
                 {t('storefront.referChipCondition')}
               </Chip>
@@ -81,17 +57,22 @@ export function ReferEarn() {
                   : t('storefront.referCopyCode')}
               </CopyButton>
             </CodeRow>
-            <Input
-              value={refer.enteredCode}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                refer.setEnteredCode(event.target.value)
-              }
-              placeholder={t('storefront.referEnterCode')}
-              aria-label={t('storefront.referEnterCode')}
-            />
-            <ReferButton type="button">
-              <Link2 size={14} /> {t('storefront.referNow')}
-            </ReferButton>
+            <ActionSplit>
+              <Input
+                value={refer.enteredCode}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                  refer.setEnteredCode(event.target.value)
+                }
+                placeholder={t('storefront.referEnterCode')}
+                aria-label={t('storefront.referEnterCode')}
+              />
+              <ReferButton type="button" onClick={refer.copy}>
+                <Link2 size={14} />{' '}
+                {refer.copied
+                  ? t('storefront.referCopied')
+                  : t('storefront.referNow')}
+              </ReferButton>
+            </ActionSplit>
             <Helper>{t('storefront.referHelper')}</Helper>
           </CodeCard>
         </Panel>

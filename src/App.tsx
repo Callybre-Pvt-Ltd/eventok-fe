@@ -47,7 +47,7 @@ function ThemedApp() {
           boxShadowSecondary:
             '0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.08)',
           boxShadowTertiary: 'none',
-          controlOutline: 'rgba(234, 88, 12, 0.18)',
+          controlOutline: 'rgba(225, 29, 98, 0.18)',
         },
         components: {
           Button: {

@@ -22,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   fontSize,
   to = ROUTES.HOME,
   color,
-  accentColor = '#ea580c',
+  accentColor = '#E11D62',
   showWordmark = true,
   collapsed = false,
   className,

@@ -133,7 +133,7 @@ export const Input = styled.input`
 
     &:focus {
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+      box-shadow: 0 0 0 3px rgba(225, 29, 98, 0.2);
     }
   }
 `;
@@ -168,7 +168,7 @@ export const TextArea = styled.textarea`
 
     &:focus {
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+      box-shadow: 0 0 0 3px rgba(225, 29, 98, 0.2);
     }
   }
 `;

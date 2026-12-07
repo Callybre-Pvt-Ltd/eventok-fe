@@ -5,8 +5,9 @@ import { fontSizes, media, radii } from '@/theme';
 export const NavBar = styled.nav`
   position: relative;
   width: 100%;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   overflow: visible;
   transition: background 0.25s ease, border-color 0.25s ease;
   z-index: 10;
@@ -15,14 +16,14 @@ export const NavBar = styled.nav`
 export const NavScroller = styled.div`
   display: flex;
   align-items: stretch;
-  gap: 1.25rem;
-  padding: 0 clamp(1rem, 3.5vw, 2.5rem);
+  gap: 1.5rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
 
   @media (max-width: 575px) {
     gap: 0.875rem;
     padding: 0 0.75rem;
   }
-  max-width: 1440px;
+  max-width: 1400px;
   margin: 0 auto;
   overflow-x: auto;
   scrollbar-width: none;

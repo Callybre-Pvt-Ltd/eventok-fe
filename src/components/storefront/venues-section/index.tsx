@@ -6,17 +6,18 @@ import {
   SectionInner,
   SectionTitle,
 } from '@/components/storefront/shared/styled';
+import { photography } from '@/design-system/tokens/photography';
 import { formatPrice } from '@/utils/storefront/pricing';
 import { useVenuesSection } from './helper';
 import {
-  Banner,
-  BannerCollage,
   BannerCopy,
   BannerCta,
+  BannerCtaIcon,
   BannerEyebrow,
-  BannerGlow,
-  BannerImage,
+  BannerMediaWrap,
   BannerTitle,
+  BannerVisual,
+  BannerWrap,
   ListHead,
   VenueBody,
   VenueButton,
@@ -35,57 +36,71 @@ export function VenuesSection() {
   const { t } = useTranslation();
   const { venues } = useVenuesSection();
 
-  if (!venues.length) return null;
-
   return (
-    <Section>
+    <Section style={{ paddingTop: '0.75rem', paddingBottom: '1.25rem' }}>
       <SectionInner>
-        <Banner>
-          <BannerGlow />
+        <BannerWrap>
           <BannerCopy>
             <BannerEyebrow>{t('storefront.venuesEyebrow')}</BannerEyebrow>
-            <BannerTitle>{t('storefront.venuesTitle')}</BannerTitle>
+            <BannerTitle>
+              Select cafes &amp; venues for your event <span>from EventOK</span>
+            </BannerTitle>
             <BannerCta href={`${ROUTES.SHOP}?category=cafe-booking`}>
-              {t('storefront.venuesCta')}
-              <ArrowRight size={16} />
+              <span>{t('storefront.venuesCta')}</span>
+              <BannerCtaIcon>
+                <ArrowRight size={12} />
+              </BannerCtaIcon>
             </BannerCta>
           </BannerCopy>
-          <BannerCollage>
-            {venues.slice(0, 3).map(venue => (
-              <BannerImage key={venue.id} src={venue.image} alt="" />
-            ))}
-          </BannerCollage>
-        </Banner>
 
-        <ListHead>
-          <SectionTitle>{t('storefront.venuesListTitle')}</SectionTitle>
-        </ListHead>
-        <VenueGrid>
-          {venues.map(venue => (
-            <VenueCard key={venue.id}>
-              <VenueImage src={venue.image} alt={venue.name} loading="lazy" />
-              <VenueBody>
-                <VenueName>{venue.name}</VenueName>
-                <VenueMeta>
-                  <MapPin size={12} />
-                  {venue.location}
-                </VenueMeta>
-                <VenueTag>{venue.tag}</VenueTag>
-                <VenueFoot>
-                  <span>
-                    <VenuePrice>
-                      {formatPrice(venue.startingPricePerPerson)}
-                    </VenuePrice>
-                    <VenueUnit>{t('storefront.perPerson')}</VenueUnit>
-                  </span>
-                  <VenueButton href={`${ROUTES.SHOP}?category=cafe-booking`}>
-                    {t('storefront.venuesView')}
-                  </VenueButton>
-                </VenueFoot>
-              </VenueBody>
-            </VenueCard>
-          ))}
-        </VenueGrid>
+          <BannerMediaWrap>
+            <BannerVisual
+              src={photography.hero.venue}
+              alt="Decorated outdoor cafe setup"
+              loading="lazy"
+            />
+          </BannerMediaWrap>
+        </BannerWrap>
+
+        {venues.length > 0 && (
+          <>
+            <ListHead>
+              <SectionTitle>{t('storefront.venuesListTitle')}</SectionTitle>
+            </ListHead>
+            <VenueGrid>
+              {venues.map(venue => (
+                <VenueCard key={venue.id}>
+                  <VenueImage
+                    src={venue.image}
+                    alt={venue.name}
+                    loading="lazy"
+                  />
+                  <VenueBody>
+                    <VenueName>{venue.name}</VenueName>
+                    <VenueMeta>
+                      <MapPin size={12} />
+                      {venue.location}
+                    </VenueMeta>
+                    <VenueTag>{venue.tag}</VenueTag>
+                    <VenueFoot>
+                      <span>
+                        <VenuePrice>
+                          {formatPrice(venue.startingPricePerPerson)}
+                        </VenuePrice>
+                        <VenueUnit>{t('storefront.perPerson')}</VenueUnit>
+                      </span>
+                      <VenueButton
+                        href={`${ROUTES.SHOP}?category=cafe-booking`}
+                      >
+                        {t('storefront.venuesView')}
+                      </VenueButton>
+                    </VenueFoot>
+                  </VenueBody>
+                </VenueCard>
+              ))}
+            </VenueGrid>
+          </>
+        )}
       </SectionInner>
     </Section>
   );

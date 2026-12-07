@@ -114,7 +114,7 @@ export function MobileMenu({
           <BrandLogo
             size={26}
             color={brandColors.white}
-            accentColor="#ea580c"
+            accentColor="#F43F5E"
             to={ROUTES.HOME}
             onClick={onClose}
           />
