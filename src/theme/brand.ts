@@ -1,29 +1,30 @@
 /**
- * EventOK brand palette — crisp editorial white canvas, obsidian chrome & vibrant EventDhara magenta.
- * - Primary Action: Vibrant Magenta Pink (#E11D62 / hover #BE185D)
- * - Header / Footer Surface: Obsidian Dark (#09090B / #111116)
- * - Canvas: Crisp Pure White (#FFFFFF) & Light Neutral (#F8FAFC)
- * - Text: High contrast Ink (#111827) & Muted Slate (#6B7280)
- * - Borders: Crisp Hairline (#E5E7EB)
+ * EventOK brand palette — vibrant celebratory orange & clean warm ivory neutrals.
+ * - Primary Action: Vibrant EventOK Orange (#EA580C / #F97316)
+ * - Hover / Dark: Burnt Terracotta Orange (#C2410C)
+ * - Canvas: Warm Ivory (#FAF7F2) & Soft Cream (#F3ECE2)
+ * - Surface: Crisp White (#FFFFFF)
+ * - Text: Rich Warm Charcoal (#1C1917) & Slate Neutral (#57534E / #8C827A)
+ * - Borders: Warm Sandstone (#E8E1D5)
  */
 export const brandColors = {
   white: '#FFFFFF',
-  ivory: '#FFFFFF',
-  cream: '#F8FAFC',
-  tan: '#E5E7EB',
-  sand: '#D1D5DB',
-  taupe: '#6B7280',
+  ivory: '#FAF7F2',
+  cream: '#F3ECE2',
+  tan: '#E8E1D5',
+  sand: '#D5CBBB',
+  taupe: '#8C827A',
   gold: '#F59E0B',
-  brown: '#BE185D',
-  chocolate: '#111827',
-  offWhite: '#F9FAFB',
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray400: '#9CA3AF',
-  gray600: '#4B5563',
-  black: '#09090B',
-  charcoal: '#111827',
-  /** Vibrant Orange-Gold highlights */
+  brown: '#C2410C',
+  chocolate: '#1C1917',
+  offWhite: '#FAF7F2',
+  gray100: '#F5EFE6',
+  gray200: '#E8E1D5',
+  gray400: '#8C827A',
+  gray600: '#57534E',
+  black: '#090D16',
+  charcoal: '#1C1917',
+  /** Vibrant Celebration Orange Spectrum (Primary Brand) */
   orange50: '#FFF7ED',
   orange100: '#FFEDD5',
   orange200: '#FED7AA',
@@ -34,7 +35,7 @@ export const brandColors = {
   orange700: '#C2410C',
   orange800: '#9A3412',
   orange900: '#7C2D12',
-  midnight: '#09090B',
+  midnight: '#090D16',
   /** Teal / Cyan Accents */
   teal50: '#F0FDFA',
   teal100: '#CCFBF1',
@@ -48,49 +49,49 @@ export const brandColors = {
   amber500: '#F59E0B',
   amber600: '#D97706',
   amber700: '#B45309',
-  /** Primary Magenta-Pink Spectrum */
-  pink500: '#E11D62',
-  pink600: '#BE185D',
-  pink400: '#F472B6',
-  pink100: '#FCE7F3',
-  pink50: '#FDF2F8',
-  /** Indigo-Violet secondary accent (Refer & Earn) */
-  accent500: '#6366F1',
-  accent600: '#4F46E5',
-  accent100: '#EEF2FF',
+  /** Legacy token aliases mapped cleanly to EventOK Orange */
+  pink500: '#EA580C',
+  pink600: '#C2410C',
+  pink400: '#FB923C',
+  pink100: '#FFEDD5',
+  pink50: '#FFF7ED',
+  /** Accent aliases */
+  accent500: '#EA580C',
+  accent600: '#C2410C',
+  accent100: '#FFEDD5',
   /** Ink / Dark Background */
-  ink900: '#09090B',
-  ink800: '#18181B',
-  heroBg: '#09090B',
+  ink900: '#0F172A',
+  ink800: '#1E293B',
+  heroBg: '#0F172A',
   /** Semantic */
-  success500: '#059669',
-  success50: '#ECFDF5',
+  success500: '#16A34A',
+  success50: '#F0FDF4',
   warning500: '#F59E0B',
   danger500: '#EF4444',
   info500: '#0284C7',
   info50: '#F0F9FF',
   /** Legacy aliases */
   sage: '#FFFFFF',
-  green: '#ECFDF5',
-  forest: '#111827',
+  green: '#F0FDF4',
+  forest: '#0F172A',
 } as const;
 
 export const brandRgb = {
   white: '255, 255, 255',
   ivory: '255, 255, 255',
-  brown: '190, 24, 93',
-  chocolate: '17, 24, 39',
-  black: '9, 9, 11',
-  charcoal: '17, 24, 39',
-  pink: '225, 29, 98',
-  accent: '99, 102, 241',
-  ink: '9, 9, 11',
+  brown: '194, 65, 12',
+  chocolate: '28, 25, 23',
+  black: '2, 6, 23',
+  charcoal: '28, 25, 23',
+  pink: '234, 88, 12',
+  accent: '234, 88, 12',
+  ink: '15, 23, 42',
   sage: '255, 255, 255',
-  green: '236, 253, 245',
-  forest: '17, 24, 39',
+  green: '240, 253, 244',
+  forest: '15, 23, 42',
   lavender: '226, 232, 240',
-  periwinkle: '99, 102, 241',
-  peach: '251, 207, 232',
+  periwinkle: '2, 132, 199',
+  peach: '254, 215, 170',
 } as const;
 
 const {
@@ -121,22 +122,22 @@ export const brandScale = {
 } as const;
 
 export const brandGradients = {
-  primary: 'linear-gradient(90deg, #F97316 0%, #E11D62 100%)',
-  hero: 'linear-gradient(115deg, #FFF1F5 0%, #FFF7ED 52%, #FCE7F3 100%)',
-  dusk: '#09090B',
+  primary: 'linear-gradient(90deg, #F97316 0%, #EA580C 100%)',
+  hero: 'linear-gradient(115deg, #FFFDF9 0%, #FFF7ED 52%, #FFEDD5 100%)',
+  dusk: '#1C1917',
   dawn: '#FFFFFF',
   warm: '#FFF7ED',
-  celebration: 'linear-gradient(135deg, #F97316 0%, #E11D62 100%)',
+  celebration: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
   card: 'transparent',
   cardDark: 'transparent',
   photoOverlay:
-    'linear-gradient(180deg, rgba(9, 9, 11, 0) 35%, rgba(9, 9, 11, 0.84) 100%)',
-  photoOverlayLight: 'rgba(17, 24, 39, 0.25)',
-  heroScrim: 'rgba(17, 24, 39, 0.45)',
+    'linear-gradient(180deg, rgba(28, 25, 23, 0) 35%, rgba(28, 25, 23, 0.84) 100%)',
+  photoOverlayLight: 'rgba(28, 25, 23, 0.25)',
+  heroScrim: 'rgba(28, 25, 23, 0.45)',
   heroGlow: 'transparent',
   forestRadial: '#FFFFFF',
-  venueBanner: 'linear-gradient(95deg, #321627 0%, #4A1B33 55%, #24101C 100%)',
-  referBanner: 'linear-gradient(135deg, #FDF2F8 0%, #EEF2FF 55%, #FCE7F3 100%)',
+  venueBanner: 'linear-gradient(95deg, #1C1917 0%, #292524 58%, #1C1917 100%)',
+  referBanner: 'linear-gradient(135deg, #FFF7ED 0%, #FAF7F2 55%, #FFEDD5 100%)',
   accentGlow: 'transparent',
   softAmbientOrbs: 'transparent',
 } as const;
@@ -151,7 +152,7 @@ export const luxuryColors = {
   brown,
   chocolate,
   textOnDark: white,
-  textMutedOnDark: 'rgba(255, 255, 255, 0.72)',
+  textMutedOnDark: 'rgba(255, 255, 255, 0.75)',
   glass: '#FFFFFF',
   glassBorder: brandColors.tan,
 } as const;

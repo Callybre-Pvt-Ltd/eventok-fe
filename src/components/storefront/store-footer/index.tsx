@@ -48,8 +48,7 @@ export function StoreFooter() {
           <BrandLogo
             size={30}
             fontSize={fontSizes.lg}
-            color="#FFFFFF"
-            accentColor="#F43F5E"
+            accentColor="#ea580c"
             to={ROUTES.HOME}
           />
           <Tagline>{t('storefront.footerTagline')}</Tagline>

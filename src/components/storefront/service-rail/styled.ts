@@ -11,7 +11,7 @@ export const HeadTitle = styled.h2`
   font-size: clamp(1.375rem, 2.5vw, 1.75rem);
   font-weight: 800;
   line-height: 1.2;
-  color: #111827;
+  color: #1c1917;
 `;
 
 export const HeadActions = styled.div`
@@ -26,13 +26,13 @@ export const ExploreTextLink = styled(Link)`
   gap: 0.35rem;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #e11d62;
+  color: #ea580c;
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.15s ease, gap 0.15s ease;
 
   &:hover {
-    color: #be185d;
+    color: #c2410c;
     gap: 0.5rem;
   }
 `;
@@ -80,8 +80,8 @@ export const ExploreMoreCard = styled(Link)`
   text-align: center;
   text-decoration: none;
   border-radius: 16px;
-  border: 1.5px dashed #f9a8d4;
-  background: linear-gradient(180deg, #fff5f8 0%, #fdf2f8 100%);
+  border: 1.5px dashed #fdba74;
+  background: linear-gradient(180deg, #fffdf9 0%, #fff7ed 100%);
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
   ${media.md} {
@@ -93,8 +93,8 @@ export const ExploreMoreCard = styled(Link)`
   }
 
   &:hover {
-    border-color: #e11d62;
-    box-shadow: 0 8px 24px -6px rgba(225, 29, 98, 0.15);
+    border-color: #ea580c;
+    box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.15);
     transform: translateY(-2px);
   }
 `;
@@ -103,8 +103,8 @@ export const ExploreCircle = styled.span`
   width: 3rem;
   height: 3rem;
   border-radius: ${radii.full};
-  background: #fce7f3;
-  color: #e11d62;
+  background: #ffedd5;
+  color: #ea580c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,14 +114,14 @@ export const ExploreCardTitle = styled.span`
   font-family: ${fontFamily.display};
   font-size: 1rem;
   font-weight: 800;
-  color: #111827;
+  color: #1c1917;
 `;
 
 export const ExploreCardSub = styled.span`
   font-size: 0.78rem;
   font-weight: 500;
   line-height: 1.45;
-  color: #6b7280;
+  color: #57534e;
   max-width: 12.5rem;
 `;
 
@@ -132,7 +132,7 @@ export const ExploreCardPill = styled.span`
   margin-top: 0.25rem;
   padding: 0.475rem 1.125rem;
   border-radius: ${radii.full};
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -150,9 +150,9 @@ export const BottomOutlineLink = styled(Link)`
   gap: 0.5rem;
   padding: 0.65rem 1.5rem;
   border-radius: ${radii.full};
-  border: 1px solid #f472b6;
+  border: 1px solid #ea580c;
   background: #ffffff;
-  color: #be185d;
+  color: #c2410c;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
@@ -160,9 +160,9 @@ export const BottomOutlineLink = styled(Link)`
     transform 0.15s ease;
 
   &:hover {
-    background: #fdf2f8;
-    border-color: #e11d62;
-    color: #be185d;
+    background: #fff7ed;
+    border-color: #c2410c;
+    color: #c2410c;
     transform: translateY(-1px);
   }
 `;

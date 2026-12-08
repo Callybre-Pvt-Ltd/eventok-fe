@@ -335,7 +335,7 @@ export const CheckoutButton = styled(Link)`
   font-size: ${fontSizes.sm};
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(225, 29, 98, 0.25);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
   transition: background 0.2s ease, transform 0.15s ease;
 
   &:hover {

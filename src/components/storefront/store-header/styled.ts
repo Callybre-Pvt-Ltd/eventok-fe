@@ -7,7 +7,7 @@ export const HeaderRoot = styled.header`
   top: 0;
   z-index: 40;
   width: 100%;
-  background: #09090b;
+  background: #ffffff;
 `;
 
 export const TopAnnouncementBar = styled.div`
@@ -16,8 +16,8 @@ export const TopAnnouncementBar = styled.div`
 
 export const MainBarOuter = styled.div`
   width: 100%;
-  background: #09090b;
-  border-bottom: 1px solid #1f1f23;
+  background: #ffffff;
+  border-bottom: 1px solid #e8e1d5;
 `;
 
 export const MainBar = styled.div`
@@ -29,7 +29,7 @@ export const MainBar = styled.div`
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem;
-  color: #ffffff;
+  color: #1c1917;
 
   ${media.belowSm} {
     gap: 0.45rem;
@@ -63,7 +63,7 @@ export const BrandWord = styled.span`
   font-size: ${fontSizes.lg};
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: #1c1917;
   display: none;
 
   ${media.md} {
@@ -77,9 +77,9 @@ export const LocationChip = styled.button`
   gap: 0.4rem;
   padding: 0.475rem 0.85rem;
   border-radius: 10px;
-  border: 1px solid #27272a;
-  background: #141418;
-  color: #f4f4f5;
+  border: 1px solid #e8e1d5;
+  background: #faf7f2;
+  color: #1c1917;
   font-family: ${fontFamily.body};
   font-size: 0.8125rem;
   font-weight: 600;
@@ -93,8 +93,8 @@ export const LocationChip = styled.button`
   }
 
   &:hover {
-    border-color: #e11d62;
-    background: #1c1c22;
+    border-color: #ea580c;
+    background: #fff7ed;
   }
 `;
 
@@ -106,13 +106,14 @@ export const SearchForm = styled.form`
   align-items: center;
   gap: 0.5rem;
   padding: 0.2rem 0.2rem 0.2rem 0.85rem;
-  background: #141418;
-  border: 1px solid #27272a;
+  background: #faf7f2;
+  border: 1px solid #e8e1d5;
   border-radius: 10px;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease;
 
   &:focus-within {
-    border-color: #e11d62;
+    border-color: #ea580c;
+    background: #ffffff;
   }
 
   ${media.belowSm} {
@@ -123,7 +124,7 @@ export const SearchForm = styled.form`
 
 export const SearchIcon = styled.span`
   display: inline-flex;
-  color: #71717a;
+  color: #8c827a;
   flex: 0 0 auto;
 
   @media (max-width: 420px) {
@@ -139,11 +140,11 @@ export const SearchInput = styled.input`
   background: transparent;
   font-family: ${fontFamily.body};
   font-size: 0.84rem;
-  font-weight: 500;
-  color: #ffffff;
+  font-weight: 600;
+  color: #1c1917;
 
   &::placeholder {
-    color: #71717a;
+    color: #8c827a;
     font-weight: 500;
   }
 `;
@@ -157,7 +158,7 @@ export const SearchSubmit = styled.button`
   flex: 0 0 auto;
   border: none;
   border-radius: 8px;
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease;
@@ -168,7 +169,7 @@ export const SearchSubmit = styled.button`
   }
 
   &:hover {
-    background: #be185d;
+    background: #c2410c;
   }
 
   &:active {
@@ -191,8 +192,8 @@ export const Actions = styled.div`
 export const VendorLink = styled(Link)`
   display: none;
   font-size: ${fontSizes.sm};
-  font-weight: 600;
-  color: #f4f4f5;
+  font-weight: 700;
+  color: #1c1917;
   text-decoration: none;
   white-space: nowrap;
 
@@ -201,7 +202,7 @@ export const VendorLink = styled(Link)`
   }
 
   &:hover {
-    color: #f472b6;
+    color: #ea580c;
   }
 `;
 
@@ -212,8 +213,8 @@ export const VendorButton = styled.button`
   cursor: pointer;
   padding: 0 0.25rem;
   font-size: 0.84rem;
-  font-weight: 600;
-  color: #f4f4f5;
+  font-weight: 700;
+  color: #1c1917;
   white-space: nowrap;
 
   ${media.xl} {
@@ -221,7 +222,7 @@ export const VendorButton = styled.button`
   }
 
   &:hover {
-    color: #f472b6;
+    color: #ea580c;
   }
 `;
 
@@ -249,17 +250,18 @@ export const MenuButton = styled.button`
   justify-content: center;
   min-width: 40px;
   min-height: 40px;
-  border: 1px solid #27272a;
+  border: 1px solid #e8e1d5;
   border-radius: 10px;
-  background: #141418;
-  color: #ffffff;
+  background: #faf7f2;
+  color: #1c1917;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background: #e11d62;
-    border-color: #e11d62;
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #ffffff;
   }
 
   &:active {
@@ -275,13 +277,13 @@ export const IconLink = styled(Link)`
   min-width: 40px;
   min-height: 40px;
   border-radius: ${radii.full};
-  color: #f4f4f5;
+  color: #1c1917;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #f472b6;
+    background: #fff7ed;
+    color: #ea580c;
   }
 
   &:active {
@@ -310,7 +312,7 @@ export const Badge = styled.span`
   align-items: center;
   justify-content: center;
   border-radius: ${radii.full};
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 800;
@@ -322,17 +324,17 @@ export const LoginButton = styled(Link)`
   gap: 0.4rem;
   padding: 0.525rem 1.15rem;
   border-radius: ${radii.full};
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(225, 29, 98, 0.32);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
   transition: transform 0.2s ease, background 0.2s ease;
 
   &:hover {
-    background: #be185d;
+    background: #c2410c;
     color: #ffffff;
     transform: translateY(-1px);
   }
@@ -360,9 +362,9 @@ export const CityGrid = styled.div`
 export const CityOptionBtn = styled.button<{ $active?: boolean }>`
   padding: 0.625rem 0.75rem;
   border-radius: 10px;
-  border: 1px solid ${({ $active }) => ($active ? '#e11d62' : '#e5e7eb')};
-  background: ${({ $active }) => ($active ? '#fdf2f8' : '#ffffff')};
-  color: ${({ $active }) => ($active ? '#be185d' : '#111827')};
+  border: 1px solid ${({ $active }) => ($active ? '#ea580c' : '#e8e1d5')};
+  background: ${({ $active }) => ($active ? '#fff7ed' : '#ffffff')};
+  color: ${({ $active }) => ($active ? '#c2410c' : '#1c1917')};
   font-family: ${fontFamily.body};
   font-size: 0.8125rem;
   font-weight: ${({ $active }) => ($active ? 700 : 600)};
@@ -370,8 +372,8 @@ export const CityOptionBtn = styled.button<{ $active?: boolean }>`
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 
   &:hover {
-    border-color: #e11d62;
-    color: #be185d;
-    background: #fdf2f8;
+    border-color: #ea580c;
+    color: #c2410c;
+    background: #fff7ed;
   }
 `;

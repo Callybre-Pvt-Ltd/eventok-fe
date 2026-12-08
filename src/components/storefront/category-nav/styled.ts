@@ -6,8 +6,7 @@ export const NavBar = styled.nav`
   position: relative;
   width: 100%;
   background: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border-bottom: 1px solid #e8e1d5;
   overflow: visible;
   transition: background 0.25s ease, border-color 0.25s ease;
   z-index: 10;

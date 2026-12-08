@@ -6,7 +6,7 @@ export const Section = styled.section<{ $tint?: boolean; $dark?: boolean }>`
   width: 100%;
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
   background: ${({ $tint, $dark }) =>
-    $dark ? '#09090b' : $tint ? '#fafafa' : '#ffffff'};
+    $dark ? '#1c1917' : $tint ? '#f3ece2' : '#faf7f2'};
   color: var(--color-text);
   transition: background 0.25s ease, color 0.25s ease;
 
@@ -158,7 +158,7 @@ export const TabRow = styled.div`
   align-items: center;
   gap: 1.5rem;
   overflow-x: auto;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e8e1d5;
   margin-bottom: 1.25rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -173,10 +173,10 @@ export const TabItem = styled.button<{ $active: boolean }>`
   padding: 0.625rem 0.125rem;
   border: none;
   border-bottom: 2px solid
-    ${({ $active }) => ($active ? '#e11d62' : 'transparent')};
+    ${({ $active }) => ($active ? '#ea580c' : 'transparent')};
   border-radius: 0;
   background: transparent;
-  color: ${({ $active }) => ($active ? '#be185d' : '#4b5563')};
+  color: ${({ $active }) => ($active ? '#c2410c' : '#57534e')};
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
   font-weight: ${({ $active }) => ($active ? 700 : 600)};
@@ -185,6 +185,6 @@ export const TabItem = styled.button<{ $active: boolean }>`
   transition: color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    color: ${({ $active }) => ($active ? '#be185d' : '#111827')};
+    color: ${({ $active }) => ($active ? '#c2410c' : '#1c1917')};
   }
 `;

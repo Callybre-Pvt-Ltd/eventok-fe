@@ -90,7 +90,7 @@ export const SidebarEyebrow = styled.span<{ $collapsed: boolean }>`
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f472b6;
+  color: #ea580c;
   white-space: nowrap;
   opacity: ${({ $collapsed }) => ($collapsed ? 0 : 1)};
   height: ${({ $collapsed }) => ($collapsed ? 0 : 'auto')};
@@ -115,7 +115,7 @@ export const SidebarLogo = styled(Link)<{ $palette: ThemePalette }>`
   line-height: 1.1;
 
   span {
-    color: #e11d62;
+    color: #ea580c;
   }
 `;
 
@@ -135,8 +135,8 @@ export const CollapseBtn = styled.button<{ $palette: ThemePalette }>`
 
   &:hover {
     color: ${brandColors.white};
-    border-color: #e11d62;
-    background: rgba(225, 29, 98, 0.15);
+    border-color: #ea580c;
+    background: rgba(234, 88, 12, 0.15);
   }
 
   ${media.belowLg} {
@@ -169,14 +169,14 @@ export const NavItem = styled(Link)<{
   text-decoration: none;
   color: ${({ $active }) =>
     $active ? '#ffffff' : 'rgba(255, 255, 255, 0.72)'};
-  background: ${({ $active }) => ($active ? '#e11d62' : 'transparent')};
+  background: ${({ $active }) => ($active ? '#ea580c' : 'transparent')};
   font-size: ${fontSizes.sm};
   font-weight: ${({ $active }) => ($active ? 600 : 500)};
   transition: background 0.18s ease, color 0.18s ease;
 
   &:hover {
     background: ${({ $active }) =>
-      $active ? '#e11d62' : 'rgba(255, 255, 255, 0.08)'};
+      $active ? '#ea580c' : 'rgba(255, 255, 255, 0.08)'};
     color: #ffffff;
   }
 `;
@@ -209,9 +209,9 @@ export const BackToSiteLink = styled(Link)<{ $palette: ThemePalette }>`
   width: 100%;
   margin-bottom: 0.5rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid rgba(225, 29, 98, 0.35);
+  border: 1px solid rgba(234, 88, 12, 0.35);
   border-radius: ${radii.md};
-  background: rgba(225, 29, 98, 0.12);
+  background: rgba(234, 88, 12, 0.12);
   color: ${brandColors.white};
   font-size: ${fontSizes.sm};
   font-weight: 600;
@@ -221,8 +221,8 @@ export const BackToSiteLink = styled(Link)<{ $palette: ThemePalette }>`
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(225, 29, 98, 0.22);
-    border-color: #e11d62;
+    background: rgba(234, 88, 12, 0.22);
+    border-color: #ea580c;
   }
 `;
 
@@ -242,8 +242,8 @@ export const LogoutBtn = styled.button<{ $palette: ThemePalette }>`
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(225, 29, 98, 0.15);
-    border-color: rgba(225, 29, 98, 0.4);
+    background: rgba(234, 88, 12, 0.15);
+    border-color: rgba(234, 88, 12, 0.4);
     color: ${brandColors.white};
   }
 `;

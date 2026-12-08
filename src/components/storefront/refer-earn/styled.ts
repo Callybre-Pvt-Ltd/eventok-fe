@@ -7,12 +7,12 @@ export const Panel = styled.div`
   align-items: center;
   padding: 2rem 1.25rem;
   border-radius: 20px;
-  border: 1px solid #fce7f3;
-  background: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 55%, #fce7f3 100%);
-  color: #111827;
+  border: 1px solid #fed7aa;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 55%, #ffedd5 100%);
+  color: #1c1917;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.14);
+  box-shadow: 0 10px 30px -10px rgba(234, 88, 12, 0.12);
 
   & > * {
     min-width: 0;
@@ -44,12 +44,12 @@ export const Pill = styled.span`
   padding: 0.25rem 0.75rem;
   border-radius: ${radii.full};
   background: #ffffff;
-  color: #6366f1;
+  color: #c2410c;
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  border: 1px solid #e0e7ff;
+  border: 1px solid #fed7aa;
 `;
 
 export const Title = styled.h2`
@@ -57,17 +57,17 @@ export const Title = styled.h2`
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 800;
   line-height: 1.15;
-  color: #111827;
+  color: #1c1917;
 
   span {
-    color: #4f46e5;
+    color: #ea580c;
   }
 `;
 
 export const Text = styled.p`
   font-size: ${fontSizes.sm};
   font-weight: 500;
-  color: #4b5563;
+  color: #57534e;
   line-height: 1.55;
   max-width: 34rem;
 `;
@@ -79,7 +79,7 @@ export const Chips = styled.div`
   margin-top: 0.25rem;
 `;
 
-export const Chip = styled.span<{ $variant?: 'indigo' | 'rose' }>`
+export const Chip = styled.span<{ $variant?: 'orange' | 'green' }>`
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -88,10 +88,10 @@ export const Chip = styled.span<{ $variant?: 'indigo' | 'rose' }>`
   font-size: 0.75rem;
   font-weight: 700;
   background: ${({ $variant }) =>
-    $variant === 'rose' ? '#fdf2f8' : '#eef2ff'};
-  color: ${({ $variant }) => ($variant === 'rose' ? '#be185d' : '#4338ca')};
+    $variant === 'green' ? '#f0fdf4' : '#fff7ed'};
+  color: ${({ $variant }) => ($variant === 'green' ? '#15803d' : '#c2410c')};
   border: 1px solid
-    ${({ $variant }) => ($variant === 'rose' ? '#fbcfe8' : '#c7d2fe')};
+    ${({ $variant }) => ($variant === 'green' ? '#bbf7d0' : '#fed7aa')};
 `;
 
 export const CodeCard = styled.div`
@@ -102,9 +102,9 @@ export const CodeCard = styled.div`
   position: relative;
   z-index: 2;
   background: #ffffff;
-  color: #111827;
-  border: 1px solid #eef2ff;
-  box-shadow: 0 12px 32px -8px rgba(79, 70, 229, 0.14);
+  color: #1c1917;
+  border: 1px solid #e8e1d5;
+  box-shadow: 0 12px 32px -8px rgba(28, 25, 23, 0.08);
 `;
 
 export const Label = styled.span`
@@ -112,7 +112,7 @@ export const Label = styled.span`
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: #8c827a;
 `;
 
 export const CodeRow = styled.div`
@@ -126,9 +126,9 @@ export const CodeValue = styled.span`
   min-width: 0;
   padding: 0.6rem 0.85rem;
   border-radius: 10px;
-  border: 1.5px dashed #a5b4fc;
-  background: #eef2ff;
-  color: #4338ca;
+  border: 1.5px dashed #fb923c;
+  background: #fff7ed;
+  color: #c2410c;
   font-size: ${fontSizes.sm};
   font-weight: 800;
   font-family: monospace;
@@ -143,7 +143,7 @@ export const CopyButton = styled.button`
   padding: 0.6rem 1rem;
   border: none;
   border-radius: 10px;
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -151,7 +151,7 @@ export const CopyButton = styled.button`
   transition: background 0.18s ease, transform 0.15s ease;
 
   &:hover {
-    background: #be185d;
+    background: #c2410c;
     transform: translateY(-1px);
   }
 `;
@@ -171,16 +171,17 @@ export const Input = styled.input`
   min-width: 0;
   padding: 0.675rem 0.875rem;
   border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-  color: #111827;
+  border: 1px solid #e8e1d5;
+  background: #faf7f2;
+  color: #1c1917;
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
   font-weight: 600;
   outline: none;
 
   &:focus {
-    border-color: #6366f1;
+    border-color: #ea580c;
+    background: #ffffff;
   }
 `;
 
@@ -192,12 +193,12 @@ export const ReferButton = styled.button`
   padding: 0.675rem 1.15rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
   color: #ffffff;
   font-size: ${fontSizes.sm};
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.38);
+  box-shadow: 0 6px 18px -4px rgba(234, 88, 12, 0.35);
   transition: filter 0.18s ease, transform 0.15s ease;
 
   &:hover {
@@ -210,5 +211,5 @@ export const Helper = styled.p`
   margin: 0;
   text-align: center;
   font-size: 0.6875rem;
-  color: #6b7280;
+  color: #8c827a;
 `;

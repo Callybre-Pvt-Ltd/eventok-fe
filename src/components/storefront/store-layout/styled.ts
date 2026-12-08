@@ -28,11 +28,11 @@ export const VisualizeFab = styled(Link)`
   gap: 0.6rem;
   padding: 0.55rem 0.95rem 0.55rem 0.6rem;
   border-radius: 14px;
-  background: #09090b;
+  background: #1c1917;
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   text-decoration: none;
-  box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px -4px rgba(28, 25, 23, 0.35);
   transition: transform 0.2s ease, border-color 0.2s ease;
 
   ${media.lg} {
@@ -41,7 +41,7 @@ export const VisualizeFab = styled(Link)`
 
   &:hover {
     transform: translateY(-2px);
-    border-color: #e11d62;
+    border-color: #ea580c;
     color: #ffffff;
   }
 `;
@@ -50,8 +50,8 @@ export const FabIconBox = styled.span`
   width: 2rem;
   height: 2rem;
   border-radius: 8px;
-  background: #ffffff;
-  color: #09090b;
+  background: #ea580c;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
