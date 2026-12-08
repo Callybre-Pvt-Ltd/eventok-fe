@@ -36,11 +36,11 @@ export function ReferEarn() {
             </Title>
             <Text>{t('storefront.referCopy')}</Text>
             <Chips>
-              <Chip $variant="indigo">
+              <Chip $variant="orange">
                 <Gift size={12} />
                 {t('storefront.referChipReward')}
               </Chip>
-              <Chip $variant="rose">
+              <Chip $variant="green">
                 <Check size={12} />
                 {t('storefront.referChipCondition')}
               </Chip>

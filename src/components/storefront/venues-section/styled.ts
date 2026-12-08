@@ -9,9 +9,9 @@ export const BannerWrap = styled.div`
   align-items: center;
   padding: 1.5rem 1.25rem;
   border-radius: 18px;
-  background: linear-gradient(95deg, #2d1422 0%, #441930 58%, #22101b 100%);
-  border: 1px solid rgba(244, 114, 182, 0.22);
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.2);
+  background: linear-gradient(95deg, #1c1917 0%, #292524 58%, #1c1917 100%);
+  border: 1px solid #44403c;
+  box-shadow: 0 8px 24px -8px rgba(28, 25, 23, 0.22);
 
   ${media.md} {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
@@ -29,7 +29,7 @@ export const BannerEyebrow = styled.span`
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #e5e7eb;
+  color: #fed7aa;
 `;
 
 export const BannerTitle = styled.h2`
@@ -41,7 +41,7 @@ export const BannerTitle = styled.h2`
   color: #ffffff;
 
   span {
-    color: #f472b6;
+    color: #fb923c;
   }
 `;
 
@@ -59,7 +59,7 @@ export const BannerCta = styled.a`
   &:hover {
     opacity: 0.92;
     transform: translateX(2px);
-    color: #fbcfe8;
+    color: #fed7aa;
   }
 `;
 
@@ -71,7 +71,7 @@ export const BannerCtaIcon = styled.span`
   height: 1.4rem;
   border-radius: ${radii.full};
   background: #ffffff;
-  color: #2d1422;
+  color: #1c1917;
 `;
 
 export const BannerMediaWrap = styled.div`
@@ -116,7 +116,7 @@ export const VenueGrid = styled.div`
 
 export const VenueCard = styled.article`
   border-radius: 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e8e1d5;
   background: #ffffff;
   overflow: hidden;
   display: flex;
@@ -124,7 +124,7 @@ export const VenueCard = styled.article`
   transition: transform 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    border-color: #e11d62;
+    border-color: #ea580c;
     transform: translateY(-2px);
   }
 `;
@@ -146,7 +146,7 @@ export const VenueBody = styled.div`
 export const VenueName = styled.h3`
   font-size: ${fontSizes.md};
   font-weight: 700;
-  color: #111827;
+  color: #1c1917;
   line-height: 1.35;
 `;
 
@@ -156,7 +156,7 @@ export const VenueMeta = styled.span`
   gap: 0.35rem;
   font-size: ${fontSizes.xs};
   font-weight: 500;
-  color: #4b5563;
+  color: #57534e;
 `;
 
 export const VenueTag = styled.span`
@@ -164,8 +164,8 @@ export const VenueTag = styled.span`
   align-self: flex-start;
   padding: 0.2rem 0.6rem;
   border-radius: ${radii.full};
-  background: #fdf2f8;
-  color: #be185d;
+  background: #fff7ed;
+  color: #c2410c;
   font-size: 0.7rem;
   font-weight: 700;
 `;
@@ -182,26 +182,26 @@ export const VenueFoot = styled.div`
 export const VenuePrice = styled.span`
   font-size: ${fontSizes.md};
   font-weight: 800;
-  color: #e11d62;
+  color: #ea580c;
 `;
 
 export const VenueUnit = styled.span`
   font-size: ${fontSizes.xs};
-  color: #6b7280;
+  color: #8c827a;
   margin-left: 0.2rem;
 `;
 
 export const VenueButton = styled.a`
   padding: 0.42rem 0.9rem;
   border-radius: ${radii.full};
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
 
   &:hover {
-    background: #be185d;
+    background: #c2410c;
     color: #ffffff;
   }
 `;

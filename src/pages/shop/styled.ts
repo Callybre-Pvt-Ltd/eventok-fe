@@ -119,7 +119,7 @@ export const MobileFilterBtn = styled.button<{ $active?: boolean }>`
     ${({ $active }) =>
       $active ? 'var(--color-primary)' : 'var(--color-border)'};
   background: ${({ $active }) =>
-    $active ? 'rgba(225, 29, 98, 0.1)' : 'var(--color-bg-alt)'};
+    $active ? 'rgba(234, 88, 12, 0.1)' : 'var(--color-bg-alt)'};
   color: ${({ $active }) =>
     $active ? 'var(--color-primary)' : 'var(--color-text)'};
   font-family: ${fontFamily.body};
@@ -200,7 +200,7 @@ export const FilterPill = styled.button<{ $active?: boolean }>`
   white-space: nowrap;
   box-shadow: ${({ $active }) =>
     $active
-      ? '0 4px 12px -2px rgba(225, 29, 98, 0.32)'
+      ? '0 4px 12px -2px rgba(234, 88, 12, 0.32)'
       : '0 1px 2px rgba(0, 0, 0, 0.03)'};
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -302,7 +302,7 @@ export const ShopSearchInput = styled.input`
 
   &:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(225, 29, 98, 0.14);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
   }
 `;
 
@@ -375,8 +375,8 @@ export const FilterChip = styled.button`
   gap: 0.4rem;
   padding: 0.35rem 0.75rem;
   border-radius: ${radii.full};
-  background: rgba(225, 29, 98, 0.08);
-  border: 1px solid rgba(225, 29, 98, 0.24);
+  background: rgba(234, 88, 12, 0.08);
+  border: 1px solid rgba(234, 88, 12, 0.24);
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.xs};
   font-weight: 700;
@@ -385,7 +385,7 @@ export const FilterChip = styled.button`
   transition: background 0.15s ease, transform 0.12s ease;
 
   &:hover {
-    background: rgba(225, 29, 98, 0.14);
+    background: rgba(234, 88, 12, 0.14);
   }
 
   &:active {
@@ -424,7 +424,7 @@ export const UpdatingTrack = styled.div<{ $active: boolean }>`
   border-radius: ${radii.full};
   overflow: hidden;
   background: ${({ $active }) =>
-    $active ? 'rgba(225, 29, 98, 0.15)' : 'transparent'};
+    $active ? 'rgba(234, 88, 12, 0.15)' : 'transparent'};
   transition: background 0.2s ease;
 `;
 
@@ -494,7 +494,7 @@ export const EmptyAction = styled.button`
   transition: background 0.18s ease, transform 0.12s ease;
 
   &:hover {
-    background: var(--color-primary-hover, #be185d);
+    background: var(--color-primary-hover, #c2410c);
   }
 
   &:active {
@@ -663,11 +663,11 @@ export const SheetApply = styled.button`
   font-size: ${fontSizes.sm};
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 14px -2px rgba(225, 29, 98, 0.35);
+  box-shadow: 0 4px 14px -2px rgba(234, 88, 12, 0.35);
   transition: background 0.18s ease, transform 0.15s ease;
 
   &:hover {
-    background: var(--color-primary-hover, #be185d);
+    background: var(--color-primary-hover, #c2410c);
   }
 
   &:active {

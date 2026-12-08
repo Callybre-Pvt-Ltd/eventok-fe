@@ -9,14 +9,14 @@ export const Card = styled.article<{ $width?: string }>`
   height: 100%;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #e8e1d5;
   background: #ffffff;
   padding: 0.5rem;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: #fbcfe8;
-    box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+    border-color: #ea580c;
+    box-shadow: 0 8px 24px -6px rgba(28, 25, 23, 0.08);
     transform: translateY(-2px);
   }
 `;
@@ -28,7 +28,7 @@ export const Media = styled(Link)`
   border-radius: 12px;
   aspect-ratio: 1 / 0.9;
   overflow: hidden;
-  background: #f8fafc;
+  background: #f3ece2;
 `;
 
 export const Image = styled.img`
@@ -48,7 +48,7 @@ export const EmptyMedia = styled.div`
   place-items: center;
   width: 100%;
   height: 100%;
-  background: #f8fafc;
+  background: #f3ece2;
   color: var(--color-text-secondary);
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
@@ -66,9 +66,9 @@ export const NewChip = styled.span`
   flex-shrink: 0;
   padding: 0.175rem 0.45rem;
   border-radius: 6px;
-  background: #ecfdf5;
-  border: 1px solid #d1fae5;
-  color: #059669;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
   font-family: ${fontFamily.body};
   font-size: 0.6875rem;
   font-weight: 700;
@@ -91,13 +91,13 @@ export const WishButton = styled.button<{ $active: boolean }>`
   border-radius: ${radii.full};
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
-  color: ${({ $active }) => ($active ? '#e11d62' : '#374151')};
+  color: ${({ $active }) => ($active ? '#ea580c' : '#57534e')};
   cursor: pointer;
   opacity: ${({ $active }) => ($active ? 1 : 0.86)};
   transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 
   &:hover {
-    color: #e11d62;
+    color: #ea580c;
     opacity: 1;
     transform: scale(1.08);
   }
@@ -131,14 +131,14 @@ export const TitleLink = styled(Link)`
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.35;
-  color: #111827;
+  color: #1c1917;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 
   &:hover {
-    color: #e11d62;
+    color: #ea580c;
   }
 `;
 
@@ -163,25 +163,25 @@ export const Price = styled.span`
   font-family: ${fontFamily.display};
   font-size: 0.95rem;
   font-weight: 800;
-  color: #e11d62;
+  color: #ea580c;
 `;
 
 export const OnwardsLabel = styled.span`
   font-size: 0.6875rem;
   font-weight: 500;
-  color: #6b7280;
+  color: #57534e;
 `;
 
 export const RatingText = styled.span`
   font-size: ${fontSizes.xs};
   font-weight: 700;
-  color: #059669;
+  color: #16a34a;
 `;
 
 export const InclusionHint = styled.span`
   font-size: 0.7rem;
   font-weight: 600;
-  color: #6b7280;
+  color: #57534e;
 `;
 
 export const Strike = styled.span`
@@ -207,8 +207,8 @@ export const SaveText = styled.span`
 export const OffChip = styled.span`
   padding: 0.1875rem 0.5rem;
   border-radius: ${radii.full};
-  background: #ecfdf5;
-  color: #059669;
+  background: #f0fdf4;
+  color: #16a34a;
   font-size: ${fontSizes.xs};
   font-weight: 800;
 `;
@@ -222,18 +222,18 @@ export const BookButton = styled(Link)`
   padding: 0.425rem 0.9rem;
   min-height: 36px;
   border-radius: ${radii.full};
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-family: ${fontFamily.body};
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(225, 29, 98, 0.25);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
   transition: background 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: #be185d;
+    background: #c2410c;
     color: #ffffff;
     transform: translateY(-1px);
   }

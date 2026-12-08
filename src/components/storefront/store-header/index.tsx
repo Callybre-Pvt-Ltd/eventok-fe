@@ -92,21 +92,16 @@ export function StoreHeader() {
     <HeaderRoot>
       <MainBarOuter>
         <MainBar>
-          <BrandLogo
-            size={28}
-            color="#FFFFFF"
-            accentColor="#F43F5E"
-            to={ROUTES.HOME}
-          />
+          <BrandLogo size={28} accentColor="#ea580c" to={ROUTES.HOME} />
 
           <LocationChip
             type="button"
             onClick={header.openLocation}
             aria-label={t('storefront.setLocation')}
           >
-            <MapPin size={14} color="#E11D62" />
+            <MapPin size={14} color="#EA580C" />
             <span>{header.city || 'Set location'}</span>
-            <ChevronDown size={13} color="#A1A1AA" />
+            <ChevronDown size={13} color="#8C827A" />
           </LocationChip>
 
           <SearchForm onSubmit={header.submit} role="search">

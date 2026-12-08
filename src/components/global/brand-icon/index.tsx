@@ -32,20 +32,7 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
       }}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient
-          id="eventok-icon-grad"
-          x1="0"
-          y1="0"
-          x2="48"
-          y2="48"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#F97316" />
-          <stop offset="100%" stopColor="#E11D62" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="12" fill="url(#eventok-icon-grad)" />
+      <rect width="48" height="48" rx="12" fill="#EA580C" />
       {variant === 'favicon' ? (
         <>
           <path

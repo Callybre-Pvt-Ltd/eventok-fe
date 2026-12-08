@@ -4,7 +4,7 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export const ShowcaseSection = styled.section`
   width: 100%;
-  background: #ffffff;
+  background: var(--color-bg);
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
 
   ${media.lg} {
@@ -47,13 +47,13 @@ export const Eyebrow = styled.span`
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #e11d62;
+  color: #ea580c;
 
   &::before {
     content: '';
     width: 1.5rem;
     height: 2px;
-    background: #e11d62;
+    background: #ea580c;
     border-radius: 2px;
   }
 `;
@@ -64,7 +64,7 @@ export const Title = styled.h2`
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  color: #111827;
+  color: #1c1917;
 `;
 
 export const GridHeaderMeta = styled.div`
@@ -76,7 +76,7 @@ export const GridHeaderMeta = styled.div`
 export const ChooseLabel = styled.span`
   font-size: 0.72rem;
   font-weight: 600;
-  color: #6b7280;
+  color: #57534e;
 `;
 
 export const MiniTileGrid = styled.div`
@@ -96,17 +96,17 @@ export const MiniTileCard = styled(Link)`
   gap: 0.4rem;
   padding: 0.45rem;
   border-radius: 12px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #e8e1d5;
   background: #ffffff;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
   transition: transform 0.18s ease, border-color 0.18s ease,
     box-shadow 0.18s ease;
 
   &:hover {
     transform: translateY(-2px);
-    border-color: #fbcfe8;
-    box-shadow: 0 8px 18px -4px rgba(225, 29, 98, 0.12);
+    border-color: #ea580c;
+    box-shadow: 0 8px 18px -4px rgba(234, 88, 12, 0.14);
   }
 `;
 
@@ -115,14 +115,14 @@ export const MiniThumb = styled.img`
   aspect-ratio: 1;
   border-radius: 8px;
   object-fit: cover;
-  background: #f8fafc;
+  background: #f3ece2;
 `;
 
 export const MiniLabel = styled.span`
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.25;
-  color: #111827;
+  color: #1c1917;
   text-align: center;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -148,8 +148,8 @@ export const StoryTile = styled(Link)`
   border-radius: 18px;
   overflow: hidden;
   text-decoration: none;
-  background: #09090b;
-  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.16);
+  background: #1c1917;
+  box-shadow: 0 6px 20px -6px rgba(28, 25, 23, 0.16);
   transition: transform 0.22s ease;
 
   ${media.lg} {
@@ -179,8 +179,8 @@ export const StoryScrim = styled.div`
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(9, 9, 11, 0.04) 20%,
-    rgba(9, 9, 11, 0.78) 100%
+    rgba(28, 25, 23, 0.04) 20%,
+    rgba(28, 25, 23, 0.78) 100%
   );
 `;
 
@@ -235,7 +235,7 @@ export const StoryCircleBtn = styled.span<{ $accent?: boolean }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: ${({ $accent }) => ($accent ? '#e11d62' : '#ffffff')};
-  color: ${({ $accent }) => ($accent ? '#ffffff' : '#111827')};
+  background: ${({ $accent }) => ($accent ? '#ea580c' : '#ffffff')};
+  color: ${({ $accent }) => ($accent ? '#ffffff' : '#1c1917')};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 `;

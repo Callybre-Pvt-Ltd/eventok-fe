@@ -3,29 +3,29 @@ import { brandColors } from './brand';
 const { success500, success50, warning500, danger500 } = brandColors;
 
 export const lightPalette = {
-  // Vibrant Magenta-Pink primary action (matching EventDhara aesthetic)
-  primary: '#E11D62',
-  primaryLight: '#FDF2F8',
-  primaryDark: '#BE185D',
-  accentBlue: '#6366F1',
-  accentPink: '#FBCFE8',
-  accentOrange: '#F97316',
-  accentSoft: '#EEF2FF',
-  // Crisp Pure White canvas & Slate neutrals
+  // Vibrant Celebration Orange primary action
+  primary: '#EA580C',
+  primaryLight: '#FFF7ED',
+  primaryDark: '#C2410C',
+  accentBlue: '#0284C7',
+  accentPink: '#FED7AA',
+  accentOrange: '#EA580C',
+  accentSoft: '#FFF7ED',
+  // Warm Ivory, Cream & Soft Sandstone surfaces
   surface: '#FFFFFF',
-  surfaceElevated: '#FFFFFF',
-  background: '#FFFFFF',
-  backgroundAlt: '#F8FAFC',
-  backgroundTint: '#FDF2F8',
-  ink: '#09090B',
-  inkElevated: '#18181B',
-  hero: '#FFF7ED',
+  surfaceElevated: '#FFFDFB',
+  background: '#FAF7F2',
+  backgroundAlt: '#F3ECE2',
+  backgroundTint: '#FFF3E6',
+  ink: '#1C1917',
+  inkElevated: '#292524',
+  hero: '#1C1917',
   onInk: '#FFFFFF',
-  onInkMuted: 'rgba(255, 255, 255, 0.78)',
-  // High contrast neutral ink
-  text: '#111827',
-  textSecondary: '#4B5563',
-  textMuted: '#6B7280',
+  onInkMuted: 'rgba(255, 255, 255, 0.85)',
+  // High contrast Rich Warm Charcoal text
+  text: '#1C1917',
+  textSecondary: '#57534E',
+  textMuted: '#8C827A',
   textOnPrimary: '#FFFFFF',
   // Semantics
   success: success500,
@@ -34,16 +34,16 @@ export const lightPalette = {
   error: danger500,
   info: '#0284C7',
   infoSoft: '#F0F9FF',
-  // Hairline slate borders & soft elevation
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  overlay: 'rgba(9, 9, 11, 0.6)',
-  glass: 'rgba(255, 255, 255, 0.96)',
-  shadow: 'rgba(15, 23, 42, 0.06)',
-  shadowStrong: 'rgba(15, 23, 42, 0.12)',
+  // Refined warm subtle borders & natural warm shadows
+  border: '#E8E1D5',
+  borderLight: '#F2ECE1',
+  overlay: 'rgba(28, 25, 23, 0.6)',
+  glass: 'rgba(255, 253, 250, 0.95)',
+  shadow: 'rgba(28, 25, 23, 0.06)',
+  shadowStrong: 'rgba(28, 25, 23, 0.12)',
   gradientHero:
-    'linear-gradient(115deg, #FFF1F5 0%, #FFF7ED 52%, #FCE7F3 100%)',
-  gradientPrimary: 'linear-gradient(90deg, #F97316 0%, #E11D62 100%)',
+    'linear-gradient(115deg, #FFFDF9 0%, #FFF7ED 52%, #FFEDD5 100%)',
+  gradientPrimary: 'linear-gradient(90deg, #F97316 0%, #EA580C 100%)',
   gradientCard: '#FFFFFF',
 } as const;
 

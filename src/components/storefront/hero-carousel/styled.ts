@@ -4,7 +4,7 @@ import { fontFamily, media, radii } from '@/theme';
 
 export const HeroSection = styled.section`
   width: 100%;
-  background: #ffffff;
+  background: var(--color-bg);
   padding: 1rem clamp(0.75rem, 3vw, 2.5rem) 0.5rem;
 
   ${media.lg} {
@@ -35,10 +35,10 @@ export const HeroWrap = styled.div`
   width: 100%;
   min-height: 270px;
   border-radius: 20px;
-  border: 1px solid #fce7f3;
+  border: 1px solid #e8e1d5;
   overflow: hidden;
-  background: linear-gradient(115deg, #fff5f8 0%, #fff7ed 55%, #fce7f3 100%);
-  box-shadow: 0 8px 24px -8px rgba(225, 29, 98, 0.12);
+  background: linear-gradient(115deg, #fffdf9 0%, #fff7ed 55%, #ffedd5 100%);
+  box-shadow: 0 8px 24px -8px rgba(28, 25, 23, 0.08);
   display: flex;
   align-items: center;
 
@@ -80,19 +80,19 @@ export const Scrim = styled.div`
   z-index: 1;
   background: linear-gradient(
     90deg,
-    rgba(255, 245, 248, 0.96) 0%,
-    rgba(255, 237, 229, 0.92) 55%,
-    rgba(255, 241, 245, 0.48) 100%
+    rgba(255, 253, 249, 0.96) 0%,
+    rgba(255, 247, 237, 0.92) 55%,
+    rgba(255, 247, 237, 0.45) 100%
   );
 
   ${media.md} {
     background: linear-gradient(
       92deg,
-      #fff5f8 0%,
-      #ffe8df 34%,
-      rgba(255, 241, 245, 0.9) 52%,
-      rgba(255, 241, 245, 0.2) 76%,
-      rgba(255, 241, 245, 0.04) 100%
+      #fffdf9 0%,
+      #fff7ed 34%,
+      rgba(255, 247, 237, 0.9) 52%,
+      rgba(255, 247, 237, 0.2) 76%,
+      rgba(255, 247, 237, 0.04) 100%
     );
   }
 `;
@@ -114,13 +114,13 @@ export const Eyebrow = styled.span`
   padding: 0.2rem 0.65rem;
   margin-bottom: 0.25rem;
   border-radius: ${radii.full};
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #fbcfe8;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #fed7aa;
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #be185d;
+  color: #c2410c;
 `;
 
 export const Title = styled.h1`
@@ -130,12 +130,12 @@ export const Title = styled.h1`
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.025em;
-  color: #111827;
+  color: #1c1917;
 `;
 
 export const Accent = styled.span`
   display: block;
-  color: #e11d62;
+  color: #ea580c;
   font-family: ${fontFamily.display};
   font-size: clamp(1.65rem, 3.3vw, 2.6rem);
   font-weight: 900;
@@ -147,7 +147,7 @@ export const Subtitle = styled.p`
   max-width: 24rem;
   font-size: clamp(0.84rem, 1.25vw, 0.98rem);
   line-height: 1.5;
-  color: #374151;
+  color: #57534e;
   font-weight: 600;
 `;
 
@@ -165,12 +165,12 @@ export const PrimaryCta = styled(Link)`
   gap: 0.55rem;
   padding: 0.675rem 1.45rem;
   border-radius: ${radii.full};
-  background: linear-gradient(90deg, #f97316 0%, #e11d62 100%);
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 8px 20px -4px rgba(225, 29, 98, 0.38);
+  box-shadow: 0 8px 20px -4px rgba(234, 88, 12, 0.35);
   transition: transform 0.2s ease, filter 0.2s ease;
 
   &:hover {
@@ -202,7 +202,7 @@ export const Dot = styled.button<{ $active: boolean }>`
   border: none;
   border-radius: ${radii.full};
   background: ${({ $active }) =>
-    $active ? '#e11d62' : 'rgba(17, 24, 39, 0.22)'};
+    $active ? '#ea580c' : 'rgba(28, 25, 23, 0.22)'};
   cursor: pointer;
   transition: all 0.25s ease;
 `;
@@ -228,15 +228,15 @@ export const Arrow = styled.button`
   width: 2.15rem;
   height: 2.15rem;
   border-radius: ${radii.full};
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e5e7eb;
-  color: #111827;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e8e1d5;
+  color: #1c1917;
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    background: #e11d62;
-    border-color: #e11d62;
+    background: #ea580c;
+    border-color: #ea580c;
     color: #ffffff;
   }
 `;
@@ -266,16 +266,16 @@ export const OfferCard = styled(Link)`
   gap: 0.65rem;
   padding: 1.125rem;
   border-radius: 18px;
-  border: 1px solid #fecdd3;
-  background: linear-gradient(135deg, #fffbf2 0%, #fff1f2 100%);
+  border: 1px solid #fed7aa;
+  background: linear-gradient(135deg, #fffdf9 0%, #fff7ed 100%);
   text-align: center;
   text-decoration: none;
-  box-shadow: 0 4px 16px -4px rgba(225, 29, 98, 0.08);
+  box-shadow: 0 4px 16px -4px rgba(234, 88, 12, 0.08);
   transition: transform 0.2s ease, border-color 0.2s ease;
 
   &:hover {
     transform: translateY(-2px);
-    border-color: #f472b6;
+    border-color: #ea580c;
   }
 `;
 
@@ -283,8 +283,8 @@ export const OfferChip = styled.span`
   padding: 0.22rem 0.85rem;
   border-radius: ${radii.full};
   background: #ffffff;
-  border: 1px solid #fecdd3;
-  color: #9f1239;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
   font-size: 0.72rem;
   font-weight: 800;
 `;
@@ -294,10 +294,10 @@ export const OfferRibbon = styled.div`
   max-width: 19rem;
   padding: 0.55rem 0.9rem;
   border-radius: 12px;
-  background: linear-gradient(90deg, #9f1239 0%, #e11d62 100%);
-  border: 2px solid #fbbf24;
+  background: linear-gradient(90deg, #c2410c 0%, #ea580c 100%);
+  border: 2px solid #f59e0b;
   color: #ffffff;
-  box-shadow: 0 6px 16px -4px rgba(159, 18, 57, 0.3);
+  box-shadow: 0 6px 16px -4px rgba(194, 65, 12, 0.28);
 `;
 
 export const OfferHeadline = styled.div`
@@ -305,7 +305,7 @@ export const OfferHeadline = styled.div`
   font-size: clamp(1.15rem, 2vw, 1.4rem);
   font-weight: 900;
   line-height: 1.15;
-  color: #fde047;
+  color: #fef08a;
 `;
 
 export const OfferSub = styled.div`
@@ -321,11 +321,11 @@ export const OfferCtaPill = styled.span`
   gap: 0.4rem;
   padding: 0.42rem 1.05rem;
   border-radius: ${radii.full};
-  background: linear-gradient(90deg, #f97316 0%, #e11d62 100%);
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(225, 29, 98, 0.28);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
 `;
 
 export const QuickPlannerCard = styled.div`
@@ -335,9 +335,9 @@ export const QuickPlannerCard = styled.div`
   gap: 0.65rem;
   padding: 1rem;
   border-radius: 18px;
-  border: 1px solid #fde2e4;
-  background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
-  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+  border: 1px solid #e8e1d5;
+  background: #ffffff;
+  box-shadow: 0 4px 16px -4px rgba(28, 25, 23, 0.05);
 `;
 
 export const QuickHead = styled.div`
@@ -353,14 +353,14 @@ export const QuickTitle = styled.div`
   font-family: ${fontFamily.display};
   font-size: 1.02rem;
   font-weight: 800;
-  color: #111827;
+  color: #1c1917;
 `;
 
 export const QuickBadge = styled.span`
   display: inline-block;
   padding: 0.1rem 0.55rem;
   border-radius: 6px;
-  background: #e11d62;
+  background: #ea580c;
   color: #ffffff;
   font-style: italic;
   font-weight: 800;
@@ -370,7 +370,7 @@ export const QuickSub = styled.p`
   margin-top: 0.15rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  color: #6b7280;
+  color: #57534e;
 `;
 
 export const QuickGrid = styled.div`
@@ -384,16 +384,16 @@ export const QuickTile = styled(Link)`
   flex-direction: column;
   align-items: center;
   border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #f3f4f6;
+  background: #faf7f2;
+  border: 1px solid #e8e1d5;
   padding: 0.25rem;
   text-decoration: none;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.04);
   transition: transform 0.18s ease, border-color 0.18s ease;
 
   &:hover {
     transform: translateY(-2px);
-    border-color: #f472b6;
+    border-color: #ea580c;
   }
 
   img {
@@ -407,7 +407,7 @@ export const QuickTile = styled(Link)`
     margin-top: 0.25rem;
     font-size: 0.65rem;
     font-weight: 700;
-    color: #111827;
+    color: #1c1917;
     text-align: center;
     line-height: 1.2;
     white-space: nowrap;

@@ -403,7 +403,7 @@ export const StickyBookButton = styled.button`
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(225, 29, 98, 0.25);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
   transition: transform 0.15s ease, opacity 0.15s ease;
 
   &:hover {
