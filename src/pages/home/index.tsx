@@ -1,7 +1,6 @@
 import { CategoryTiles } from '@/components/storefront/category-tiles';
 import { FeaturedShowcase } from '@/components/storefront/featured-showcase';
 import { HeroCarousel } from '@/components/storefront/hero-carousel';
-import { ReferEarn } from '@/components/storefront/refer-earn';
 import { ServiceRail } from '@/components/storefront/service-rail';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { VenuesSection } from '@/components/storefront/venues-section';
@@ -28,9 +27,6 @@ export default function HomePage() {
 
         {/* 5. Category Builder Directory */}
         <CategoryTiles limit={15} tint={false} />
-
-        {/* 6. Pastel Refer & Earn Card */}
-        <ReferEarn />
 
         <div id="faq" />
       </PageWrap>

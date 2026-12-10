@@ -106,19 +106,6 @@ export const storefront = {
     'Real setups delivered by our verified partner teams across India.',
   previousWorkPlay: 'Play clip',
 
-  referEyebrow: 'Refer & earn',
-  referTitle: 'Invite friends & earn ₹100 rewards',
-  referCopy:
-    'Share your code. When a friend books their first event, you both get rewarded.',
-  referChipReward: '₹100 reward',
-  referChipCondition: 'Use on orders above ₹2,000',
-  referYourCode: 'Your referral code',
-  referCopyCode: 'Copy',
-  referCopied: 'Copied',
-  referEnterCode: 'Enter code',
-  referNow: 'Refer Now',
-  referHelper: 'Rewards land in your wallet within 24 hours of the booking.',
-
   footerTagline:
     'EventOK brings verified event partners, transparent pricing and on-ground supervision to every celebration.',
   footerCompany: 'Company',

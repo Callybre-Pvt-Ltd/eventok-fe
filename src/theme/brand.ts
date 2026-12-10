@@ -137,7 +137,6 @@ export const brandGradients = {
   heroGlow: 'transparent',
   forestRadial: '#FFFFFF',
   venueBanner: 'linear-gradient(95deg, #1C1917 0%, #292524 58%, #1C1917 100%)',
-  referBanner: 'linear-gradient(135deg, #FFF7ED 0%, #FAF7F2 55%, #FFEDD5 100%)',
   accentGlow: 'transparent',
   softAmbientOrbs: 'transparent',
 } as const;
