@@ -27,7 +27,7 @@ const STORIES = [
     event: 'Wedding Reception • 250 Guests',
     quote:
       'The mandap and stage flowers were breathtaking. EventOK matched us with a local decorator who arrived exactly at 7 AM and finished before guests arrived. Flawless execution!',
-    img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80',
+    img: '/images/events/indian-mandap-hero.webp',
   },
   {
     name: 'Rohan Sharma',
@@ -35,7 +35,7 @@ const STORIES = [
     event: '1st Birthday Celebration',
     quote:
       'Used the package builder to customize a pastel safari balloon arch. Transparent pricing with no last-minute charges. The kids were thrilled and photos looked stunning.',
-    img: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80',
+    img: '/images/events/indian-birthday-room.webp',
   },
   {
     name: 'Meera Deshmukh',
@@ -43,7 +43,7 @@ const STORIES = [
     event: '25th Anniversary Dinner',
     quote:
       'Booked a fairy light canopy with floral centerpiece. The decorator was polite, verified, and cleaned everything up afterwards. Will definitely book again!',
-    img: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=600&q=80',
+    img: '/images/events/indian-rooftop-cafe.webp',
   },
 ];
 

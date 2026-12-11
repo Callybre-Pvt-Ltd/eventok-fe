@@ -46,7 +46,7 @@ const QUICK_EVENTS = [
   },
   {
     label: 'Anniversary',
-    img: photography.gallery[1],
+    img: photography.anniversary[0],
     to: `${ROUTES.SHOP}?event=anniversary`,
   },
   {

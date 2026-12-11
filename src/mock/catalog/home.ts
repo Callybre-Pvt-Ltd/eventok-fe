@@ -5,8 +5,7 @@ import type {
   VenueListing,
 } from '@/types/catalog';
 
-const IMG = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=2000&q=85`;
+const IMG = (file: string) => `/images/events/${file}`;
 
 export const mockHeroSlides: HeroSlide[] = [
   {
@@ -17,9 +16,9 @@ export const mockHeroSlides: HeroSlide[] = [
     titleTrail: 'Memories',
     subtitle:
       'Browse decoration categories and book services created by verified vendors.',
-    image: IMG('1519741497674-611481863552'),
-    imageLight: IMG('1519741497674-611481863552'),
-    imageDark: IMG('1511285560929-80b456fea0bc'),
+    image: IMG('indian-mandap-hero.webp'),
+    imageLight: IMG('indian-mandap-hero.webp'),
+    imageDark: IMG('indian-entry-gate.webp'),
     objectPosition: '75% 35%',
     ctaHref: '/shop?event=wedding',
   },
@@ -31,9 +30,9 @@ export const mockHeroSlides: HeroSlide[] = [
     titleTrail: 'Evenings',
     subtitle:
       'Explore luxury farmhouses, ballrooms, and open lawns with transparent pricing and verified host reviews.',
-    image: IMG('1464366400600-7168b8af9bc3'),
-    imageLight: IMG('1464366400600-7168b8af9bc3'),
-    imageDark: IMG('1519167758481-83f550bb49b3'),
+    image: IMG('indian-heritage-courtyard.webp'),
+    imageLight: IMG('indian-heritage-courtyard.webp'),
+    imageDark: IMG('indian-rooftop-cafe.webp'),
     objectPosition: '70% 40%',
     ctaHref: '/shop?category=venues',
   },
@@ -45,9 +44,9 @@ export const mockHeroSlides: HeroSlide[] = [
     titleTrail: 'Joy',
     subtitle:
       'Custom theme decorations, balloon styling, and complete birthday setups starting from ₹2,999.',
-    image: IMG('1558636508-e0db3814bd1d'),
-    imageLight: IMG('1558636508-e0db3814bd1d'),
-    imageDark: IMG('1527529482837-4698179dc6ce'),
+    image: IMG('indian-birthday-room.webp'),
+    imageLight: IMG('indian-birthday-room.webp'),
+    imageDark: IMG('indian-birthday-room.webp'),
     objectPosition: '75% 30%',
     ctaHref: '/shop?event=birthday',
   },
@@ -59,9 +58,9 @@ export const mockHeroSlides: HeroSlide[] = [
     titleTrail: 'Staging',
     subtitle:
       'Seamless AV equipment, executive backdrops, and corporate gala staging managed by certified event professionals.',
-    image: IMG('1540575467063-178a50c2df87'),
-    imageLight: IMG('1540575467063-178a50c2df87'),
-    imageDark: IMG('1505373877841-8d25f7d46678'),
+    image: IMG('indian-corporate-gala.webp'),
+    imageLight: IMG('indian-corporate-gala.webp'),
+    imageDark: IMG('indian-corporate-gala.webp'),
     objectPosition: '75% 35%',
     ctaHref: '/shop?event=corporate',
   },
@@ -75,7 +74,7 @@ export const mockPackages: CatalogPackage[] = [
     description:
       'Mandap decor, royal stage, ambient lighting and bridal make-up in one bundled suite.',
     startingPrice: 149999,
-    image: IMG('1520854221256-17451b9916eb'),
+    image: IMG('indian-mandap-hero.webp'),
     serviceSlugs: [
       'royal-mandap-floral-setup',
       'reception-stage-grand-theme',
@@ -93,7 +92,7 @@ export const mockPackages: CatalogPackage[] = [
     description:
       'Theme organic balloon arch, LED neon number, cake table styling and return gifts.',
     startingPrice: 9999,
-    image: IMG('1464349095431-e9a21285b5f3'),
+    image: IMG('indian-birthday-room.webp'),
     serviceSlugs: ['neon-balloon-arch-setup', 'first-birthday-jungle-theme'],
     vendorName: 'EventOK Studio',
     individualTotal: 12999,
@@ -106,7 +105,7 @@ export const mockPackages: CatalogPackage[] = [
     description:
       'Canopy bed drapes, rose petals, rooftop candlelight dinner and private photo moment wall.',
     startingPrice: 14999,
-    image: IMG('1518709766631-a6a7f45921c3'),
+    image: IMG('indian-anniversary-room.webp'),
     serviceSlugs: [
       'romantic-candlelight-room-decor',
       'candle-light-dinner-terrace',
@@ -122,7 +121,7 @@ export const mockPackages: CatalogPackage[] = [
     description:
       'Pastel organic backdrop, cloud props, mom-to-be seating decor and welcome sign.',
     startingPrice: 11999,
-    image: IMG('1516627145497-ae6968895b74'),
+    image: IMG('indian-baby-shower.webp'),
     serviceSlugs: ['pastel-baby-shower-setup', 'welcome-baby-boy-decor'],
     vendorName: 'EventOK Studio',
     individualTotal: 14999,
@@ -137,7 +136,7 @@ export const mockVenues: VenueListing[] = [
     location: 'Koregaon Park, Pune',
     tag: 'Pure Veg',
     startingPricePerPerson: 799,
-    image: IMG('1533105079780-92b9be482077'),
+    image: IMG('indian-rooftop-cafe.webp'),
   },
   {
     id: 'v-2',
@@ -145,7 +144,7 @@ export const mockVenues: VenueListing[] = [
     location: 'Bandra West, Mumbai',
     tag: 'Rooftop',
     startingPricePerPerson: 1099,
-    image: IMG('1552566626-52f8b828add9'),
+    image: IMG('indian-rooftop-cafe.webp'),
   },
   {
     id: 'v-3',
@@ -153,7 +152,7 @@ export const mockVenues: VenueListing[] = [
     location: 'Indiranagar, Bengaluru',
     tag: 'Outdoor Lawn',
     startingPricePerPerson: 949,
-    image: IMG('1517248135467-4c7edcad34c4'),
+    image: IMG('indian-heritage-courtyard.webp'),
   },
   {
     id: 'v-4',
@@ -161,7 +160,7 @@ export const mockVenues: VenueListing[] = [
     location: 'Hitech City, Hyderabad',
     tag: 'Private Hall',
     startingPricePerPerson: 1299,
-    image: IMG('1505373877841-8d25f39d466c'),
+    image: IMG('indian-corporate-gala.webp'),
   },
 ];
 
@@ -169,31 +168,31 @@ export const mockPreviousWork: PreviousWorkItem[] = [
   {
     id: 'pw-1',
     caption: 'Rohit & Sneha • Jaipur Sangeet',
-    image: IMG('1533174072545-7a4b6ad7a6c3'),
+    image: IMG('indian-sangeet-couple.webp'),
   },
   {
     id: 'pw-2',
     caption: 'Aditya & Ritu • Royal Varmala',
-    image: IMG('1606216794074-735e91aa2c92'),
+    image: IMG('indian-wedding-varmala-couple.webp'),
   },
   {
     id: 'pw-3',
     caption: 'Aarav’s 1st Birthday • Safari Wonderland',
-    image: IMG('1558618666-fcd25c85f82e'),
+    image: IMG('indian-birthday-room.webp'),
   },
   {
     id: 'pw-4',
     caption: 'Meera’s Haldi • Marigold Canopy',
-    image: IMG('1591604466107-ec97de577aff'),
+    image: IMG('indian-haldi-marigold.webp'),
   },
   {
     id: 'pw-5',
     caption: '25th Silver Jubilee • Skyline Terrace',
-    image: IMG('1511795409834-ef04bbd61622'),
+    image: IMG('indian-varmala-stage.webp'),
   },
   {
     id: 'pw-6',
     caption: 'Tanya’s Baby Shower • Pastel Cloud Theme',
-    image: IMG('1526047932273-341f2a7631f9'),
+    image: IMG('indian-baby-shower.webp'),
   },
 ];

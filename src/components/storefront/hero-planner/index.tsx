@@ -142,7 +142,7 @@ export function HeroPlanner() {
           <MainCard>
             <CardMedia>
               <img
-                src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80"
+                src="/images/events/indian-varmala-stage.webp"
                 alt="Royal Floral Celebration Archway"
                 loading="eager"
               />

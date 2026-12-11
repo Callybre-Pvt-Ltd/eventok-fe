@@ -59,7 +59,7 @@ const WEDDING_TILES = [
   },
   {
     label: 'Entry Gate',
-    img: photography.hero.venue,
+    img: photography.gallery[2],
     to: '/category/entrance-welcome-gate',
   },
   {
@@ -73,28 +73,28 @@ const EDITORIAL_STORIES = [
   {
     title: 'Pre Wedding',
     desc: 'Beautiful celebrations before the big day',
-    img: photography.weddings[1],
+    img: photography.gallery[0],
     to: `${ROUTES.SHOP}?event=wedding&q=pre`,
     accent: true,
   },
   {
     title: 'Wedding Day',
     desc: 'Elegant setups for your wedding ceremony',
-    img: photography.hero.wedding,
+    img: photography.gallery[4],
     to: `${ROUTES.SHOP}?event=wedding`,
     accent: false,
   },
   {
     title: 'Post Wedding Day',
     desc: 'Graceful setups for post-wedding warmth',
-    img: photography.weddings[2],
+    img: photography.gallery[5],
     to: `${ROUTES.SHOP}?event=wedding&q=floral`,
     accent: false,
   },
   {
     title: 'Reception',
     desc: 'Celebrate the start of your forever',
-    img: photography.weddings[3],
+    img: photography.weddings[0],
     to: `${ROUTES.SHOP}?event=wedding&q=reception`,
     accent: false,
   },

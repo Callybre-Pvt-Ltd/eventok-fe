@@ -1,7 +1,6 @@
 import type { CatalogEventType, CatalogService } from '@/types/catalog';
 
-const UNSPLASH = 'https://images.unsplash.com/photo-';
-const IMG = (id: string) => `${UNSPLASH}${id}?auto=format&fit=crop&w=900&q=85`;
+const IMG = (file: string) => `/images/events/${file}`;
 
 interface Seed {
   slug: string;
@@ -51,8 +50,8 @@ const seeds: Seed[] = [
     price: 89999,
     originalPrice: 119999,
     images: [
-      IMG('1519741497674-611481863552'), // Grand floral mandap
-      IMG('1519225421980-715cb0215aed'), // Floral archway
+      IMG('indian-mandap-hero.webp'), // Grand floral mandap
+      IMG('indian-entry-gate.webp'), // Floral archway
     ],
     tags: ['Wedding', 'Grand Mandap', 'Floral Setup'],
     attributes: ['Wedding', 'Royal', 'Floral', 'Outdoor Setup'],
@@ -68,8 +67,8 @@ const seeds: Seed[] = [
     price: 3499,
     originalPrice: 4499,
     images: [
-      IMG('1530103862676-de8c9debad1d'), // Colorful balloons
-      IMG('1513151233558-d860c5398176'), // Gold confetti
+      IMG('indian-birthday-room.webp'), // Indian home balloon backdrop
+      IMG('indian-celebration-cake.webp'), // Celebration cake
     ],
     tags: ['Birthday Decoration', 'Neon Lights', 'Balloons'],
     attributes: ['Birthday', 'Neon', 'Indoor Decoration', 'Vibrant'],
@@ -85,8 +84,8 @@ const seeds: Seed[] = [
     price: 5999,
     originalPrice: 7999,
     images: [
-      IMG('1522673607200-164d1b6ce486'), // Candlelight romance
-      IMG('1518709766631-a6a7f45921c3'), // Luxury roses
+      IMG('indian-anniversary-room.webp'), // Romantic Indian rose petal suite
+      IMG('indian-sagai-engagement.webp'), // Floral backdrop lounge
     ],
     tags: ['Anniversary', 'Candlelight', 'Luxury'],
     attributes: ['Anniversary', 'Romantic', 'Silver & White', 'Elegant'],
@@ -102,8 +101,8 @@ const seeds: Seed[] = [
     price: 6499,
     originalPrice: 8499,
     images: [
-      IMG('1515488042361-ee00e0ddd4e4'), // Pastel baby shower balloons
-      IMG('1526047932273-341f2a7631f9'), // Cute baby table styling
+      IMG('indian-baby-shower.webp'), // Godh Bharai floral jhula & pastel balloons
+      IMG('indian-mithai-sweets.webp'), // Festive mithai & favors
     ],
     tags: ['Baby Shower', 'Boho Style', 'Pastels'],
     attributes: ['Baby Shower', 'Pastel', 'Wooden Props', 'Warm'],
@@ -119,8 +118,8 @@ const seeds: Seed[] = [
     price: 49999,
     originalPrice: 64999,
     images: [
-      IMG('1511578314322-379afb476865'), // Modern conference keynote hall
-      IMG('1505373877841-8d25f7d46678'), // Awards stage lighting
+      IMG('indian-corporate-gala.webp'), // Corporate gala ballroom
+      IMG('indian-heritage-courtyard.webp'), // Courtyard event space
     ],
     tags: ['Corporate Event', 'Grand Hall', 'LED Lighting'],
     attributes: ['Corporate', 'Formal', 'Stage & Hall', 'Grand'],
@@ -136,8 +135,8 @@ const seeds: Seed[] = [
     price: 14999,
     originalPrice: 19999,
     images: [
-      IMG('1583939003579-730e3918a45a'), // Haldi yellow marigolds
-      IMG('1591604466107-ec97de577aff'), // Traditional celebration
+      IMG('indian-haldi-marigold.webp'), // Haldi yellow marigolds & brass urlis
+      IMG('indian-diwali-rangoli.webp'), // Traditional celebration
     ],
     tags: ['Haldi', 'Marigold Floral', 'Traditional'],
     attributes: ['Haldi', 'Traditional', 'Outdoor Decoration'],
@@ -153,8 +152,8 @@ const seeds: Seed[] = [
     price: 18999,
     originalPrice: 24999,
     images: [
-      IMG('1519167758481-83f550bb49b3'), // Mehndi fairy light lounge
-      IMG('1544077960-604201fe74bc'), // Bohemian colorful floor seating
+      IMG('indian-mehndi-lounge.webp'), // Mehndi Rajasthani pergola lounge
+      IMG('indian-entry-gate.webp'), // Marigold entrance decor
     ],
     tags: ['Backdrop for Mehendi', 'Canopy Decoration', 'Boho'],
     attributes: ['Mehendi', 'Boho', 'Colourful', 'Outdoor Decoration'],
@@ -171,8 +170,8 @@ const seeds: Seed[] = [
     price: 69999,
     originalPrice: 89999,
     images: [
-      IMG('1511285560929-80b456fea0bc'), // Varmala floral backdrop
-      IMG('1465495976277-4387d4b0b4c6'), // Floral wedding path
+      IMG('indian-varmala-stage.webp'), // Royal Varmala floral stage
+      IMG('indian-wedding-varmala-couple.webp'), // Joyful varmala garland exchange
     ],
     tags: ['Wedding', 'Stage Decoration', 'Reception'],
     attributes: ['Reception', 'Grand', 'Stage Setup'],
@@ -188,8 +187,8 @@ const seeds: Seed[] = [
     price: 8999,
     originalPrice: 11999,
     images: [
-      IMG('1558618666-fcd25c85f82e'), // Kids theme party
-      IMG('1464349095431-e9a21285b5f3'), // Birthday cake candles
+      IMG('indian-birthday-room.webp'), // Kids theme balloon styling
+      IMG('indian-celebration-cake.webp'), // Birthday celebration cake
     ],
     tags: ['1st Birthday', 'Kids Theme', 'Balloon Arch'],
     attributes: ['Birthday', 'Playful', 'Indoor Decoration'],
@@ -205,8 +204,8 @@ const seeds: Seed[] = [
     price: 3999,
     originalPrice: 4999,
     images: [
-      IMG('1492684223066-81342ee5ff30'), // Shimmer neon party
-      IMG('1527529482837-4698179dc6ce'), // Party table styling
+      IMG('indian-birthday-room.webp'), // Organic peach & gold balloon arch
+      IMG('indian-rooftop-cafe.webp'), // Warm fairy lights setup
     ],
     tags: ['Balloon Decoration', 'At Home', 'Birthday Decoration'],
     attributes: ['Birthday', 'Neon', 'Indoor Decoration'],
@@ -222,8 +221,8 @@ const seeds: Seed[] = [
     price: 5499,
     originalPrice: 6999,
     images: [
-      IMG('1519657337289-077653f724ed'), // Teddy bear baby styling
-      IMG('1529636798458-92182e662485'), // Warm nursery balloons
+      IMG('indian-baby-shower.webp'), // Welcome baby floral jhula & pastel balloons
+      IMG('indian-birthday-room.webp'), // Warm room balloon decor
     ],
     tags: ['Baby Boy', 'Baby Room', 'At Home'],
     attributes: ['Baby Shower', 'Playful', 'Indoor Decoration'],
@@ -239,8 +238,8 @@ const seeds: Seed[] = [
     price: 12999,
     originalPrice: 16999,
     images: [
-      IMG('1414235077428-338989a2e8c0'), // Terrace restaurant sunset
-      IMG('1552566626-52f8b828add9'), // Private evening dining
+      IMG('indian-rooftop-cafe.webp'), // Rooftop terrace fairy lights sunset
+      IMG('indian-anniversary-room.webp'), // Romantic rose petals setup
     ],
     tags: ['Candle Light Dinner', 'Anniversary Decoration', 'Rooftop'],
     attributes: [
@@ -261,8 +260,8 @@ const seeds: Seed[] = [
     price: 75000,
     originalPrice: 95000,
     images: [
-      IMG('1520854221256-17451cc331bf'), // Candid wedding photographer
-      IMG('1537633552985-df8429e8048b'), // Professional camera gear
+      IMG('indian-sangeet-couple.webp'), // Candid sangeet couple portrait
+      IMG('indian-bridal-varmala.webp'), // Traditional bridal garland closeup
     ],
     tags: ['Photography', 'Cinematic Drone', 'Wedding Album'],
     attributes: ['Photography', 'Cinematic', 'Verified Artist', 'Full Day'],
@@ -279,8 +278,8 @@ const seeds: Seed[] = [
     price: 1650,
     originalPrice: 2100,
     images: [
-      IMG('1555244162-803834f70033'), // Luxury buffet spread
-      IMG('1504674900247-0877df9cc836'), // Fine dining plated gourmet
+      IMG('indian-banquet-catering.webp'), // Luxury buffet spread
+      IMG('indian-mithai-sweets.webp'), // Traditional Indian sweets
     ],
     tags: ['Catering', 'Live Counters', 'Per Plate'],
     attributes: ['Catering', 'Multi-Cuisine', 'Live Counters', 'Veg & Non-Veg'],
@@ -297,8 +296,8 @@ const seeds: Seed[] = [
     price: 28000,
     originalPrice: 35000,
     images: [
-      IMG('1470225620780-dba8ba36b745'), // DJ console with vibrant laser lights
-      IMG('1514525253161-7a46d19cd819'), // Live concert party crowd
+      IMG('indian-sangeet-couple.webp'), // Sangeet evening warm lighting
+      IMG('indian-varmala-stage.webp'), // Ballroom stage spotlighting
     ],
     tags: ['DJ & Sound', 'Sangeet Party', 'Laser Lights'],
     attributes: ['Entertainment', 'Live DJ', 'High-Bass Sound', 'Lighting'],
@@ -314,8 +313,8 @@ const seeds: Seed[] = [
     price: 11999,
     originalPrice: 15999,
     images: [
-      IMG('1566552881560-0be862a7c445'), // Traditional Indian festival flowers
-      IMG('1546484475-7f7bd55792da'), // Floral entrance toran
+      IMG('indian-diwali-rangoli.webp'), // Traditional Indian rangoli & glowing diyas
+      IMG('indian-entry-gate.webp'), // Marigold entrance toran
     ],
     tags: ['Festival Decoration', 'At Home', 'Floral'],
     attributes: ['Festive', 'Traditional', 'Indoor Decoration'],
@@ -332,8 +331,8 @@ const seeds: Seed[] = [
     price: 125000,
     originalPrice: 160000,
     images: [
-      IMG('1517248135467-4c7edcad34c4'), // Lush outdoor celebration lawn
-      IMG('1466978913421-dad2ebd01d17'), // Private celebration pavilion
+      IMG('indian-heritage-courtyard.webp'), // Grand Indian courtyard lawn
+      IMG('indian-rooftop-cafe.webp'), // Private twilight terrace setup
     ],
     tags: ['Venue', 'Outdoor Lawn', '500+ Guests'],
     attributes: ['Venue', 'Outdoor', 'Farmhouse', 'Grand'],

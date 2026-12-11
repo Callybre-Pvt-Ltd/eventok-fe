@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PublicVendor } from '@/types';
 import { useTheme } from '@/theme';
 
-const FALLBACK =
-  'https://images.unsplash.com/photo-1519167758481-83f29da8c2c3?w=900&q=85';
+const FALLBACK = '/images/events/indian-varmala-stage.webp';
 
 export function useVendorPortfolioCard(vendor: PublicVendor) {
   const { palette } = useTheme();

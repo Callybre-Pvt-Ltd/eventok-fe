@@ -399,6 +399,8 @@ export const QuickTile = styled(Link)`
   img {
     width: 100%;
     aspect-ratio: 1;
+    display: block;
+    background: #f3ece2;
     object-fit: cover;
     border-radius: 8px;
   }
