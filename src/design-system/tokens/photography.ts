@@ -28,56 +28,48 @@ export const photoTreatment = {
   detail: { objectFit: 'cover' as const, objectPosition: 'center' },
 } as const;
 
-/** Curated Unsplash — real event photography */
+/** Curated EventOK photography — Indian weddings, ceremonies, and celebrations */
 export const photography = {
   hero: {
-    wedding:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=2000&q=85',
-    weddingLight:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=2000&q=85',
-    weddingDark:
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=2000&q=85',
-    venue:
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=2000&q=85',
-    venueLight:
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=2000&q=85',
-    venueDark:
-      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2000&q=85',
-    birthday:
-      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=2000&q=85',
-    birthdayLight:
-      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=2000&q=85',
-    birthdayDark:
-      'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=2000&q=85',
-    corporate:
-      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=2000&q=85',
-    corporateLight:
-      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=2000&q=85',
-    corporateDark:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=2000&q=85',
+    wedding: '/images/events/indian-mandap-hero.webp',
+    weddingLight: '/images/events/indian-mandap-hero.webp',
+    weddingDark: '/images/events/indian-entry-gate.webp',
+    venue: '/images/events/indian-heritage-courtyard.webp',
+    venueLight: '/images/events/indian-heritage-courtyard.webp',
+    venueDark: '/images/events/indian-rooftop-cafe.webp',
+    birthday: '/images/events/indian-birthday-room.webp',
+    birthdayLight: '/images/events/indian-birthday-room.webp',
+    birthdayDark: '/images/events/indian-birthday-room.webp',
+    corporate: '/images/events/indian-corporate-gala.webp',
+    corporateLight: '/images/events/indian-corporate-gala.webp',
+    corporateDark: '/images/events/indian-corporate-gala.webp',
   },
   weddings: [
-    'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&q=85',
-    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=85',
-    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800&q=85',
-    'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&q=85',
+    '/images/events/indian-varmala-stage.webp',
+    '/images/events/indian-sagai-engagement.webp',
+    '/images/events/indian-haldi-marigold.webp',
+    '/images/events/indian-mehndi-lounge.webp',
   ],
   birthdays: [
-    'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800&q=85',
-    'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=800&q=85',
-    'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800&q=85',
+    '/images/events/indian-birthday-room.webp',
+    '/images/events/indian-celebration-cake.webp',
+    '/images/events/indian-baby-shower.webp',
   ],
   corporate: [
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=85',
-    'https://images.unsplash.com/photo-1505373877841-8d25f39d466c?w=800&q=85',
-    'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&q=85',
+    '/images/events/indian-corporate-gala.webp',
+    '/images/events/indian-heritage-courtyard.webp',
+    '/images/events/indian-rooftop-cafe.webp',
+  ],
+  anniversary: [
+    '/images/events/indian-anniversary-room.webp',
+    '/images/events/indian-rooftop-cafe.webp',
   ],
   gallery: [
-    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=85',
-    'https://images.unsplash.com/photo-1520854221256-17451b9916eb?w=600&q=85',
-    'https://images.unsplash.com/photo-1519167758481-83f29da8c2c3?w=600&q=85',
-    'https://images.unsplash.com/photo-1555244162-803834f70033?w=600&q=85',
-    'https://images.unsplash.com/photo-1511578314322-379afb476865?w=600&q=85',
-    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&q=85',
+    '/images/events/indian-sangeet-couple.webp',
+    '/images/events/indian-bridal-varmala.webp',
+    '/images/events/indian-entry-gate.webp',
+    '/images/events/indian-banquet-catering.webp',
+    '/images/events/indian-wedding-varmala-couple.webp',
+    '/images/events/indian-diwali-rangoli.webp',
   ],
 } as const;

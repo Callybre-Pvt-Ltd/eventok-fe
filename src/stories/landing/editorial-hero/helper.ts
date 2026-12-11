@@ -12,20 +12,20 @@ export interface HeroSearchFields {
 export const showcaseImages = [
   {
     id: 'main',
-    src: 'https://images.unsplash.com/photo-1478146896981-8e2292bb2b0b?w=1200&q=85&auto=format&fit=crop',
-    alt: 'Outdoor celebration with lights',
+    src: '/images/events/indian-mandap-hero.webp',
+    alt: 'Indian wedding mandap with marigolds and fairy lights',
     tall: true,
   },
   {
     id: 'catering',
-    src: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=800&q=85&auto=format&fit=crop',
-    alt: 'Elegant catering setup',
+    src: '/images/events/indian-banquet-catering.webp',
+    alt: 'Royal Indian wedding catering buffet spread',
     tall: false,
   },
   {
     id: 'venue',
-    src: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&q=85&auto=format&fit=crop',
-    alt: 'Live event atmosphere',
+    src: '/images/events/indian-heritage-courtyard.webp',
+    alt: 'Indian heritage courtyard celebration venue',
     tall: false,
   },
 ] as const;

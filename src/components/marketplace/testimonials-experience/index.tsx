@@ -44,10 +44,7 @@ export function TestimonialsExperience() {
   return (
     <Wrap>
       <Hero>
-        <HeroImage
-          src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=85"
-          alt=""
-        />
+        <HeroImage src="/images/events/indian-mandap-hero.webp" alt="" />
         <HeroContent
           $palette={palette}
           as={motion.div}

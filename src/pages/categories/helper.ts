@@ -2,105 +2,107 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { categoryService } from '@/services';
 
-const UNSPLASH = 'https://images.unsplash.com/photo-';
-const IMG = (id: string) => `${UNSPLASH}${id}?auto=format&fit=crop&w=800&q=85`;
+const IMG = (file: string) => `/images/events/${file}`;
 
-/** Complete, non-repeating, ultra-aesthetic image database for all EventOK categories */
+/** Authentic Indian celebration photo mapping for all EventOK categories */
 const CATEGORY_PHOTOS: Record<string, string> = {
   // Weddings & Traditional
-  'mandap-decoration': IMG('1519225421980-715cb0215aed'), // Royal wedding mandap with gold florals
-  'wedding-decorations': IMG('1519225421980-715cb0215aed'),
-  'wedding-decoration': IMG('1519225421980-715cb0215aed'),
-  wedding: IMG('1519225421980-715cb0215aed'),
-  'mandap-stage-decor': IMG('1519225421980-715cb0215aed'),
-  'mandap-and-stage-decor': IMG('1519225421980-715cb0215aed'),
-  'stage-decoration': IMG('1511285560929-80b456fea0bc'), // Grand reception stage with floral chandeliers
-  'stage-backdrop': IMG('1511285560929-80b456fea0bc'),
-  'engagement-decor': IMG('1605100804763-247f67b3557e'), // Sparkling rings on luxury velvet with petals
-  'engagement-ring-ceremony': IMG('1605100804763-247f67b3557e'),
-  'engagement-and-ring-ceremony': IMG('1605100804763-247f67b3557e'),
-  'haldi-decoration': IMG('1583939003579-730e3918a45a'), // Golden marigold canopy & brass urlis
-  'haldi-mehendi': IMG('1583939003579-730e3918a45a'),
-  'haldi-mehndi': IMG('1583939003579-730e3918a45a'),
-  'haldi-and-mehndi': IMG('1583939003579-730e3918a45a'),
-  'venue-decoration': IMG('1519167758481-83f550bb49b3'), // Banquet fairy light lounge
-  'social-outdoor-events': IMG('1519167758481-83f550bb49b3'),
-  'tent-outdoor': IMG('1464366400600-7168b8af9bc3'), // Luxury outdoor canopy marquee on lawn
-  'mehendi-decoration': IMG('1544077960-604201fe74bc'), // Henna hands & colorful bohemian decor
-  'lighting-and-sound': IMG('1470225620780-dba8ba36b745'), // Warm golden ceiling canopy & laser party
-  'lighting-sound': IMG('1470225620780-dba8ba36b745'),
-  'light-sound': IMG('1470225620780-dba8ba36b745'),
-  'light-and-sound': IMG('1470225620780-dba8ba36b745'),
-  'lighting-ambiance': IMG('1470225620780-dba8ba36b745'),
-  'bride-makeup': IMG('1522337360788-8b13dee7a37e'), // Editorial bridal cosmetics & styling
-  'bridal-entry': IMG('1519741497674-611481863552'), // Bride walking down wedding floral aisle
-  'bridal-walkway': IMG('1519741497674-611481863552'),
-  'entrance-welcome': IMG('1465495976277-4387d4b0b4c6'), // Grand entrance floral archway
-  venues: IMG('1529636798458-92182e662485'), // Luxury banquet hall & fine dining setting
+  'mandap-decoration': IMG('indian-mandap-hero.webp'),
+  'wedding-decorations': IMG('indian-mandap-hero.webp'),
+  'wedding-decoration': IMG('indian-mandap-hero.webp'),
+  wedding: IMG('indian-mandap-hero.webp'),
+  'mandap-stage-decor': IMG('indian-varmala-stage.webp'),
+  'mandap-and-stage-decor': IMG('indian-varmala-stage.webp'),
+  'stage-decoration': IMG('indian-varmala-stage.webp'),
+  'stage-backdrop': IMG('indian-varmala-stage.webp'),
+  'engagement-decor': IMG('indian-sagai-engagement.webp'),
+  'engagement-ring-ceremony': IMG('indian-sagai-engagement.webp'),
+  'engagement-and-ring-ceremony': IMG('indian-sagai-engagement.webp'),
+  'haldi-decoration': IMG('indian-haldi-marigold.webp'),
+  'haldi-mehendi': IMG('indian-haldi-marigold.webp'),
+  'haldi-mehndi': IMG('indian-haldi-marigold.webp'),
+  'haldi-and-mehndi': IMG('indian-haldi-marigold.webp'),
+  'venue-decoration': IMG('indian-heritage-courtyard.webp'),
+  'social-outdoor-events': IMG('indian-heritage-courtyard.webp'),
+  'tent-outdoor': IMG('indian-heritage-courtyard.webp'),
+  'tent-outdoor-setup': IMG('indian-heritage-courtyard.webp'),
+  'mehendi-decoration': IMG('indian-mehndi-lounge.webp'),
+  'lighting-and-sound': IMG('indian-rooftop-cafe.webp'),
+  'lighting-sound': IMG('indian-rooftop-cafe.webp'),
+  'light-sound': IMG('indian-rooftop-cafe.webp'),
+  'light-and-sound': IMG('indian-rooftop-cafe.webp'),
+  'lighting-ambiance': IMG('indian-rooftop-cafe.webp'),
+  'bride-makeup': IMG('indian-bridal-varmala.webp'),
+  'bridal-entry': IMG('indian-wedding-varmala-couple.webp'),
+  'bridal-walkway': IMG('indian-entry-gate.webp'),
+  'entrance-welcome': IMG('indian-entry-gate.webp'),
+  'entrance-welcome-gate': IMG('indian-entry-gate.webp'),
+  venues: IMG('indian-heritage-courtyard.webp'),
 
   // Birthdays & Celebrations
-  'birthday-decoration': IMG('1530103862676-de8c9debad1d'), // Floating balloons with warm bokeh lights
-  'birthday-decorations': IMG('1530103862676-de8c9debad1d'),
-  birthday: IMG('1530103862676-de8c9debad1d'),
-  'first-birthday': IMG('1464349095431-e9a21285b5f3'), // 1st birthday milestone props & dessert bar
-  'balloon-decoration': IMG('1492684223066-81342ee5ff30'), // Shimmer wall organic balloon garland
-  'balloon-decor': IMG('1492684223066-81342ee5ff30'),
-  balloons: IMG('1492684223066-81342ee5ff30'),
-  'kids-theme-party': IMG('1513151233558-d860c5398176'), // Kids party celebration props
-  'kids-themes': IMG('1513151233558-d860c5398176'),
-  'theme-parties': IMG('1513151233558-d860c5398176'),
+  'birthday-decoration': IMG('indian-birthday-room.webp'),
+  'birthday-decorations': IMG('indian-birthday-room.webp'),
+  birthday: IMG('indian-birthday-room.webp'),
+  'first-birthday': IMG('indian-birthday-room.webp'),
+  'balloon-decoration': IMG('indian-birthday-room.webp'),
+  'balloon-decor': IMG('indian-birthday-room.webp'),
+  balloons: IMG('indian-birthday-room.webp'),
+  'kids-theme-party': IMG('indian-birthday-room.webp'),
+  'kids-themes': IMG('indian-birthday-room.webp'),
+  'theme-parties': IMG('indian-birthday-room.webp'),
 
   // Anniversaries & Romance
-  'anniversary-decoration': IMG('1517457373958-b7bdd4587205'), // Candlelight petals & champagne room
-  'anniversary-decor': IMG('1517457373958-b7bdd4587205'),
-  anniversary: IMG('1517457373958-b7bdd4587205'),
-  'silver-anniversary': IMG('1518709766631-a6a7f45921c3'), // Elegant silver jubilee banquet
-  'romantic-room-decor': IMG('1522673607200-164d1b6ce486'), // Candlelight petals & sheer drapes
-  'candle-light-dinner': IMG('1414235077428-338989a2e8c0'), // Rooftop dining at sunset
+  'anniversary-decoration': IMG('indian-anniversary-room.webp'),
+  'anniversary-decor': IMG('indian-anniversary-room.webp'),
+  anniversary: IMG('indian-anniversary-room.webp'),
+  'silver-anniversary': IMG('indian-sagai-engagement.webp'),
+  'romantic-room-decor': IMG('indian-anniversary-room.webp'),
+  'candle-light-dinner': IMG('indian-rooftop-cafe.webp'),
 
   // Baby Showers & New Beginnings
-  'baby-shower': IMG('1516627145497-ae6968895b74'), // Dreamy boho baby shower with pampas grass
-  'baby-shower-decoration': IMG('1516627145497-ae6968895b74'),
-  'baby-shower-naming': IMG('1516627145497-ae6968895b74'),
-  'baby-shower-and-naming': IMG('1516627145497-ae6968895b74'),
-  'naming-ceremony': IMG('1526047932273-341f2a7631f9'), // Traditional cradle floral decor
-  'welcome-baby-decor': IMG('1519657337289-077653f724ed'), // New-born home teddy & clouds
+  'baby-shower': IMG('indian-baby-shower.webp'),
+  'baby-shower-decoration': IMG('indian-baby-shower.webp'),
+  'baby-shower-naming': IMG('indian-baby-shower.webp'),
+  'baby-shower-and-naming': IMG('indian-baby-shower.webp'),
+  'naming-ceremony': IMG('indian-baby-shower.webp'),
+  'welcome-baby-decor': IMG('indian-baby-shower.webp'),
 
   // Corporate & Conferences
-  'corporate-events': IMG('1511578314322-379afb476865'), // Executive keynote stage & LED wall
-  'corporate-office-events': IMG('1511578314322-379afb476865'),
-  'corporate-and-office-events': IMG('1511578314322-379afb476865'),
-  'corporate-stage-setup': IMG('1511578314322-379afb476865'),
-  'conference-decor': IMG('1505373877841-8d25f39d466c'), // Formal summit conference hall
-  'office-party-decor': IMG('1540575467063-178a50c2df87'), // Office celebration & balloon arch
-  corporate: IMG('1511578314322-379afb476865'),
+  'corporate-events': IMG('indian-corporate-gala.webp'),
+  'corporate-office-events': IMG('indian-corporate-gala.webp'),
+  'corporate-and-office-events': IMG('indian-corporate-gala.webp'),
+  'corporate-stage-setup': IMG('indian-corporate-gala.webp'),
+  'conference-decor': IMG('indian-corporate-gala.webp'),
+  'office-party-decor': IMG('indian-corporate-gala.webp'),
+  corporate: IMG('indian-corporate-gala.webp'),
 
   // Home & Festive Celebrations
-  'home-decoration': IMG('1566552881560-0be862a7c445'), // Festive pooja & Diwali florals
-  'festival-decoration': IMG('1566552881560-0be862a7c445'),
-  'home-floral-decor': IMG('1546484475-7f7bd55792da'), // Jasmine entrance toran & rangoli
-  'floral-decor': IMG('1520854221256-17451cc331bf'), // Luxury floral arrangements & centerpieces
-  'flower-decor': IMG('1520854221256-17451cc331bf'),
-  'flower-decorations': IMG('1520854221256-17451cc331bf'),
-  'house-drapes-decoration': IMG('1528605248644-14dd04022da1'), // Flowing fabric drapes & warm ceiling fairy lights
+  'home-decoration': IMG('indian-diwali-rangoli.webp'),
+  'festival-decoration': IMG('indian-diwali-rangoli.webp'),
+  'home-floral-decor': IMG('indian-diwali-rangoli.webp'),
+  'floral-decor': IMG('indian-bridal-varmala.webp'),
+  'flower-decor': IMG('indian-haldi-marigold.webp'),
+  'flower-decorations': IMG('indian-haldi-marigold.webp'),
+  'house-drapes-decoration': IMG('indian-mehndi-lounge.webp'),
 
   // Photography, Catering & Services
-  'photography-setup': IMG('1516035069371-29a1b244cc32'), // Professional studio camera lighting & gear
-  'photo-booth-props': IMG('1516035069371-29a1b244cc32'),
-  'photo-booth-and-props': IMG('1516035069371-29a1b244cc32'),
-  photographer: IMG('1537633552985-df8429e8048b'), // Candid wedding photographer in action
-  photography: IMG('1537633552985-df8429e8048b'),
-  catering: IMG('1555244162-803834f70033'), // Gourmet multi-cuisine buffet
-  anchor: IMG('1465847899084-d164df4dedc6'), // Stage host with mic
-  'pandit-ji': IMG('1591604466107-ec97de577aff'), // Sacred rituals & traditional pooja
-  'tattoo-artist': IMG('1514525253161-7a46d19cd819'), // Live festival entertainment
-  'cafe-booking': IMG('1552566626-52f8b828add9'), // Private party cafe & terrace
-  'return-gifts': IMG('1549465220-1a8b9238cd48'), // Luxury favor gift hampers & boxes
-  'roka-ceremony': IMG('1605100804763-247f67b3557e'), // Traditional Roka velvet ring platter & floral decor
-  'cakes-desserts': IMG('1578985545062-69928b1d9587'), // Custom designer celebration cake
-  'photography-videography': IMG('1537633552985-df8429e8048b'), // Event photography & film
-  'led-neon-decor': IMG('1470225620780-dba8ba36b745'), // Illuminated LED & neon celebration lighting
-  'catering-food-counters': IMG('1555244162-803834f70033'), // Gourmet live counters & buffet
+  'photography-setup': IMG('indian-sangeet-couple.webp'),
+  'photo-booth-props': IMG('indian-mehndi-lounge.webp'),
+  'photo-booth-and-props': IMG('indian-mehndi-lounge.webp'),
+  photographer: IMG('indian-sangeet-couple.webp'),
+  photography: IMG('indian-sangeet-couple.webp'),
+  catering: IMG('indian-banquet-catering.webp'),
+  anchor: IMG('indian-corporate-gala.webp'),
+  'pandit-ji': IMG('indian-diwali-rangoli.webp'),
+  'tattoo-artist': IMG('indian-mehndi-lounge.webp'),
+  'cafe-booking': IMG('indian-rooftop-cafe.webp'),
+  'return-gifts': IMG('indian-mithai-sweets.webp'),
+  'return-gifts-favors': IMG('indian-mithai-sweets.webp'),
+  'roka-ceremony': IMG('indian-sagai-engagement.webp'),
+  'cakes-desserts': IMG('indian-celebration-cake.webp'),
+  'photography-videography': IMG('indian-wedding-varmala-couple.webp'),
+  'led-neon-decor': IMG('indian-rooftop-cafe.webp'),
+  'catering-food-counters': IMG('indian-banquet-catering.webp'),
 };
 
 const CATEGORY_COUNTS: Record<string, number> = {
@@ -179,9 +181,18 @@ export function getCategoryPhoto(slug: string): string {
     return CATEGORY_PHOTOS['floral-decor'];
   if (s.includes('venue') || s.includes('outdoor') || s.includes('tent'))
     return CATEGORY_PHOTOS['venue-decoration'];
+  if (
+    s.includes('home') ||
+    s.includes('diwali') ||
+    s.includes('pooja') ||
+    s.includes('puja') ||
+    s.includes('festiv') ||
+    s.includes('ganpati')
+  )
+    return CATEGORY_PHOTOS['home-decoration'];
   if (s.includes('kid')) return CATEGORY_PHOTOS['kids-theme-party'];
   return (
-    CATEGORY_PHOTOS['wedding-decorations'] ?? IMG('1519741497674-611481863552')
+    CATEGORY_PHOTOS['wedding-decorations'] ?? IMG('indian-mandap-hero.webp')
   );
 }
 

@@ -35,28 +35,24 @@ export function useTestimonialsExperience() {
     event: 'Mumbai Wedding',
     quote:
       'EventOK turned our dream wedding into reality. Every vendor was exceptional, and the admin team made us feel supported at every step.',
-    photo:
-      'https://images.unsplash.com/photo-1520854221256-17451b9916eb?w=800&q=85',
+    photo: '/images/events/indian-sangeet-couple.webp',
   };
 
   const videos = [
     {
       id: 'v1',
       title: "Priya & Rohan's wedding",
-      thumb:
-        'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=85',
+      thumb: '/images/events/indian-wedding-varmala-couple.webp',
     },
     {
       id: 'v2',
       title: 'Corporate gala 2025',
-      thumb:
-        'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=85',
+      thumb: '/images/events/indian-corporate-gala.webp',
     },
     {
       id: 'v3',
       title: 'Milestone birthday',
-      thumb:
-        'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&q=85',
+      thumb: '/images/events/indian-birthday-room.webp',
     },
   ];
 

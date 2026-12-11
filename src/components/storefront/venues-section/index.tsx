@@ -55,8 +55,8 @@ export function VenuesSection() {
 
           <BannerMediaWrap>
             <BannerVisual
-              src={photography.hero.venue}
-              alt="Decorated outdoor cafe setup"
+              src={photography.hero.venueDark}
+              alt="Decorated Indian rooftop cafe setup"
               loading="lazy"
             />
           </BannerMediaWrap>

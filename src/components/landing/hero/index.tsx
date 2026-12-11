@@ -29,8 +29,7 @@ import {
   SearchWrap,
 } from './styled';
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1519741497674-611481863552?w=600';
+const HERO_IMAGE = '/images/events/indian-mandap-hero.webp';
 
 export function Hero() {
   const { t } = useTranslation();

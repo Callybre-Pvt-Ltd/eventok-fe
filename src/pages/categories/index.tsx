@@ -143,7 +143,7 @@ export default function CategoriesPage() {
                 <WeddingLayout>
                   <MasterCard to="/shop?eventType=WEDDING">
                     <MasterBg
-                      src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=85"
+                      src="/images/events/indian-mandap-hero.webp"
                       alt="Grand Wedding Stages"
                     />
                     <MasterOverlay>

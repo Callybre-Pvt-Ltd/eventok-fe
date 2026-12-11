@@ -2,37 +2,37 @@ export const birthdayItems = [
   {
     id: 'b1',
     title: 'Neon Glow Party',
-    image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600',
+    image: '/images/events/indian-birthday-room.webp',
     size: 'tall' as const,
   },
   {
     id: 'b2',
     title: 'Garden Celebration',
-    image: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c16?w=600',
+    image: '/images/events/indian-heritage-courtyard.webp',
     size: 'wide' as const,
   },
   {
     id: 'b3',
     title: 'Kids Theme Party',
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600',
+    image: '/images/events/indian-baby-shower.webp',
     size: 'normal' as const,
   },
   {
     id: 'b4',
     title: 'Elegant Soirée',
-    image: 'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=600',
+    image: '/images/events/indian-rooftop-cafe.webp',
     size: 'normal' as const,
   },
   {
     id: 'b5',
     title: 'Poolside Bash',
-    image: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600',
+    image: '/images/events/indian-mehndi-lounge.webp',
     size: 'tall' as const,
   },
   {
     id: 'b6',
     title: 'Vintage Charm',
-    image: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=600',
+    image: '/images/events/indian-celebration-cake.webp',
     size: 'wide' as const,
   },
 ] as const;

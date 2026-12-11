@@ -38,23 +38,19 @@ export const MOCK_VIDEOS = [
   {
     id: 'v1',
     title: 'Behind the scenes',
-    thumb:
-      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=85',
+    thumb: '/images/events/indian-haldi-marigold.webp',
   },
   {
     id: 'v2',
     title: 'Wedding highlight',
-    thumb:
-      'https://images.unsplash.com/photo-1519167758481-83f29da8c2c3?w=600&q=85',
+    thumb: '/images/events/indian-varmala-stage.webp',
   },
 ];
 
 export const MOCK_BEFORE_AFTER = [
   {
-    before:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=400&q=85',
-    after:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=85',
+    before: '/images/events/indian-heritage-courtyard.webp',
+    after: '/images/events/indian-mandap-hero.webp',
   },
 ];
 
