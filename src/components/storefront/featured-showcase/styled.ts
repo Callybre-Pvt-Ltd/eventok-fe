@@ -197,6 +197,7 @@ export const StoryContent = styled.div`
 
 export const StoryText = styled.div`
   min-width: 0;
+  flex: 1 1 auto;
 `;
 
 export const StoryEyebrow = styled.span`
@@ -225,17 +226,32 @@ export const StoryDesc = styled.p`
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  ${media.belowSm} {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
 `;
 
-export const StoryCircleBtn = styled.span<{ $accent?: boolean }>`
-  width: 2.15rem;
-  height: 2.15rem;
+export const StoryCircleBtn = styled.span`
+  width: 2.2rem;
+  height: 2.2rem;
   flex-shrink: 0;
   border-radius: ${radii.full};
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: ${({ $accent }) => ($accent ? '#ea580c' : '#ffffff')};
-  color: ${({ $accent }) => ($accent ? '#ffffff' : '#1c1917')};
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  background: #ea580c;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.36);
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+
+  ${StoryTile}:hover & {
+    background: #c2410c;
+    transform: translateX(3px);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+  }
 `;

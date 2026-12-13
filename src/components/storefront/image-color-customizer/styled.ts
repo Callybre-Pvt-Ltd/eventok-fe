@@ -176,7 +176,7 @@ export const ComboCard = styled.button<{ $active: boolean }>`
 
   [data-theme='dark'] & {
     background: ${({ $active }) =>
-      $active ? 'rgba(233, 30, 140, 0.16)' : 'var(--color-surface-elevated)'};
+      $active ? 'rgba(234, 88, 12, 0.16)' : 'var(--color-surface-elevated)'};
     border-color: ${({ $active }) =>
       $active ? 'var(--color-primary)' : 'var(--color-border)'};
   }

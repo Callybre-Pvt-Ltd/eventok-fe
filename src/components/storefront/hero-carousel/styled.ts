@@ -5,7 +5,11 @@ import { fontFamily, media, radii } from '@/theme';
 export const HeroSection = styled.section`
   width: 100%;
   background: var(--color-bg);
-  padding: 1rem clamp(0.75rem, 3vw, 2.5rem) 0.5rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+
+  ${media.sm} {
+    padding: 1rem clamp(1rem, 3vw, 2.5rem) 0.5rem;
+  }
 
   ${media.lg} {
     padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem) 0.5rem;
@@ -33,7 +37,7 @@ export const HeroBento = styled.div`
 export const HeroWrap = styled.div`
   position: relative;
   width: 100%;
-  min-height: 270px;
+  min-height: 325px;
   border-radius: 20px;
   border: 1px solid #e8e1d5;
   overflow: hidden;
@@ -43,7 +47,7 @@ export const HeroWrap = styled.div`
   align-items: center;
 
   ${media.sm} {
-    min-height: 310px;
+    min-height: 340px;
   }
 
   ${media.lg} {
@@ -101,11 +105,15 @@ export const Content = styled.div`
   position: relative;
   z-index: 2;
   width: 100%;
-  padding: 1.5rem clamp(1.25rem, 3.5vw, 2.75rem);
+  padding: 1.35rem clamp(1.1rem, 3.5vw, 2.75rem) 2.85rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.35rem;
+
+  ${media.sm} {
+    padding: 1.5rem clamp(1.25rem, 3.5vw, 2.75rem) 2.5rem;
+  }
 `;
 
 export const Eyebrow = styled.span`
@@ -228,16 +236,19 @@ export const Arrow = styled.button`
   width: 2.15rem;
   height: 2.15rem;
   border-radius: ${radii.full};
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #e8e1d5;
-  color: #1c1917;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #fed7aa;
+  color: #ea580c;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.08);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    transform 0.15s ease;
 
   &:hover {
     background: #ea580c;
     border-color: #ea580c;
     color: #ffffff;
+    transform: scale(1.06);
   }
 `;
 
@@ -375,8 +386,12 @@ export const QuickSub = styled.p`
 
 export const QuickGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
+
+  @media (min-width: 480px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 `;
 
 export const QuickTile = styled(Link)`

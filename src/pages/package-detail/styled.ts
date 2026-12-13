@@ -103,9 +103,14 @@ export const ServiceList = styled.ul`
 
 export const ServiceCard = styled.li`
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  gap: 0.65rem;
   padding: 0.75rem;
+
+  @media (min-width: 576px) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+  }
   border: 1px solid var(--color-border);
   border-radius: ${radii.md};
   background: var(--color-surface);

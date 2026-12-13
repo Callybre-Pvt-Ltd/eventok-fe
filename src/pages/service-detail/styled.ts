@@ -88,6 +88,10 @@ export const Breadcrumb = styled.nav`
 export const ProductCard = styled.div`
   display: grid;
   overflow: hidden;
+
+  & > * {
+    min-width: 0;
+  }
   border-radius: 1.35rem;
   border: 1px solid rgba(${brandRgb.chocolate}, 0.08);
   background: rgba(255, 252, 250, 0.92);
@@ -460,7 +464,7 @@ export const CtaStack = styled.div`
   gap: 0.65rem;
 
   ${media.md} {
-    grid-template-columns: 1.45fr 1fr;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
 `;
 

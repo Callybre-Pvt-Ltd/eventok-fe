@@ -120,8 +120,12 @@ export const FilterPillCount = styled.span<{ $active?: boolean }>`
 
 export const Grid = styled.div`
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.5vw, 1rem);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 380px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   ${media.sm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -376,7 +380,7 @@ export const FooterExploreCard = styled.div`
   gap: 1rem;
   width: 100%;
   max-width: 48rem;
-  padding: 1.25rem 1.75rem;
+  padding: clamp(1rem, 3vw, 1.25rem) clamp(1rem, 4vw, 1.75rem);
   border-radius: ${radii.xl};
   background: var(--color-surface);
   border: 1px dashed var(--color-border);

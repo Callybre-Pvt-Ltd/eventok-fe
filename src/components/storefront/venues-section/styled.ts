@@ -67,11 +67,18 @@ export const BannerCtaIcon = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: ${radii.full};
-  background: #ffffff;
-  color: #1c1917;
+  background: #ea580c;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+  transition: background 0.18s ease, transform 0.18s ease;
+
+  ${BannerCta}:hover & {
+    background: #f97316;
+    transform: translateX(2px);
+  }
 `;
 
 export const BannerMediaWrap = styled.div`

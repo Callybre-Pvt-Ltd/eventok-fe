@@ -60,7 +60,7 @@ export const CategoryLinkPill = styled(Link)`
   }
 
   [data-theme='dark'] & {
-    background: rgba(233, 30, 140, 0.16);
+    background: rgba(234, 88, 12, 0.16);
     color: var(--color-primary);
   }
 `;
@@ -187,7 +187,7 @@ export const IncludedCategory = styled.span`
   font-weight: 700;
 
   [data-theme='dark'] & {
-    background: rgba(233, 30, 140, 0.16);
+    background: rgba(234, 88, 12, 0.16);
     color: var(--color-primary);
   }
 `;

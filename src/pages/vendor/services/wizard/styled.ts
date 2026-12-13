@@ -827,7 +827,7 @@ export const PresetChip = styled.button<{ $added?: boolean }>`
 
   [data-theme='dark'] & {
     background: ${({ $added }) =>
-      $added ? 'rgba(233, 30, 140, 0.15)' : 'var(--color-surface-elevated)'};
+      $added ? 'rgba(234, 88, 12, 0.15)' : 'var(--color-surface-elevated)'};
     border-color: ${({ $added }) =>
       $added ? 'var(--color-primary)' : 'var(--color-border)'};
     color: ${({ $added }) =>
@@ -896,6 +896,6 @@ export const ItemCatTag = styled.span`
   white-space: nowrap;
 
   [data-theme='dark'] & {
-    background: rgba(233, 30, 140, 0.16);
+    background: rgba(234, 88, 12, 0.16);
   }
 `;

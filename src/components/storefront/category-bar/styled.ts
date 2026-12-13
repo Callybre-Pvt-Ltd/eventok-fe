@@ -79,15 +79,15 @@ export const NavArrowButton = styled.button`
   width: 2rem;
   height: 2rem;
   border-radius: ${radii.full};
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  color: #ea580c;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    background: #ea580c;
+    border-color: #ea580c;
     color: #ffffff;
     transform: scale(1.08);
   }

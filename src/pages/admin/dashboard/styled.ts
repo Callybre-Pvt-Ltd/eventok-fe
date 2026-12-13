@@ -104,11 +104,15 @@ export const MetricSubtext = styled.span`
 
 export const CockpitGrid = styled.div`
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 1.5rem;
 
+  & > * {
+    min-width: 0;
+  }
+
   ${media.belowLg} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 

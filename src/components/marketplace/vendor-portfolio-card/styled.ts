@@ -78,21 +78,33 @@ export const NavBtn = styled.button<{ $side: 'left' | 'right' }>`
   top: 50%;
   ${({ $side }) => ($side === 'left' ? 'left: 8px' : 'right: 8px')};
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: none;
-  background: rgba(${brandRgb.sage}, 0.9);
+  border: 1px solid #fed7aa;
+  background: rgba(255, 255, 255, 0.94);
+  color: #ea580c;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 3;
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 0.2s ease, background 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease;
 
   ${ImageStage}:hover & {
     opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #ffffff;
   }
 `;
 

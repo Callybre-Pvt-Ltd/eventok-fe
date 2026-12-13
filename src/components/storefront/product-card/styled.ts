@@ -144,9 +144,10 @@ export const TitleLink = styled(Link)`
 
 export const PriceRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.4rem 0.5rem;
   margin-top: auto;
   padding-top: 0.15rem;
 `;
@@ -219,7 +220,7 @@ export const BookButton = styled(Link)`
   justify-content: center;
   flex-shrink: 0;
   width: auto;
-  padding: 0.425rem 0.9rem;
+  padding: 0.425rem 0.85rem;
   min-height: 36px;
   border-radius: ${radii.full};
   background: #ea580c;
@@ -231,6 +232,11 @@ export const BookButton = styled(Link)`
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
   transition: background 0.15s ease, transform 0.15s ease;
+
+  @media (max-width: 420px) {
+    padding: 0.375rem 0.725rem;
+    font-size: 0.72rem;
+  }
 
   &:hover {
     background: #c2410c;
