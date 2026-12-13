@@ -58,6 +58,11 @@ export const Rail = styled.div`
 
 export const CardSlot = styled.div`
   width: clamp(14.5rem, 74vw, 16.5rem);
+  display: flex;
+
+  & > * {
+    width: 100%;
+  }
 
   ${media.md} {
     width: 17.5rem;
@@ -70,7 +75,8 @@ export const CardSlot = styled.div`
 
 export const ExploreMoreCard = styled(Link)`
   width: clamp(14.5rem, 74vw, 16.5rem);
-  min-height: 18.5rem;
+  min-height: 17.5rem;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -108,6 +114,13 @@ export const ExploreCircle = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+
+  ${ExploreMoreCard}:hover & {
+    background: #ea580c;
+    color: #ffffff;
+    transform: translateX(2px);
+  }
 `;
 
 export const ExploreCardTitle = styled.span`

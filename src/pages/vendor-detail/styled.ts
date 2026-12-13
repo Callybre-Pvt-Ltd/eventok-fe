@@ -292,6 +292,12 @@ export const ReviewCard = styled.div<{ $palette: ThemePalette }>`
   border-radius: 16px;
   border: 1px solid ${({ $palette }) => $palette.border};
   margin-bottom: 1rem;
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
 `;
 
 export const ReviewAvatar = styled.div`

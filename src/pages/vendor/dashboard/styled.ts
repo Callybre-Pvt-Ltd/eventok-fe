@@ -122,11 +122,15 @@ export const MetricSubtext = styled.span`
 
 export const DashboardGrid = styled.div`
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr);
   gap: 1.5rem;
 
+  & > * {
+    min-width: 0;
+  }
+
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 

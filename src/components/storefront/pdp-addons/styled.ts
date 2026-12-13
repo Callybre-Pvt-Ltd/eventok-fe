@@ -71,7 +71,7 @@ export const Row = styled.li<{ $selected?: boolean }>`
 
   [data-theme='dark'] & {
     background: ${({ $selected }) =>
-      $selected ? 'rgba(233, 30, 140, 0.14)' : 'var(--color-surface-elevated)'};
+      $selected ? 'rgba(234, 88, 12, 0.14)' : 'var(--color-surface-elevated)'};
     border-color: ${({ $selected }) =>
       $selected ? 'var(--color-primary)' : 'var(--color-border)'};
   }

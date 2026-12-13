@@ -133,7 +133,7 @@ export function FeaturedShowcase() {
                     <StoryTitle>{story.title}</StoryTitle>
                     <StoryDesc>{story.desc}</StoryDesc>
                   </StoryText>
-                  <StoryCircleBtn $accent={story.accent}>
+                  <StoryCircleBtn>
                     <ArrowRight size={15} />
                   </StoryCircleBtn>
                 </StoryContent>

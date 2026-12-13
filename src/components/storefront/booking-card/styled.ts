@@ -197,6 +197,11 @@ export const TrustRow = styled.div`
   padding-top: 0.75rem;
   border-top: 1px solid ${brandColors.tan};
 
+  @media (max-width: 360px) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
   [data-theme='dark'] & {
     border-top-color: var(--color-border);
   }

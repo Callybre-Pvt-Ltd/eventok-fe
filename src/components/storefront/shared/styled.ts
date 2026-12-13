@@ -116,16 +116,23 @@ export const RoundButton = styled.button`
   align-items: center;
   justify-content: center;
   border-radius: ${radii.full};
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid #fed7aa;
+  background: #ffffff;
+  color: #ea580c;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    transform 0.15s ease;
+
+  ${media.belowSm} {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
 
   &:hover:not(:disabled) {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    background: #ea580c;
+    border-color: #ea580c;
     color: #ffffff;
+    transform: translateY(-1px);
   }
 
   &:disabled {

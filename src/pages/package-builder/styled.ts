@@ -39,10 +39,18 @@ export const Steps = styled.ol`
   gap: 0.5rem;
   margin: 1.5rem 0;
   list-style: none;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 export const StepItem = styled.li<{ $active: boolean }>`
   flex: 1 1 0;
+  min-width: 4.5rem;
   display: grid;
   gap: 0.375rem;
   font-size: ${fontSizes.xs};

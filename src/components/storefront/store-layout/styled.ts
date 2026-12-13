@@ -23,6 +23,7 @@ export const VisualizeFab = styled(Link)`
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 45;
+  max-width: calc(100vw - 2rem);
   display: none;
   align-items: center;
   gap: 0.6rem;

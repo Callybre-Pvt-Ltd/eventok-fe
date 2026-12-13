@@ -126,7 +126,7 @@ export default function CustomerDashboardPage() {
                   </LauncherSub>
                 </LauncherText>
               </LauncherLeft>
-              <ArrowRight size={16} color="var(--color-text-secondary)" />
+              <ArrowRight size={16} color="var(--color-primary)" />
             </LauncherCard>
 
             <LauncherCard onClick={() => navigate(ROUTES.PACKAGE_BUILDER)}>
@@ -141,7 +141,7 @@ export default function CustomerDashboardPage() {
                   </LauncherSub>
                 </LauncherText>
               </LauncherLeft>
-              <ArrowRight size={16} color="var(--color-text-secondary)" />
+              <ArrowRight size={16} color="var(--color-primary)" />
             </LauncherCard>
 
             <LauncherCard onClick={() => navigate(ROUTES.CUSTOMER_CHAT)}>
@@ -158,7 +158,7 @@ export default function CustomerDashboardPage() {
                   </LauncherSub>
                 </LauncherText>
               </LauncherLeft>
-              <ArrowRight size={16} color="var(--color-text-secondary)" />
+              <ArrowRight size={16} color="var(--color-primary)" />
             </LauncherCard>
           </LauncherList>
         </SectionBlock>

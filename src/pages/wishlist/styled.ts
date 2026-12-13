@@ -27,11 +27,17 @@ export const Title = styled.h1`
 
 export const Grid = styled.div`
   display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 380px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
 
   ${media.md} {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
   }
 
   ${media.xl} {

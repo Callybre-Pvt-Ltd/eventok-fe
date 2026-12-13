@@ -124,8 +124,8 @@ export const ActivePreviewBar = styled.div`
   font-size: ${fontSizes.xs};
 
   [data-theme='dark'] & {
-    background: rgba(233, 30, 140, 0.14);
-    border-color: rgba(233, 30, 140, 0.35);
+    background: rgba(234, 88, 12, 0.14);
+    border-color: rgba(234, 88, 12, 0.35);
   }
 `;
 
