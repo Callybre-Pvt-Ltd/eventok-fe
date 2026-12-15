@@ -13,6 +13,10 @@ export const TriggerBar = styled.button<{ $palette: ThemePalette }>`
   box-shadow: 0 4px 24px ${({ $palette }) => $palette.shadow};
   transition: box-shadow 0.3s, transform 0.3s;
 
+  @media (max-width: 575px) {
+    padding: 12px 14px;
+  }
+
   &:hover {
     box-shadow: 0 8px 32px rgba(${brandRgb.forest}, 0.15);
     transform: translateY(-2px);
@@ -23,6 +27,7 @@ export const TriggerInner = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   color: inherit;
 `;
 
@@ -30,6 +35,10 @@ export const TriggerPlaceholder = styled.span<{ $palette: ThemePalette }>`
   font-size: 0.9375rem;
   font-weight: 500;
   color: ${({ $palette }) => $palette.textSecondary};
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 export const Backdrop = styled(motion.div)`
@@ -53,6 +62,11 @@ export const Modal = styled(motion.div)<{ $palette: ThemePalette }>`
   border-radius: 24px;
   padding: 28px;
   box-shadow: 0 24px 80px rgba(${brandRgb.charcoal}, 0.2);
+
+  @media (max-width: 575px) {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
 `;
 
 export const ModalHeader = styled.div`

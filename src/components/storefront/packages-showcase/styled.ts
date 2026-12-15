@@ -6,6 +6,7 @@ export const Grid = styled.div`
   display: grid;
   gap: 1.75rem;
   grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
 
   ${media.md} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -211,7 +212,13 @@ export const SearchWrap = styled.div`
   display: flex;
   align-items: center;
   flex: 1;
-  max-width: 28rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  ${media.md} {
+    max-width: 28rem;
+  }
 `;
 
 export const SearchIcon = styled.span`

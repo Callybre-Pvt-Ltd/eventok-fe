@@ -387,6 +387,7 @@ export const QuickSub = styled.p`
 export const QuickGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 0.5rem;
 
   @media (min-width: 480px) {
@@ -398,6 +399,7 @@ export const QuickTile = styled(Link)`
   display: flex;
   flex-direction: column;
   align-items: center;
+  height: 100%;
   border-radius: 12px;
   background: #faf7f2;
   border: 1px solid #e8e1d5;

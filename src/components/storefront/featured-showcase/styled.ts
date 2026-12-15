@@ -83,6 +83,7 @@ export const MiniTileGrid = styled.div`
   display: grid;
   gap: 0.65rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 
   ${media.sm} {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -93,6 +94,7 @@ export const MiniTileCard = styled(Link)`
   display: flex;
   flex-direction: column;
   align-items: center;
+  height: 100%;
   gap: 0.4rem;
   padding: 0.45rem;
   border-radius: 12px;
@@ -113,6 +115,7 @@ export const MiniTileCard = styled(Link)`
 export const MiniThumb = styled.img`
   width: 100%;
   aspect-ratio: 1;
+  flex-shrink: 0;
   border-radius: 8px;
   object-fit: cover;
   background: #f3ece2;
@@ -122,6 +125,7 @@ export const MiniLabel = styled.span`
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.25;
+  min-height: 2.5em;
   color: #1c1917;
   text-align: center;
   display: -webkit-box;
@@ -134,6 +138,7 @@ export const EditorialGrid = styled.div`
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
 
   ${media.sm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -144,6 +149,7 @@ export const StoryTile = styled(Link)`
   position: relative;
   display: flex;
   align-items: flex-end;
+  height: 100%;
   min-height: 13.5rem;
   border-radius: 18px;
   overflow: hidden;

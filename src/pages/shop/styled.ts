@@ -258,6 +258,11 @@ export const ToolbarRight = styled.div`
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  width: 100%;
+
+  ${media.md} {
+    width: auto;
+  }
 `;
 
 export const ShopSearchBox = styled.div`
@@ -451,11 +456,13 @@ export const Grid = styled.div<{ $updating?: boolean }>`
   display: grid;
   gap: 1.35rem;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   opacity: ${({ $updating }) => ($updating ? 0.68 : 1)};
   transition: opacity 0.2s ease;
 
   & > * {
     min-width: 0;
+    height: 100%;
   }
 
   ${media.sm} {

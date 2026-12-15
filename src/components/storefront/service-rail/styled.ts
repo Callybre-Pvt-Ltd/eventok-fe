@@ -39,6 +39,7 @@ export const ExploreTextLink = styled(Link)`
 
 export const Rail = styled.div`
   display: flex;
+  align-items: stretch;
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;

@@ -263,12 +263,14 @@ export const SubItemCount = styled.span`
 export const PillarGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 1.25rem;
 `;
 
 export const CategoryCard = styled(Link)`
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: ${radii.md};
@@ -313,6 +315,8 @@ export const CardImg = styled.img`
 export const CardBody = styled.div`
   padding: 1rem 1.15rem;
   display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.35rem;
 `;
