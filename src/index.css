@@ -203,19 +203,58 @@ button {
 
 /* ==========================================================================
    Ant Design Dropdown, Select, Menu Contrast & Elevation Fix
-   Prevents dropdown popups from blending into white page backgrounds
+   Prevents outer popper wrappers from rendering duplicate nested borders
    ========================================================================== */
-.ant-select-dropdown,
 .ant-dropdown,
-.ant-dropdown-menu,
 .ant-picker-dropdown {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  z-index: 1050;
+}
+
+.ant-select-dropdown,
+.ant-dropdown-menu,
+.ant-picker-dropdown .ant-picker-panel-container {
   background-color: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 10px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14),
-    0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 6px -1px rgba(28, 25, 23, 0.05),
+    0 12px 24px -4px rgba(28, 25, 23, 0.1) !important;
+  outline: none !important;
+}
+
+.ant-select-dropdown,
+.ant-dropdown-menu {
   padding: 6px !important;
   z-index: 1050;
+}
+
+.ant-dropdown-menu .ant-dropdown-menu-item,
+.ant-dropdown-menu .ant-dropdown-menu-item > .ant-dropdown-menu-title-content,
+.ant-dropdown-menu .ant-dropdown-menu-item a {
+  outline: none !important;
+}
+
+.ant-dropdown-menu .ant-dropdown-menu-item {
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.ant-dropdown-menu .ant-dropdown-menu-item:hover,
+.ant-dropdown-menu .ant-dropdown-menu-item-active {
+  background-color: #fff7ed !important;
+  color: #ea580c !important;
+}
+
+.ant-dropdown-menu .ant-dropdown-menu-item:focus-visible {
+  background-color: #fff7ed !important;
+  color: #ea580c !important;
+  outline: none !important;
 }
 
 .ant-select-dropdown .ant-select-item {

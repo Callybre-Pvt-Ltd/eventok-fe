@@ -111,6 +111,7 @@ export const VenueGrid = styled.div`
   display: grid;
   gap: 1.25rem;
   grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 
   ${media.sm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -128,6 +129,7 @@ export const VenueCard = styled.article`
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition: transform 0.2s ease, border-color 0.2s ease;
 
   &:hover {

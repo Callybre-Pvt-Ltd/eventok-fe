@@ -122,6 +122,14 @@ export const Grid = styled.div`
   display: grid;
   gap: clamp(0.75rem, 2.5vw, 1rem);
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+
+  & > * {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+  }
 
   @media (min-width: 380px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -152,6 +160,8 @@ export const Tile = styled(Link)`
   position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
   border-radius: ${radii.xl};
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -191,6 +201,7 @@ export const TileMedia = styled.div`
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 11;
+  flex-shrink: 0;
   overflow: hidden;
   background: var(--color-surface-hover);
 `;
@@ -295,12 +306,13 @@ export const TileBody = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 0.625rem;
+  flex: 1 1 auto;
   padding: 0.875rem 1rem;
-  min-height: 4.15rem;
+  min-height: 4.75rem;
 
   ${media.belowSm} {
     padding: 0.75rem 0.85rem;
-    min-height: 3.85rem;
+    min-height: 4.35rem;
   }
 `;
 
@@ -317,6 +329,7 @@ export const TileName = styled.span`
   font-size: ${fontSizes.sm};
   font-weight: 700;
   line-height: 1.25;
+  min-height: 2.5em;
   color: var(--color-text);
   transition: color 0.2s ease;
   display: -webkit-box;

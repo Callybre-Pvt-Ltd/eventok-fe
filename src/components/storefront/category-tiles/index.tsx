@@ -187,6 +187,7 @@ export function CategoryTiles({
                       transition: { duration: 0.2 },
                     }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ display: 'flex', width: '100%', height: '100%' }}
                   >
                     <Tile to={`${hrefPrefix}/${category.slug}`}>
                       <TileMedia>

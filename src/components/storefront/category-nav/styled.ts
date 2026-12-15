@@ -41,12 +41,7 @@ export const NavGroup = styled.div`
   position: relative;
   display: flex;
   align-items: center;
-
-  &:hover > div {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
+  outline: none;
 `;
 
 export const NavTrigger = styled(Link)<{ $active?: boolean }>`
@@ -54,6 +49,7 @@ export const NavTrigger = styled(Link)<{ $active?: boolean }>`
   align-items: center;
   gap: 0.25rem;
   padding: 0.875rem 0;
+  outline: none;
 
   @media (max-width: 575px) {
     padding: 0.625rem 0;

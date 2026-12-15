@@ -32,8 +32,10 @@ export const MainBar = styled.div`
   color: #1c1917;
 
   ${media.belowSm} {
-    gap: 0.45rem;
-    padding: 0.5rem 0.625rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    column-gap: 0.5rem;
+    padding: 0.5rem 0.75rem 0.625rem;
   }
 
   ${media.lg} {
@@ -117,8 +119,14 @@ export const SearchForm = styled.form`
   }
 
   ${media.belowSm} {
-    gap: 0.25rem;
-    padding: 0.2rem 0.2rem 0.2rem 0.65rem;
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    gap: 0.375rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border-radius: 12px;
   }
 `;
 
@@ -126,20 +134,17 @@ export const SearchIcon = styled.span`
   display: inline-flex;
   color: #8c827a;
   flex: 0 0 auto;
-
-  @media (max-width: 420px) {
-    display: none;
-  }
 `;
 
 export const SearchInput = styled.input`
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 36px;
   border: none;
   outline: none;
   background: transparent;
   font-family: ${fontFamily.body};
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #1c1917;
 
@@ -153,20 +158,15 @@ export const SearchSubmit = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   flex: 0 0 auto;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: #ea580c;
   color: #ffffff;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease;
-
-  @media (max-width: 420px) {
-    width: 1.95rem;
-    height: 1.95rem;
-  }
 
   &:hover {
     background: #c2410c;
