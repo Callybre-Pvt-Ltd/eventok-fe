@@ -22,6 +22,33 @@ interface DashboardStats {
   pending_reviews: number;
 }
 
+type VendorStatusCounts = Record<
+  'APPROVED' | 'PENDING' | 'UNDER_REVIEW' | 'REJECTED',
+  number
+>;
+
+export interface VendorAnalytics {
+  from: string;
+  to: string;
+  total: number;
+  active: number;
+  inactive: number;
+  byStatus: VendorStatusCounts;
+  registrations: { date: string; count: number }[];
+  registrationsInRange: number;
+}
+
+interface ApiVendorAnalytics {
+  from_date: string;
+  to_date: string;
+  total: number;
+  active: number;
+  inactive: number;
+  by_status: VendorStatusCounts;
+  registrations: { date: string; count: number }[];
+  registrations_in_range: number;
+}
+
 const wrap = async <T>(fn: () => Promise<T>): Promise<ServiceResponse<T>> => {
   try {
     return { data: await fn(), error: null };
@@ -177,6 +204,32 @@ export const analyticsService = {
         openEnquiries: raw.open_enquiries,
         bookingsThisMonth: raw.bookings_this_month,
         raw,
+      };
+    });
+  },
+
+  /** Vendor overview: totals, active/inactive split and registration trend. */
+  async getVendorAnalytics(
+    fromDate: string,
+    toDate: string,
+  ): Promise<ServiceResponse<VendorAnalytics>> {
+    return wrap(async () => {
+      const raw = await apiRequest<ApiVendorAnalytics>(
+        '/admin/analytics/vendors',
+        { query: { from_date: fromDate, to_date: toDate } },
+      );
+      return {
+        from: raw.from_date,
+        to: raw.to_date,
+        total: raw.total,
+        active: raw.active,
+        inactive: raw.inactive,
+        byStatus: raw.by_status,
+        registrations: raw.registrations.map(p => ({
+          date: p.date,
+          count: p.count,
+        })),
+        registrationsInRange: raw.registrations_in_range,
       };
     });
   },

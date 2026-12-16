@@ -135,8 +135,14 @@ export function useLoginPage() {
     clerkLoaded,
     hasStaleSessionError: isSignedIn && sessionFailed && !session,
     sessionError,
-    onRetrySession: () => void refreshSession(),
-    onSignOut: () => void logout(),
+    onRetrySession: () => {
+      setError(null);
+      void refreshSession();
+    },
+    onSignOut: () => {
+      setError(null);
+      void logout();
+    },
     nextPath,
     onSubmit,
     needsCode,

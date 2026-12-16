@@ -106,41 +106,53 @@ export default function LoginPage() {
       <AuthSubtitle $palette={palette}>{t('auth.loginSubtitle')}</AuthSubtitle>
       {hasStaleSessionError && (
         <ErrorMsg $palette={palette}>
-          {sessionError ?? t('auth.portalUnavailable')}{' '}
-          <button
-            type="button"
-            onClick={onRetrySession}
+          <span>{sessionError ?? t('auth.portalUnavailable')}</span>
+          <span
             style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: 'inherit',
-              textDecoration: 'underline',
-              fontWeight: 700,
-              cursor: 'pointer',
-              marginRight: '0.75rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              marginLeft: '0.5rem',
             }}
           >
-            {t('common.retry')}
-          </button>
-          <button
-            type="button"
-            onClick={onSignOut}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: 'inherit',
-              textDecoration: 'underline',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            {t('auth.signOut')}
-          </button>
+            <button
+              type="button"
+              onClick={onRetrySession}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: 'inherit',
+                textDecoration: 'underline',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {t('common.retry')}
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: 'inherit',
+                textDecoration: 'underline',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {t('auth.signOut')}
+            </button>
+          </span>
         </ErrorMsg>
       )}
-      {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
+      {error &&
+        (!hasStaleSessionError ||
+          error !== (sessionError ?? t('auth.portalUnavailable'))) && (
+          <ErrorMsg $palette={palette}>{error}</ErrorMsg>
+        )}
       <AuthForm
         onSubmit={e => {
           e.preventDefault();
