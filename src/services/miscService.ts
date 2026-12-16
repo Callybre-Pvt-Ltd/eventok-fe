@@ -49,6 +49,69 @@ interface ApiVendorAnalytics {
   registrations_in_range: number;
 }
 
+interface ApiVendorSummaryRow {
+  status: string;
+  created_at: string;
+}
+
+export function buildVendorAnalyticsFromRows(
+  rows: readonly ApiVendorSummaryRow[],
+  fromDate: string,
+  toDate: string,
+): VendorAnalytics {
+  const byStatus: VendorStatusCounts = {
+    APPROVED: 0,
+    PENDING: 0,
+    UNDER_REVIEW: 0,
+    REJECTED: 0,
+  };
+  const dailyMap = new Map<string, number>();
+
+  for (const row of rows) {
+    const rawStatus = (row.status || 'PENDING').toUpperCase();
+    if (rawStatus in byStatus) {
+      byStatus[rawStatus as keyof VendorStatusCounts] += 1;
+    } else {
+      byStatus.PENDING += 1;
+    }
+    const dayKey = (row.created_at || '').slice(0, 10);
+    if (dayKey && dayKey >= fromDate && dayKey <= toDate) {
+      dailyMap.set(dayKey, (dailyMap.get(dayKey) ?? 0) + 1);
+    }
+  }
+
+  const registrations: { date: string; count: number }[] = [];
+  const start = new Date(`${fromDate}T00:00:00Z`);
+  const end = new Date(`${toDate}T00:00:00Z`);
+  let registrationsInRange = 0;
+
+  if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+    for (
+      const cur = new Date(start);
+      cur <= end;
+      cur.setUTCDate(cur.getUTCDate() + 1)
+    ) {
+      const key = cur.toISOString().slice(0, 10);
+      const count = dailyMap.get(key) ?? 0;
+      registrationsInRange += count;
+      registrations.push({ date: key, count });
+    }
+  }
+
+  const total = rows.length;
+  const active = byStatus.APPROVED;
+  return {
+    from: fromDate,
+    to: toDate,
+    total,
+    active,
+    inactive: Math.max(0, total - active),
+    byStatus,
+    registrations,
+    registrationsInRange,
+  };
+}
+
 const wrap = async <T>(fn: () => Promise<T>): Promise<ServiceResponse<T>> => {
   try {
     return { data: await fn(), error: null };
@@ -214,30 +277,47 @@ export const analyticsService = {
     toDate: string,
   ): Promise<ServiceResponse<VendorAnalytics>> {
     return wrap(async () => {
-      const raw = await apiRequest<ApiVendorAnalytics>(
-        '/admin/analytics/vendors',
-        { query: { from_date: fromDate, to_date: toDate } },
-      );
-      return {
-        from: raw.from_date,
-        to: raw.to_date,
-        total: raw.total,
-        active: raw.active,
-        inactive: raw.inactive,
-        byStatus: raw.by_status,
-        registrations: raw.registrations.map(p => ({
-          date: p.date,
-          count: p.count,
-        })),
-        registrationsInRange: raw.registrations_in_range,
-      };
+      try {
+        const raw = await apiRequest<ApiVendorAnalytics>(
+          '/admin/analytics/vendors',
+          { query: { from: fromDate, to: toDate } },
+        );
+        return {
+          from: raw.from_date,
+          to: raw.to_date,
+          total: raw.total,
+          active: raw.active,
+          inactive: raw.inactive,
+          byStatus: raw.by_status,
+          registrations: raw.registrations.map(p => ({
+            date: p.date,
+            count: p.count,
+          })),
+          registrationsInRange: raw.registrations_in_range,
+        };
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+        const rows: ApiVendorSummaryRow[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const res = await apiRequestPaginated<ApiVendorSummaryRow>(
+            '/admin/vendors',
+            { query: { page, page_size: 100 } },
+          );
+          rows.push(...(res.items ?? []));
+          totalPages = res.pages ?? 1;
+          page += 1;
+        } while (page <= totalPages && page <= 10);
+        return buildVendorAnalyticsFromRows(rows, fromDate, toDate);
+      }
     });
   },
 
   async getAnalytics(fromDate: string, toDate: string) {
     return wrap(() =>
       apiRequest('/admin/analytics', {
-        query: { from_date: fromDate, to_date: toDate },
+        query: { from: fromDate, to: toDate },
       }),
     );
   },
