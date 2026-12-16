@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import {
+  BarChart3,
   LayoutDashboard,
   Calendar,
   User,
@@ -47,6 +48,11 @@ const adminNav: NavItem[] = [
     path: ROUTES.ADMIN_DASHBOARD,
     labelKey: 'admin.dashboard',
     icon: LayoutDashboard,
+  },
+  {
+    path: ROUTES.ADMIN_ANALYTICS,
+    labelKey: 'admin.analytics',
+    icon: BarChart3,
   },
   { path: ROUTES.ADMIN_VENDORS, labelKey: 'admin.vendors', icon: Store },
   { path: ROUTES.ADMIN_SERVICES, labelKey: 'admin.services', icon: Wrench },

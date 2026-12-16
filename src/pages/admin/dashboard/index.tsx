@@ -1,12 +1,18 @@
 import { Button, Tag } from 'antd';
-import { Calendar, Store, Users, Wrench } from 'lucide-react';
+import {
+  BarChart3,
+  Calendar,
+  ShieldCheck,
+  Store,
+  Users,
+  Wrench,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/global/empty-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { ROUTES } from '@/constants/routes';
-import { VendorOverview } from '@/components/admin/vendor-analytics';
-import { useVendorAnalytics } from '@/components/admin/vendor-analytics/helper';
+import { useAuth } from '@/hooks/auth/use-auth';
 import { useAdminDashboard } from './helper';
 import {
   ActionTile,
@@ -35,17 +41,26 @@ import {
 export default function AdminDashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { session } = useAuth();
+  const isSuperAdmin = session?.user.role === 'super_admin';
   const { stats, pendingVendors, recentBookings, isLoading } =
     useAdminDashboard();
-  const vendorAnalytics = useVendorAnalytics();
 
   if (isLoading) return <LoadingState />;
 
   return (
     <CockpitWrap>
       <CockpitHeader>
-        <CockpitEyebrow>Marketplace Command Center</CockpitEyebrow>
-        <CockpitTitle>{t('admin.dashboardTitle')}</CockpitTitle>
+        <CockpitEyebrow>
+          {isSuperAdmin
+            ? 'Marketplace Command Center · Super Admin'
+            : 'Marketplace Command Center'}
+        </CockpitEyebrow>
+        <CockpitTitle>
+          {isSuperAdmin
+            ? t('admin.superAdminDashboardTitle')
+            : t('admin.dashboardTitle')}
+        </CockpitTitle>
         <CockpitSub>
           Live operational status, vendor verifications, and booking activity
           across EventOK.
@@ -143,9 +158,17 @@ export default function AdminDashboardPage() {
               <BlockTitle>Platform Controls</BlockTitle>
             </BlockHeader>
             <ActionTileGrid>
+              <ActionTile onClick={() => navigate(ROUTES.ADMIN_ANALYTICS)}>
+                <BarChart3 size={18} color="var(--color-primary)" />
+                <span>Analytics</span>
+              </ActionTile>
               <ActionTile onClick={() => navigate(ROUTES.ADMIN_VENDORS)}>
                 <Store size={18} color="var(--color-primary)" />
                 <span>Vendors</span>
+              </ActionTile>
+              <ActionTile onClick={() => navigate(ROUTES.ADMIN_APPROVALS)}>
+                <ShieldCheck size={18} color="var(--color-primary)" />
+                <span>Approvals</span>
               </ActionTile>
               <ActionTile onClick={() => navigate(ROUTES.ADMIN_SERVICES)}>
                 <Wrench size={18} color="var(--color-primary)" />
@@ -207,8 +230,6 @@ export default function AdminDashboardPage() {
           </SectionBlock>
         </div>
       </CockpitGrid>
-
-      {vendorAnalytics.data && <VendorOverview data={vendorAnalytics.data} />}
     </CockpitWrap>
   );
 }

@@ -1,19 +1,29 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { analyticsService } from '@/services';
 
-const DEFAULT_RANGE_DAYS = 30;
+export type VendorRangeDays = 7 | 30 | 90 | 365;
+
+const DEFAULT_RANGE_DAYS: VendorRangeDays = 30;
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Last `DEFAULT_RANGE_DAYS` days, inclusive of today (UTC, matching the backend). */
-export function defaultVendorRange() {
+/** Last `days` days, inclusive of today (UTC, matching the backend). */
+export function buildVendorRange(days: VendorRangeDays = DEFAULT_RANGE_DAYS) {
   const to = new Date();
   const from = new Date(to);
-  from.setUTCDate(to.getUTCDate() - DEFAULT_RANGE_DAYS);
+  from.setUTCDate(to.getUTCDate() - days);
   return { from: isoDay(from), to: isoDay(to) };
 }
 
-export function useVendorAnalytics(range = defaultVendorRange()) {
+export function defaultVendorRange() {
+  return buildVendorRange(DEFAULT_RANGE_DAYS);
+}
+
+export function useVendorAnalytics(initialDays: VendorRangeDays = 30) {
+  const [rangeDays, setRangeDays] = useState<VendorRangeDays>(initialDays);
+  const range = buildVendorRange(rangeDays);
+
   const query = useQuery({
     queryKey: ['admin-vendor-analytics', range.from, range.to],
     queryFn: async () => {
@@ -28,7 +38,11 @@ export function useVendorAnalytics(range = defaultVendorRange()) {
 
   return {
     data: query.data ?? null,
+    rangeDays,
+    setRangeDays,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
+    refetch: () => void query.refetch(),
   };
 }
