@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import type { TooltipContentProps } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/global/empty-state';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
@@ -170,21 +171,14 @@ export function VendorOverview({
     active,
     payload,
     label,
-  }: {
-    active?: boolean;
-    payload?: ReadonlyArray<{
-      name?: string;
-      value?: number | string;
-      payload?: Record<string, unknown>;
-    }>;
-    label?: string | number;
-  }) => {
+  }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
     const item = payload[0];
+    const rowPayload = item.payload as
+      | { fullDate?: string; name?: string }
+      | undefined;
     const rowTitle =
-      (item.payload?.fullDate as string | undefined) ??
-      (item.payload?.name as string | undefined) ??
-      String(label ?? '');
+      rowPayload?.fullDate ?? rowPayload?.name ?? String(label ?? '');
     const numericVal = Number(item.value ?? 0);
     return (
       <TooltipCard $palette={palette}>
