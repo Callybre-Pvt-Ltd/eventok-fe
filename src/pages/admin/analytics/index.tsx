@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/components/global/loading-state';
+import { VendorOverview } from '@/components/admin/vendor-analytics';
+import { useVendorAnalytics } from '@/components/admin/vendor-analytics/helper';
 import { useAdminAnalytics } from './helper';
 import { PageTitle, StatCard, StatLabel, StatValue, StatsGrid } from './styled';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
@@ -8,6 +10,7 @@ export default function AdminAnalyticsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
   const { stats, isLoading } = useAdminAnalytics();
+  const vendors = useVendorAnalytics();
   if (isLoading) return <LoadingState />;
   return (
     <>
@@ -26,6 +29,7 @@ export default function AdminAnalyticsPage() {
           </StatValue>
         </StatCard>
       </StatsGrid>
+      {vendors.data && <VendorOverview data={vendors.data} />}
     </>
   );
 }

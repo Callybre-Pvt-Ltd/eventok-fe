@@ -191,10 +191,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.kind === 'unauthorized') {
           setSession(null);
           setSessionFailed(true);
-          const msg = result.error.message || 'Authentication failed';
+          const reason =
+            typeof result.error.details?.reason === 'string'
+              ? result.error.details.reason
+              : null;
+          const msg =
+            reason === 'TOKEN_EXPIRED'
+              ? 'Clerk session token was rejected as expired. Verify your device/server clock matches UTC time, or sign out and try again.'
+              : result.error.message || 'Authentication failed';
           lastSessionErrorRef.current = msg;
           setSessionError(msg);
-          console.error('Session refresh unauthorized:', msg);
+          console.error('Session refresh unauthorized:', msg, reason ?? '');
           return null;
         }
 

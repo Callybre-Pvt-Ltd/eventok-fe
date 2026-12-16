@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/global/empty-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { ROUTES } from '@/constants/routes';
+import { VendorOverview } from '@/components/admin/vendor-analytics';
+import { useVendorAnalytics } from '@/components/admin/vendor-analytics/helper';
 import { useAdminDashboard } from './helper';
 import {
   ActionTile,
@@ -35,6 +37,7 @@ export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const { stats, pendingVendors, recentBookings, isLoading } =
     useAdminDashboard();
+  const vendorAnalytics = useVendorAnalytics();
 
   if (isLoading) return <LoadingState />;
 
@@ -204,6 +207,8 @@ export default function AdminDashboardPage() {
           </SectionBlock>
         </div>
       </CockpitGrid>
+
+      {vendorAnalytics.data && <VendorOverview data={vendorAnalytics.data} />}
     </CockpitWrap>
   );
 }
