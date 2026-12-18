@@ -78,11 +78,7 @@ export function ProfileMenu({
     clerkUserLoaded && clerkUser?.hasImage ? clerkUser.imageUrl : null;
   const hasVendorAccount =
     role === 'vendor' || Boolean(user?.vendorId) || Boolean(user?.vendorStatus);
-  const isApprovedVendor =
-    role === 'vendor' || user?.vendorStatus === 'approved';
-  const vendorPath = isApprovedVendor
-    ? ROUTES.VENDOR_DASHBOARD
-    : ROUTES.VENDOR_PENDING;
+  const vendorPath = ROUTES.VENDOR_DASHBOARD;
 
   return (
     <MenuRoot ref={rootRef}>
@@ -131,7 +127,7 @@ export function ProfileMenu({
               onClick={() => setOpen(false)}
             >
               <Store size={16} aria-hidden />
-              {isApprovedVendor ? 'Vendor portal' : 'Vendor portal (Pending)'}
+              Vendor portal
             </MenuItem>
           ) : onOpenBecomeVendor ? (
             <MenuItemButton
@@ -147,6 +143,14 @@ export function ProfileMenu({
             </MenuItemButton>
           ) : null}
 
+          <MenuItem
+            role="menuitem"
+            to={ROUTES.CUSTOMER_DASHBOARD}
+            onClick={() => setOpen(false)}
+          >
+            <User size={16} aria-hidden />
+            Dashboard
+          </MenuItem>
           <MenuItem
             role="menuitem"
             to={ROUTES.CUSTOMER_BOOKINGS}

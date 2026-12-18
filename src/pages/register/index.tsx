@@ -86,17 +86,10 @@ export default function RegisterPage() {
           size="lg"
           fullWidth
           onClick={() => {
-            navigate(
-              existingVendorStatus === 'approved'
-                ? ROUTES.VENDOR_DASHBOARD
-                : ROUTES.VENDOR_PENDING,
-              { replace: true },
-            );
+            navigate(ROUTES.VENDOR_DASHBOARD, { replace: true });
           }}
         >
-          {existingVendorStatus === 'approved'
-            ? 'Go to Vendor Dashboard'
-            : 'View Application Status'}
+          Go to Vendor Dashboard
         </Button>
       </AuthShell>
     );
@@ -115,8 +108,8 @@ export default function RegisterPage() {
             : t('auth.successSubtitle')}
         </AuthSubtitle>
         <Button variant="primary" size="lg" fullWidth onClick={finish}>
-          {role === 'vendor' && isLoggedIn
-            ? 'View Application Status'
+          {role === 'vendor'
+            ? 'Open Vendor Dashboard'
             : t('auth.continueToSite')}
         </Button>
       </AuthShell>
@@ -324,28 +317,32 @@ export default function RegisterPage() {
               }}
             >
               <Field $palette={palette}>
-                <Label $palette={palette}>{t('auth.name')}</Label>
-                <Input
-                  $palette={palette}
-                  autoComplete="name"
-                  value={draft.name}
-                  onChange={e => updateDraft({ name: e.target.value })}
-                  required
-                />
-              </Field>
-              <Field $palette={palette}>
-                <Label $palette={palette}>{t('auth.email')}</Label>
+                <Label $palette={palette}>{t('auth.emailAddress')}</Label>
                 <Input
                   $palette={palette}
                   type="email"
                   autoComplete="email"
+                  placeholder="you@example.com"
                   value={draft.email}
                   onChange={e => updateDraft({ email: e.target.value })}
                   required
                 />
               </Field>
               <Field $palette={palette}>
-                <Label $palette={palette}>{t('auth.password')}</Label>
+                <Label $palette={palette}>{t('auth.mobileNumber')}</Label>
+                <Input
+                  $palette={palette}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder={t('auth.mobilePlaceholder')}
+                  value={draft.phone}
+                  onChange={e => updateDraft({ phone: e.target.value })}
+                  required
+                />
+              </Field>
+              <Field $palette={palette}>
+                <Label $palette={palette}>{t('auth.createPassword')}</Label>
                 <PasswordInput
                   autoComplete="new-password"
                   value={draft.password}

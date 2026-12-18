@@ -134,15 +134,32 @@ export function BecomeVendorModal({
           | 'AADHAAR_FRONT'
           | 'AADHAAR_BACK'
           | 'VENDOR_PROFILE_IMAGE'
-          | 'SHOP_PROOF'
+          | 'ADDRESS_PROOF'
           | 'GST_CERTIFICATE';
+        label: string;
         file?: UploadFile;
       }> = [
-        { type: 'AADHAAR_FRONT', file: aadhaarFront[0] },
-        { type: 'AADHAAR_BACK', file: aadhaarBack[0] },
-        { type: 'VENDOR_PROFILE_IMAGE', file: profileImage[0] },
-        { type: 'SHOP_PROOF', file: shopProof[0] },
-        { type: 'GST_CERTIFICATE', file: gstFile[0] },
+        {
+          type: 'AADHAAR_FRONT',
+          label: 'Aadhaar front',
+          file: aadhaarFront[0],
+        },
+        { type: 'AADHAAR_BACK', label: 'Aadhaar back', file: aadhaarBack[0] },
+        {
+          type: 'VENDOR_PROFILE_IMAGE',
+          label: 'profile image',
+          file: profileImage[0],
+        },
+        {
+          type: 'ADDRESS_PROOF',
+          label: 'shop / store proof photo',
+          file: shopProof[0],
+        },
+        {
+          type: 'GST_CERTIFICATE',
+          label: 'GST certificate',
+          file: gstFile[0],
+        },
       ];
       for (const upload of uploads) {
         const raw = upload.file?.originFileObj;
@@ -154,9 +171,7 @@ export function BecomeVendorModal({
         );
         if (uploaded.error) {
           message.warning(
-            `Profile saved, but ${upload.type
-              .replaceAll('_', ' ')
-              .toLowerCase()} failed to upload.`,
+            `Profile saved, but ${upload.label} failed to upload.`,
           );
         }
       }
@@ -191,7 +206,7 @@ export function BecomeVendorModal({
       destroyOnClose
       centered
       width={640}
-      styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
+      styles={{ body: { maxHeight: '72dvh', overflowY: 'auto' } }}
     >
       <p
         style={{
@@ -433,14 +448,24 @@ export function BecomeVendorModal({
           <div
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               justifyContent: 'flex-end',
               gap: '0.75rem',
             }}
           >
-            <Button onClick={onClose} disabled={loading}>
+            <Button
+              onClick={onClose}
+              disabled={loading}
+              style={{ minHeight: 42 }}
+            >
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit" loading={loading}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              style={{ minHeight: 42 }}
+            >
               Submit Application
             </Button>
           </div>

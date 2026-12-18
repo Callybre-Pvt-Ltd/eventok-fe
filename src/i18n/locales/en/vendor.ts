@@ -74,7 +74,7 @@ export const vendor = {
   profile: 'Profile',
   dashboardTitle: 'Vendor Dashboard',
   pendingBanner:
-    'Your account is pending admin approval. Dashboard features are limited.',
+    'Your vendor KYC is currently pending review. All vendor workspace features are unlocked for initial launch.',
   totalBookings: 'Total Bookings',
   activeBookings: 'Active Bookings',
   totalEarnings: 'Total Earnings',

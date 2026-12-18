@@ -9,7 +9,6 @@ import { ROUTES } from '@/constants/routes';
 import { useTheme } from '@/theme';
 import type { UserRole } from '@/types';
 import {
-  getPostAuthPath,
   getSafeReturnPath,
   setAuthIntent,
   setPendingVendorDraft,
@@ -17,6 +16,7 @@ import {
 import { vendorService } from '@/services/vendorService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
 export interface FormDraft {
   name: string;
@@ -30,15 +30,25 @@ export interface FormDraft {
 
 export type RegisterStage = 'form' | 'verify' | 'success';
 
+const normalizePhone = (raw: string): string => {
+  const digits = raw.replace(/[\s()-]/g, '');
+  if (/^[0-9]{10}$/.test(digits)) return `+91${digits}`;
+  return digits;
+};
+
 const validateDraft = (
   draft: FormDraft,
   t: (key: string) => string,
 ): string | null => {
-  if (!draft.name.trim() || !draft.email.trim() || !draft.password) {
-    return t('auth.fillAllFields');
+  const cleanPhone = draft.phone.replace(/[\s()-]/g, '');
+  if (!draft.email.trim() || !cleanPhone || !draft.password) {
+    return t('auth.fillCustomerFields');
   }
   if (!EMAIL_REGEX.test(draft.email.trim())) {
     return t('auth.invalidEmail');
+  }
+  if (!PHONE_REGEX.test(cleanPhone)) {
+    return t('auth.invalidPhone');
   }
   if (draft.password.length < PASSWORD_MIN_LENGTH) {
     return t('auth.passwordTooShort');
@@ -63,19 +73,19 @@ export function useRegisterPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const nextPath = readNextPath(location.search);
-  const initialRole =
-    (location.state as { role?: UserRole } | null)?.role === 'vendor'
-      ? 'vendor'
-      : 'customer';
-
   const isLoggedIn = Boolean(isSignedIn && session?.user);
   const hasVendorProfile = Boolean(session?.user?.vendorId);
   const existingVendorStatus = session?.user?.vendorStatus;
+  const requestedRole = (location.state as { role?: UserRole } | null)?.role;
+  const initialRole: UserRole =
+    requestedRole === 'vendor' || isLoggedIn ? 'vendor' : 'customer';
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [role, setRole] = useState<UserRole>(initialRole);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(
+    isLoggedIn && requestedRole === 'vendor' && !hasVendorProfile ? 2 : 1,
+  );
   const [stage, setStage] = useState<RegisterStage>('form');
   const [draft, setDraft] = useState<FormDraft>({
     name: session?.user?.name || '',
@@ -91,6 +101,7 @@ export function useRegisterPage() {
   // Keep draft in sync if session loads asynchronously
   useEffect(() => {
     if (session?.user) {
+      setRole(prev => (prev === 'customer' && isSignedIn ? 'vendor' : prev));
       setDraft(prev => ({
         ...prev,
         name: prev.name || session.user.name || '',
@@ -99,7 +110,7 @@ export function useRegisterPage() {
         city: prev.city || session.user.city || '',
       }));
     }
-  }, [session?.user]);
+  }, [isSignedIn, session?.user]);
 
   // Google sign-up reads this selection before redirecting to Clerk.
   useEffect(() => {
@@ -141,10 +152,13 @@ export function useRegisterPage() {
       }
       setLoading(true);
       setError(null);
+      const formattedPhone = draft.phone.trim()
+        ? normalizePhone(draft.phone)
+        : undefined;
       const res = await vendorService.createProfile({
         business_name: businessName,
         owner_name: draft.name.trim() || session?.user?.name || undefined,
-        mobile_number: draft.phone.trim() || undefined,
+        mobile_number: formattedPhone,
         city: draft.city.trim() || undefined,
       });
       if (res.error || !res.data) {
@@ -163,10 +177,11 @@ export function useRegisterPage() {
       setError(invalid);
       return;
     }
+    const formattedPhone = normalizePhone(draft.phone);
     if (role === 'vendor') {
       setPendingVendorDraft({
         businessName: draft.businessName.trim() || draft.name.trim(),
-        phone: draft.phone.trim() || undefined,
+        phone: formattedPhone || undefined,
         city: draft.city.trim() || undefined,
       });
     } else {
@@ -177,6 +192,7 @@ export function useRegisterPage() {
     const result = await register({
       name: draft.name,
       email: draft.email,
+      phone: formattedPhone,
       password: draft.password,
       role: role === 'vendor' ? 'vendor' : 'customer',
     });
@@ -242,20 +258,28 @@ export function useRegisterPage() {
 
   const finish = () => {
     if (isLoggedIn && role === 'vendor') {
-      navigate(withNextPath(ROUTES.VENDOR_PENDING, nextPath), {
+      navigate(withNextPath(ROUTES.VENDOR_DASHBOARD, nextPath), {
         replace: true,
       });
       return;
     }
     if (session?.user) {
+      if (nextPath) {
+        navigate(
+          getSafeReturnPath(
+            nextPath,
+            session.user.role,
+            session.user.vendorStatus,
+            session.user.vendorId,
+          ),
+          { replace: true },
+        );
+        return;
+      }
       navigate(
-        nextPath
-          ? getSafeReturnPath(
-              nextPath,
-              session.user.role,
-              session.user.vendorStatus,
-            )
-          : getPostAuthPath(session.user.role, session.user.vendorStatus),
+        role === 'vendor' || session.user.vendorId
+          ? ROUTES.VENDOR_DASHBOARD
+          : ROUTES.CUSTOMER_DASHBOARD,
         { replace: true },
       );
       return;

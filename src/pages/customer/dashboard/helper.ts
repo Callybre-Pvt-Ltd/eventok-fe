@@ -19,7 +19,14 @@ export function useCustomerDashboard() {
     b => b.status !== 'completed' && b.status !== 'cancelled',
   );
   const unread = (notifications.data ?? []).filter(n => !n.read).length;
+  const user = session?.user;
+  const hasVendorAccount =
+    user?.role === 'vendor' ||
+    Boolean(user?.vendorId) ||
+    Boolean(user?.vendorStatus);
   return {
+    user,
+    hasVendorAccount,
     upcoming: upcoming.length,
     unread,
     bookings: bookings.data ?? [],

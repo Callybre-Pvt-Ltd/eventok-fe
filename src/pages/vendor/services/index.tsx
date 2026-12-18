@@ -396,6 +396,7 @@ export default function VendorServicesPage() {
         open={!!detailService}
         onClose={closeDrawer}
         width={520}
+        styles={{ wrapper: { maxWidth: '100vw' } }}
         extra={
           detailService && (
             <Button

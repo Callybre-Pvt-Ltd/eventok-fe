@@ -2,8 +2,14 @@ export const auth = {
   login: 'Login',
   register: 'Register',
   email: 'Email',
+  emailAddress: 'Email Address',
+  mobileNumber: 'Mobile Number',
+  mobilePlaceholder: '10-digit mobile number',
+  invalidPhone: 'Please enter a valid 10-digit mobile number',
   password: 'Password',
+  createPassword: 'Create Password',
   name: 'Full Name',
+  optionalName: 'Full Name (optional)',
   city: 'City',
   role: 'I am a',
   customer: 'User',
@@ -28,6 +34,10 @@ export const auth = {
   passwordTooShort: 'Password must be at least 8 characters',
   passwordMismatch: 'Passwords do not match',
   fillAllFields: 'Please fill in your name, email and password',
+  fillCustomerFields:
+    'Please fill in your email address, mobile number and password',
+  existingCustomerVendorNote:
+    'Signed in as {{email}}. Start vendor registration below using this same account.',
   verifyTitle: 'Verify your email',
   verifySubtitle: 'Enter the 6-digit code we sent to {{email}}',
   verificationCode: 'Verification code',
@@ -36,9 +46,10 @@ export const auth = {
   codeResent: 'A new code has been sent',
   changeEmail: 'Use a different email',
   successTitle: 'You are all set!',
-  successSubtitle: 'Your EventOK account is ready.',
+  successSubtitle:
+    'Your EventOK account is ready. You can now explore the marketplace or log in anytime.',
   successVendorSubtitle:
-    'Your vendor account is ready. A super admin will review it shortly.',
+    'Your vendor account is ready! Your partner workspace is unlocked while KYC verification completes.',
   continueToSite: 'Continue',
   deviceVerifyTitle: 'Confirm it is you',
   deviceVerifySubtitle:

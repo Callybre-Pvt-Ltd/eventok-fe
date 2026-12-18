@@ -36,7 +36,9 @@ export const Label = styled.label<{ $palette: ThemePalette }>`
 `;
 
 export const Input = styled.input<{ $palette: ThemePalette }>`
-  padding: 0.875rem 1rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.75rem 1rem;
   border: 1.5px solid ${({ $palette }) => $palette.border};
   border-radius: ${radii.lg};
   font-size: ${fontSizes.md};
@@ -76,6 +78,7 @@ export const ErrorMsg = styled.p<{ $palette: ThemePalette }>`
 
 export const RoleGroup = styled.div<{ $palette: ThemePalette }>`
   display: flex;
+  flex-wrap: wrap;
   gap: ${spacing.sm};
 `;
 
@@ -83,7 +86,8 @@ export const RoleLabel = styled.label<{
   $palette: ThemePalette;
   $active?: boolean;
 }>`
-  flex: 1;
+  flex: 1 1 8rem;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +168,8 @@ export const LinkRow = styled.div`
 `;
 
 export const TextButton = styled.button<{ $palette: ThemePalette }>`
-  padding: 0;
+  min-height: 40px;
+  padding: 0.25rem 0;
   border: none;
   background: none;
   font: inherit;

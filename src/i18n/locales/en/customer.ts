@@ -50,4 +50,10 @@ export const customer = {
   bookingVendorLoading: 'Loading vendor details…',
   bookingVendorNoPhone: 'The vendor has not added a phone number yet.',
   bookingPayNow: 'Pay now',
+  becomeVendor: 'Become a Vendor',
+  becomeVendorDesc:
+    'Offer your decoration or event services on EventOK using this same account',
+  openVendorPortal: 'Open Vendor Workspace',
+  openVendorPortalDesc:
+    'Manage your services, packages, bookings, and partner profile',
 };

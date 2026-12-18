@@ -33,7 +33,12 @@ export function useAuthContinuePage() {
       setRetrying(false);
       if (next) {
         const target = nextPath
-          ? getSafeReturnPath(nextPath, next.user.role, next.user.vendorStatus)
+          ? getSafeReturnPath(
+              nextPath,
+              next.user.role,
+              next.user.vendorStatus,
+              next.user.vendorId,
+            )
           : landingPath(next);
         navigate(target, { replace: true });
       }
@@ -48,6 +53,7 @@ export function useAuthContinuePage() {
             nextPath,
             session.user.role,
             session.user.vendorStatus,
+            session.user.vendorId,
           )
         : landingPath(session)
       : null,

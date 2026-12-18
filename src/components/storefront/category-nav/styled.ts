@@ -52,9 +52,9 @@ export const NavTrigger = styled(Link)<{ $active?: boolean }>`
   outline: none;
 
   @media (max-width: 575px) {
-    padding: 0.625rem 0;
-    min-height: 44px;
-    font-size: 0.8125rem;
+    padding: 0.475rem 0;
+    min-height: 36px;
+    font-size: 0.78rem;
   }
   font-size: ${fontSizes.sm};
   font-weight: 700;

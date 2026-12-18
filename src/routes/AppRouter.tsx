@@ -24,6 +24,7 @@ const LoginPage = lazy(() => import('@/pages/login'));
 const RegisterPage = lazy(() => import('@/pages/register'));
 const ForgotPasswordPage = lazy(() => import('@/pages/forgot-password'));
 
+const CustomerDashboardPage = lazy(() => import('@/pages/customer/dashboard'));
 const CustomerBookingsPage = lazy(() => import('@/pages/customer/bookings'));
 const CustomerChatPage = lazy(() => import('@/pages/customer/chat'));
 const CustomerPaymentsPage = lazy(() => import('@/pages/customer/payments'));
@@ -145,14 +146,8 @@ export function AppRouter() {
               </ProtectedRoute>
             }
           >
-            <Route
-              index
-              element={<Navigate to={ROUTES.CUSTOMER_BOOKINGS} replace />}
-            />
-            <Route
-              path="dashboard"
-              element={<Navigate to={ROUTES.CUSTOMER_BOOKINGS} replace />}
-            />
+            <Route index element={<CustomerDashboardPage />} />
+            <Route path="dashboard" element={<CustomerDashboardPage />} />
             <Route path="bookings" element={<CustomerBookingsPage />} />
             <Route path="chat" element={<CustomerChatPage />} />
             <Route path="payments" element={<CustomerPaymentsPage />} />

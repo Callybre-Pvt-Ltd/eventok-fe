@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, Tag } from 'antd';
 import {
   ArrowRight,
@@ -5,11 +6,13 @@ import {
   CalendarCheck2,
   Compass,
   MessageSquare,
+  Store,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/global/empty-state';
 import { LoadingState } from '@/components/global/loading-state';
+import { BecomeVendorModal } from '@/components/vendor/become-vendor-modal';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerDashboard } from './helper';
 import {
@@ -37,18 +40,51 @@ import {
 export default function CustomerDashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { upcoming, unread, bookings, isLoading } = useCustomerDashboard();
+  const { hasVendorAccount, upcoming, unread, bookings, isLoading } =
+    useCustomerDashboard();
+  const [becomeVendorOpen, setBecomeVendorOpen] = useState(false);
 
   if (isLoading) return <LoadingState />;
 
   return (
     <HubWrap>
       <HubHeader>
-        <HubTitle>{t('customer.dashboardTitle')}</HubTitle>
-        <HubSub>
-          Manage your celebration bookings, view decorator status, and discover
-          tailored event packages.
-        </HubSub>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+          }}
+        >
+          <div>
+            <HubTitle>{t('customer.dashboardTitle')}</HubTitle>
+            <HubSub>
+              Manage your celebration bookings, view decorator status, and
+              discover tailored event packages.
+            </HubSub>
+          </div>
+          {hasVendorAccount ? (
+            <Button
+              type="primary"
+              size="large"
+              icon={<Store size={16} />}
+              onClick={() => navigate(ROUTES.VENDOR_DASHBOARD)}
+            >
+              {t('customer.openVendorPortal')}
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              size="large"
+              icon={<Store size={16} />}
+              onClick={() => setBecomeVendorOpen(true)}
+            >
+              {t('customer.becomeVendor')}
+            </Button>
+          )}
+        </div>
       </HubHeader>
 
       <HubGrid>
@@ -160,9 +196,46 @@ export default function CustomerDashboardPage() {
               </LauncherLeft>
               <ArrowRight size={16} color="var(--color-primary)" />
             </LauncherCard>
+            {hasVendorAccount ? (
+              <LauncherCard onClick={() => navigate(ROUTES.VENDOR_DASHBOARD)}>
+                <LauncherLeft>
+                  <LauncherIconWrap>
+                    <Store size={18} />
+                  </LauncherIconWrap>
+                  <LauncherText>
+                    <LauncherTitle>
+                      {t('customer.openVendorPortal')}
+                    </LauncherTitle>
+                    <LauncherSub>
+                      {t('customer.openVendorPortalDesc')}
+                    </LauncherSub>
+                  </LauncherText>
+                </LauncherLeft>
+                <ArrowRight size={16} color="var(--color-primary)" />
+              </LauncherCard>
+            ) : (
+              <LauncherCard onClick={() => setBecomeVendorOpen(true)}>
+                <LauncherLeft>
+                  <LauncherIconWrap>
+                    <Store size={18} />
+                  </LauncherIconWrap>
+                  <LauncherText>
+                    <LauncherTitle>{t('customer.becomeVendor')}</LauncherTitle>
+                    <LauncherSub>{t('customer.becomeVendorDesc')}</LauncherSub>
+                  </LauncherText>
+                </LauncherLeft>
+                <ArrowRight size={16} color="var(--color-primary)" />
+              </LauncherCard>
+            )}
           </LauncherList>
         </SectionBlock>
       </HubGrid>
+
+      <BecomeVendorModal
+        open={becomeVendorOpen}
+        onClose={() => setBecomeVendorOpen(false)}
+        onSuccess={() => navigate(ROUTES.VENDOR_DASHBOARD)}
+      />
     </HubWrap>
   );
 }

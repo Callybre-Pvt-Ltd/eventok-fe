@@ -291,9 +291,7 @@ button {
   box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15) !important;
 }
 
-/* ==========================================================================
-   Mobile UI/UX Precision: Touch Ergonomics, Modal Fit & Responsive Tables
-   ========================================================================== */
+/* Prevent unwanted mobile tap flash & keep modal/table layout fluid */
 html {
   -webkit-tap-highlight-color: transparent;
 }
@@ -304,17 +302,6 @@ input,
 select,
 textarea {
   touch-action: manipulation;
-}
-
-/* Prevent unwanted iOS Safari auto-zoom on input focus */
-@media (max-width: 768px) {
-  input:not([type='checkbox']):not([type='radio']),
-  select,
-  textarea,
-  .ant-input,
-  .ant-select-selection-search-input {
-    font-size: 16px !important;
-  }
 }
 
 .ant-modal {

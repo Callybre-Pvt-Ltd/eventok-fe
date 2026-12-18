@@ -35,6 +35,10 @@ export const UploadGrid = styled.div`
   gap: 0.85rem;
 
   ${media.sm} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ${media.md} {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 `;
