@@ -243,6 +243,7 @@ export default function AdminServicesPage() {
         open={!!selectedService}
         onClose={() => setSelectedService(null)}
         width={560}
+        styles={{ wrapper: { maxWidth: '100vw' } }}
         title="Service Inspection"
       >
         {selectedService && (

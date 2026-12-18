@@ -10,7 +10,7 @@ export interface RouteAccessResult {
 export function checkRouteAccess(
   user: User | null | undefined,
   roles?: UserRole[],
-  allowPendingVendor: boolean = false,
+  _allowPendingVendor: boolean = false,
 ): RouteAccessResult {
   if (!user) {
     return { allowed: false, redirectTo: ROUTES.LOGIN };
@@ -28,14 +28,6 @@ export function checkRouteAccess(
       allowed: false,
       redirectTo: getPostAuthPath(user.role, user.vendorStatus),
     };
-  }
-
-  if (
-    isVendorRoute &&
-    user.vendorStatus !== 'approved' &&
-    !allowPendingVendor
-  ) {
-    return { allowed: false, redirectTo: ROUTES.VENDOR_PENDING };
   }
 
   return { allowed: true };

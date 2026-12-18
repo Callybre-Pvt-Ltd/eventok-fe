@@ -9,6 +9,7 @@ import {
   LogIn,
   LogOut,
   Mail,
+  MapPin,
   Package,
   Shield,
   ShoppingBag,
@@ -54,6 +55,8 @@ interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
   wishlistCount: number;
+  city?: string;
+  onOpenLocation?: () => void;
   onOpenBecomeVendor?: () => void;
 }
 
@@ -61,6 +64,8 @@ export function MobileMenu({
   open,
   onClose,
   wishlistCount,
+  city,
+  onOpenLocation,
   onOpenBecomeVendor,
 }: MobileMenuProps) {
   const { t } = useTranslation();
@@ -91,11 +96,7 @@ export function MobileMenu({
   const isAdmin = role === 'admin' || role === 'super_admin';
   const hasVendorAccount =
     role === 'vendor' || Boolean(user?.vendorId) || Boolean(user?.vendorStatus);
-  const isApprovedVendor =
-    role === 'vendor' || user?.vendorStatus === 'approved';
-  const vendorPath = isApprovedVendor
-    ? ROUTES.VENDOR_DASHBOARD
-    : ROUTES.VENDOR_PENDING;
+  const vendorPath = ROUTES.VENDOR_DASHBOARD;
 
   const toggleGroup = (key: string) => {
     setExpandedGroup(prev => (prev === key ? null : key));
@@ -167,9 +168,7 @@ export function MobileMenu({
               >
                 <PortalLeft>
                   <Store size={18} />
-                  <span>
-                    {isApprovedVendor ? 'Vendor Dashboard' : 'Vendor Status'}
-                  </span>
+                  <span>Vendor Dashboard</span>
                 </PortalLeft>
                 <ArrowRight size={16} />
               </PortalCardLink>
@@ -182,6 +181,10 @@ export function MobileMenu({
           <SectionEyebrow>Account & Shopping</SectionEyebrow>
           {isSignedIn ? (
             <>
+              <MenuLink to={ROUTES.CUSTOMER_DASHBOARD} onClick={onClose}>
+                <User size={18} />
+                <span>{t('customer.dashboard')}</span>
+              </MenuLink>
               <MenuLink to={ROUTES.CUSTOMER_BOOKINGS} onClick={onClose}>
                 <Package size={18} />
                 <span>{t('customer.bookings')}</span>
@@ -203,6 +206,21 @@ export function MobileMenu({
             <span>{t('storefront.wishlist')}</span>
             {wishlistCount > 0 && <MenuCount>{wishlistCount}</MenuCount>}
           </MenuLink>
+
+          {onOpenLocation ? (
+            <MenuAction
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLocation();
+              }}
+            >
+              <MapPin size={18} />
+              <span>
+                {city ? `City: ${city}` : t('storefront.setLocation')}
+              </span>
+            </MenuAction>
+          ) : null}
 
           {!hasVendorAccount && onOpenBecomeVendor ? (
             <MenuAction

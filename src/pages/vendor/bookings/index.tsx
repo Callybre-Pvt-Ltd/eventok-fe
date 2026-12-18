@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Button, Drawer, Input, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { AlertTriangle, Eye, Phone, Search, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Eye, Mail, Phone, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/components/global/loading-state';
 import { EmptyState } from '@/components/global/empty-state';
@@ -20,15 +20,23 @@ import type { Booking, BookingStatus } from '@/types';
 import { useVendorBookings } from './helper';
 import {
   ActionRow,
+  ContactLink,
   ContactNotice,
+  DesktopTableWrap,
   DrawerLabel,
   DrawerSection,
   DrawerValue,
   FilterBar,
   FilterLeft,
   MetaRow,
+  MobileBookingCard,
+  MobileBookingList,
+  MobileCardActions,
+  MobileCardHead,
   PageTitle,
   RefundNotice,
+  SearchInputWrap,
+  StatusFilterWrap,
 } from './styled';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -83,6 +91,7 @@ export default function VendorBookingsPage() {
   const [contactData, setContactData] = useState<{
     name: string;
     mobile_number: string | null;
+    email?: string | null;
   } | null>(null);
   const [selectedReasonPreset, setSelectedReasonPreset] = useState(
     REJECT_REASONS[0],
@@ -92,11 +101,7 @@ export default function VendorBookingsPage() {
   const openDrawer = async (b: Booking) => {
     setSelectedBooking(b);
     setContactData(null);
-    if (
-      b.status === 'confirmed' ||
-      b.status === 'in_progress' ||
-      b.status === 'completed'
-    ) {
+    if (b.status !== 'cancelled') {
       const res = await bookingService.getContact(b.id);
       if (!res.error && res.data) {
         setContactData(res.data);
@@ -175,6 +180,18 @@ export default function VendorBookingsPage() {
       render: (_, b) => (
         <div>
           <strong>{b.customerName || 'Customer'}</strong>
+          {b.customerPhone && (
+            <MetaRow>
+              <a
+                href={`tel:${b.customerPhone}`}
+                onClick={e => e.stopPropagation()}
+                style={{ color: 'inherit', textDecoration: 'none' }}
+              >
+                {b.customerPhone}
+              </a>
+            </MetaRow>
+          )}
+          {b.customerEmail && <MetaRow>{b.customerEmail}</MetaRow>}
           {b.city && <MetaRow>{b.city}</MetaRow>}
         </div>
       ),
@@ -262,41 +279,111 @@ export default function VendorBookingsPage() {
 
       <FilterBar>
         <FilterLeft>
-          <Input
-            placeholder="Search customer, service, or booking ID…"
-            prefix={<Search size={14} color="#94a3b8" />}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            allowClear
-            style={{ minWidth: 260, maxWidth: 360 }}
-          />
-          <Select
-            value={statusFilter}
-            onChange={setStatusFilter}
-            style={{ width: 220 }}
-            options={FILTERS.map(f => ({
-              value: f,
-              label: f === 'all' ? 'All statuses' : statusLabel(f),
-            }))}
-          />
+          <SearchInputWrap>
+            <Input
+              placeholder="Search customer, service, or booking ID…"
+              prefix={<Search size={14} color="#94a3b8" />}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              allowClear
+              size="large"
+            />
+          </SearchInputWrap>
+          <StatusFilterWrap>
+            <Select
+              value={statusFilter}
+              onChange={setStatusFilter}
+              size="large"
+              options={FILTERS.map(f => ({
+                value: f,
+                label: f === 'all' ? 'All statuses' : statusLabel(f),
+              }))}
+            />
+          </StatusFilterWrap>
         </FilterLeft>
       </FilterBar>
 
       {filteredBookings.length === 0 ? (
         <EmptyState description="No bookings found matching your filters." />
       ) : (
-        <AdminTableCard>
-          <Table
-            dataSource={filteredBookings}
-            columns={columns}
-            rowKey="id"
-            pagination={{ pageSize: 10, showSizeChanger: false }}
-            onRow={record => ({
-              onClick: () => openDrawer(record),
-              style: { cursor: 'pointer' },
-            })}
-          />
-        </AdminTableCard>
+        <>
+          <DesktopTableWrap>
+            <AdminTableCard>
+              <Table
+                dataSource={filteredBookings}
+                columns={columns}
+                rowKey="id"
+                pagination={{ pageSize: 10, showSizeChanger: false }}
+                onRow={record => ({
+                  onClick: () => openDrawer(record),
+                  style: { cursor: 'pointer' },
+                })}
+              />
+            </AdminTableCard>
+          </DesktopTableWrap>
+
+          <MobileBookingList>
+            {filteredBookings.map(b => (
+              <MobileBookingCard key={b.id} onClick={() => openDrawer(b)}>
+                <MobileCardHead>
+                  <div>
+                    <code>#{String(b.id).slice(0, 8)}</code>
+                    <div style={{ fontWeight: 700, marginTop: '0.15rem' }}>
+                      {b.serviceName || 'Custom Service'}
+                    </div>
+                  </div>
+                  <Tag color={STATUS_COLOR[b.status] || 'default'}>
+                    {statusLabel(b.status)}
+                  </Tag>
+                </MobileCardHead>
+                <div>
+                  <div style={{ fontWeight: 600 }}>
+                    {b.customerName || 'Customer'}
+                  </div>
+                  {b.customerPhone && (
+                    <MetaRow>Mobile: {b.customerPhone}</MetaRow>
+                  )}
+                  {b.customerEmail && (
+                    <MetaRow>Email: {b.customerEmail}</MetaRow>
+                  )}
+                  <MetaRow>
+                    Event Date: <strong>{b.eventDate}</strong> · ₹
+                    {Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
+                  </MetaRow>
+                </div>
+                <MobileCardActions onClick={e => e.stopPropagation()}>
+                  <Button
+                    size="small"
+                    icon={<Eye size={13} />}
+                    onClick={() => openDrawer(b)}
+                  >
+                    Details
+                  </Button>
+                  {b.status === 'pending_vendor_acceptance' ? (
+                    <>
+                      <Button
+                        type="primary"
+                        size="small"
+                        loading={acceptMutation.isPending}
+                        onClick={() => acceptMutation.mutate(b.id)}
+                      >
+                        Accept
+                      </Button>
+                      <Button
+                        danger
+                        size="small"
+                        loading={rejectMutation.isPending}
+                        onClick={() => handleOpenRejectModal(b)}
+                      >
+                        Reject
+                      </Button>
+                    </>
+                  ) : null}
+                </MobileCardActions>
+              </MobileBookingCard>
+            ))}
+          </MobileBookingList>
+        </>
       )}
 
       {/* Booking Details Drawer */}
@@ -309,6 +396,7 @@ export default function VendorBookingsPage() {
         open={!!selectedBooking}
         onClose={closeDrawer}
         width={460}
+        styles={{ wrapper: { maxWidth: '100vw' } }}
       >
         {selectedBooking && (
           <div>
@@ -346,69 +434,63 @@ export default function VendorBookingsPage() {
                   ? ` · ${selectedBooking.guestCount} guests`
                   : ''}
               </div>
+              {selectedBooking.notes &&
+              !selectedBooking.notes.startsWith('Total: ') ? (
+                <div
+                  style={{
+                    fontSize: '0.82rem',
+                    color: 'var(--color-text)',
+                    marginTop: '0.35rem',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {selectedBooking.notes}
+                </div>
+              ) : null}
             </DrawerSection>
 
             <DrawerSection>
               <DrawerLabel>Customer Contact Information</DrawerLabel>
               <DrawerValue>
-                <strong>{selectedBooking.customerName || 'Customer'}</strong>
+                <strong>
+                  {contactData?.name ||
+                    selectedBooking.customerName ||
+                    'Customer'}
+                </strong>
               </DrawerValue>
 
-              {contactData?.mobile_number ? (
-                <ContactNotice $revealed>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <Phone size={14} />
-                    <span>{contactData.mobile_number}</span>
-                  </div>
-                  <div style={{ marginTop: '0.2rem' }}>
-                    Customer phone number verified for this confirmed booking.
-                  </div>
-                </ContactNotice>
-              ) : selectedBooking.status === 'confirmed' ||
-                selectedBooking.status === 'in_progress' ||
-                selectedBooking.status === 'completed' ? (
-                <ContactNotice $revealed>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <Phone size={14} />
-                    <span>
-                      {selectedBooking.customerPhone || 'Contact verified'}
-                    </span>
-                  </div>
-                </ContactNotice>
-              ) : (
-                <ContactNotice>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      fontWeight: 600,
-                      color: '#475569',
-                    }}
-                  >
-                    <ShieldAlert size={14} />
-                    <span>Customer phone hidden</span>
-                  </div>
-                  <div style={{ marginTop: '0.2rem' }}>
-                    Phone number is hidden before booking confirmation. Once you
-                    accept this request, customer contact details are unlocked.
-                  </div>
-                </ContactNotice>
-              )}
+              {(() => {
+                const mobile =
+                  contactData?.mobile_number ?? selectedBooking.customerPhone;
+                const email =
+                  contactData?.email ?? selectedBooking.customerEmail;
+                return (
+                  <ContactNotice $revealed={Boolean(mobile || email)}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.35rem',
+                      }}
+                    >
+                      {mobile ? (
+                        <ContactLink href={`tel:${mobile}`}>
+                          <Phone size={14} />
+                          <span>{mobile}</span>
+                        </ContactLink>
+                      ) : (
+                        <span>Customer has not added a mobile number yet.</span>
+                      )}
+                      {email ? (
+                        <ContactLink href={`mailto:${email}`}>
+                          <Mail size={14} />
+                          <span>{email}</span>
+                        </ContactLink>
+                      ) : null}
+                    </div>
+                  </ContactNotice>
+                );
+              })()}
             </DrawerSection>
 
             <DrawerSection>

@@ -249,6 +249,7 @@ export const ServiceTableHeader = styled.div`
 
   @media (max-width: 1100px) {
     grid-template-columns: 56px 2fr 1.2fr 1.5fr 1fr 40px;
+    min-width: 0;
     .hide-tablet {
       display: none;
     }

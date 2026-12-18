@@ -20,6 +20,7 @@ import {
   ClearAllBtn,
   Crumb,
   CrumbCurrent,
+  DesktopResultCount,
   Empty,
   EmptyAction,
   FabCount,
@@ -166,9 +167,9 @@ export default function ShopPage() {
                 <PageTitle>
                   {shop.category?.name ?? t('storefront.shopBreadcrumbShop')}
                 </PageTitle>
-                <ResultCount>
+                <DesktopResultCount>
                   {t('storefront.shopResults', { count: shop.services.length })}
-                </ResultCount>
+                </DesktopResultCount>
               </TitleBlock>
 
               <ToolbarRight>

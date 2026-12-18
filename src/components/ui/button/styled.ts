@@ -2,7 +2,7 @@ import styled, { keyframes } from 'styled-components';
 import { motion } from 'framer-motion';
 import type { ThemePalette } from '@/theme';
 import { brandColors, brandRgb } from '@/theme/brand';
-import { fontFamily, fontSizes, radii, shadows } from '@/theme';
+import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
 import type { ButtonSize, ButtonVariant } from './helper';
 
 const spin = keyframes`
@@ -38,6 +38,17 @@ export const StyledButton = styled(motion.button)<{
       : $size === 'lg'
       ? '1rem 2.25rem'
       : '0.75rem 1.75rem'};
+
+  ${media.belowSm} {
+    font-size: ${({ $size }) =>
+      $size === 'sm' ? '0.75rem' : $size === 'lg' ? '0.9375rem' : '0.8125rem'};
+    padding: ${({ $size }) =>
+      $size === 'sm'
+        ? '0.375rem 0.95rem'
+        : $size === 'lg'
+        ? '0.7rem 1.5rem'
+        : '0.525rem 1.2rem'};
+  }
 
   ${({ $variant, $palette }) => {
     switch ($variant) {

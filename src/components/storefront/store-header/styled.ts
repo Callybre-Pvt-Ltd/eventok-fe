@@ -123,10 +123,10 @@ export const SearchForm = styled.form`
     flex: 1 0 100%;
     width: 100%;
     max-width: 100%;
-    min-height: 44px;
-    gap: 0.375rem;
-    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-    border-radius: 12px;
+    min-height: 36px;
+    gap: 0.35rem;
+    padding: 0.15rem 0.2rem 0.15rem 0.65rem;
+    border-radius: 10px;
   }
 `;
 
@@ -148,6 +148,11 @@ export const SearchInput = styled.input`
   font-weight: 600;
   color: #1c1917;
 
+  ${media.belowSm} {
+    min-height: 30px;
+    font-size: 0.8125rem;
+  }
+
   &::placeholder {
     color: #8c827a;
     font-weight: 500;
@@ -167,6 +172,12 @@ export const SearchSubmit = styled.button`
   color: #ffffff;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease;
+
+  ${media.belowSm} {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 8px;
+  }
 
   &:hover {
     background: #c2410c;
@@ -258,6 +269,12 @@ export const MenuButton = styled.button`
   transition: background 0.15s ease, transform 0.15s ease,
     border-color 0.15s ease, color 0.15s ease;
 
+  ${media.belowSm} {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+
   &:hover {
     background: #ea580c;
     border-color: #ea580c;
@@ -280,6 +297,11 @@ export const IconLink = styled(Link)`
   color: #1c1917;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+
+  ${media.belowSm} {
+    min-width: 34px;
+    min-height: 34px;
+  }
 
   &:hover {
     background: #fff7ed;

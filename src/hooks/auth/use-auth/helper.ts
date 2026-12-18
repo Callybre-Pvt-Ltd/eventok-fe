@@ -14,14 +14,20 @@ import {
 import { ApiError, setAuthTokenProvider } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 import { withNextPath } from '@/utils/auth/auth-return';
-import { peekAuthIntent, setAuthIntent } from '@/utils/auth/post-auth';
+import {
+  consumePendingProfileDraft,
+  peekAuthIntent,
+  setAuthIntent,
+  setPendingProfileDraft,
+} from '@/utils/auth/post-auth';
 import { authService } from '@/services';
 import type { Session } from '@/types';
 
 export interface RegisterPayload {
   email: string;
   password: string;
-  name: string;
+  name?: string;
+  phone?: string;
   role: 'customer' | 'vendor';
 }
 
@@ -184,7 +190,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return null;
         }
         if (result.kind === 'onboarding') {
-          const provisioned = await authService.onboard();
+          const pendingProfile = consumePendingProfileDraft();
+          const provisioned = await authService.onboard(pendingProfile ?? {});
           setSession(provisioned);
           return provisioned;
         }
@@ -203,6 +210,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSessionError(msg);
           console.error('Session refresh unauthorized:', msg, reason ?? '');
           return null;
+        }
+
+        const pendingProfile = consumePendingProfileDraft();
+        if (pendingProfile?.phone || pendingProfile?.fullName) {
+          const needsPhone =
+            Boolean(pendingProfile.phone) &&
+            result.next.user.phone !== pendingProfile.phone;
+          const needsName = Boolean(pendingProfile.fullName);
+          if (needsPhone || needsName) {
+            try {
+              const provisioned = await authService.onboard({
+                phone: pendingProfile.phone,
+                fullName: pendingProfile.fullName,
+              });
+              setSession(provisioned);
+              return provisioned;
+            } catch {
+              // Keep authenticated session if profile backfill transiently fails.
+            }
+          }
         }
 
         setSession(result.next);
@@ -423,7 +450,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: 'Clerk is still loading' };
       }
       setAuthIntent(payload.role === 'vendor' ? 'vendor' : 'customer');
-      const [firstName, ...rest] = payload.name.trim().split(/\s+/);
+      const saveDraft = () =>
+        setPendingProfileDraft({
+          phone: payload.phone,
+          fullName: payload.name,
+        });
+      saveDraft();
+      const [firstName, ...rest] = (payload.name ?? '').trim().split(/\s+/);
       const createSignUp = () =>
         signUp.create({
           emailAddress: payload.email.trim(),
@@ -442,6 +475,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (clerkErrorCode(err) !== 'session_exists') throw err;
           await clerkApi.signOut();
           authService.clearLocalState();
+          setAuthIntent(payload.role === 'vendor' ? 'vendor' : 'customer');
+          saveDraft();
           setSession(null);
           result = await createSignUp();
         }

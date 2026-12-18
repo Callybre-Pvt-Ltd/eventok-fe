@@ -5,8 +5,10 @@ import { brandColors } from '@/theme/brand';
 
 export const Shell = styled.div<{ $palette: ThemePalette }>`
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;

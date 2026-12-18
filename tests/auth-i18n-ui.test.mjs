@@ -66,10 +66,10 @@ function createMemoryStorage() {
   };
 }
 
-test('post-auth routes each role cleanly and blocks cross-role deep-link loops', () => {
+test('post-auth routes each role cleanly and allows initial-launch vendor access', () => {
   assert.equal(getPostAuthPath('customer'), '/');
-  assert.equal(getPostAuthPath('vendor', 'pending'), '/vendor/pending');
-  assert.equal(getPostAuthPath('vendor', 'rejected'), '/vendor/pending');
+  assert.equal(getPostAuthPath('vendor', 'pending'), '/vendor/dashboard');
+  assert.equal(getPostAuthPath('vendor', 'rejected'), '/vendor/dashboard');
   assert.equal(getPostAuthPath('vendor', 'approved'), '/vendor/dashboard');
   assert.equal(getPostAuthPath('admin'), '/admin/dashboard');
   assert.equal(getPostAuthPath('super_admin'), '/admin/dashboard');
@@ -79,10 +79,14 @@ test('post-auth routes each role cleanly and blocks cross-role deep-link loops',
   assert.equal(getSafeReturnPath('/admin/vendors', 'customer'), '/');
   assert.equal(getSafeReturnPath('/vendor/services', 'customer'), '/');
 
-  // Pending vendor trying /vendor/dashboard lands on /vendor/pending instead of bounce loop
+  // Initial-launch vendor & existing customer-with-vendorId access /vendor routes freely
   assert.equal(
     getSafeReturnPath('/vendor/dashboard', 'vendor', 'pending'),
-    '/vendor/pending',
+    '/vendor/dashboard',
+  );
+  assert.equal(
+    getSafeReturnPath('/vendor/dashboard', 'customer', 'pending', 'vendor-1'),
+    '/vendor/dashboard',
   );
   assert.equal(
     getSafeReturnPath('/vendor/services', 'vendor', 'approved'),
@@ -133,8 +137,16 @@ test('checkRouteAccess enforces role boundaries for customer, vendor, admin, sup
       { id: '4', role: 'vendor', vendorStatus: 'pending' },
       ['vendor'],
       false,
-    ).redirectTo,
-    '/vendor/pending',
+    ).allowed,
+    true,
+  );
+  assert.equal(
+    checkRouteAccess(
+      { id: '4b', role: 'customer', vendorId: 'v-1', vendorStatus: 'pending' },
+      ['vendor'],
+      false,
+    ).allowed,
+    true,
   );
   assert.equal(
     checkRouteAccess(
@@ -221,4 +233,33 @@ test('duplicate vendor-login page, WhatsApp query button, and deriveFallbackSess
     'utf8',
   );
   assert.equal(mobileMenu.includes('color={brandColors.white}'), true);
+
+  // Registration includes Mobile Number, CustomerDashboard includes Become a Vendor,
+  // and VendorBookings no longer masks customer contact details.
+  const registerPage = fs.readFileSync(
+    path.join(ROOT, 'src/pages/register/index.tsx'),
+    'utf8',
+  );
+  assert.equal(registerPage.includes('auth.mobileNumber'), true);
+  assert.equal(registerPage.includes('auth.emailAddress'), true);
+  assert.equal(registerPage.includes('auth.createPassword'), true);
+
+  const customerDashboard = fs.readFileSync(
+    path.join(ROOT, 'src/pages/customer/dashboard/index.tsx'),
+    'utf8',
+  );
+  assert.equal(customerDashboard.includes('BecomeVendorModal'), true);
+  assert.equal(customerDashboard.includes('customer.becomeVendor'), true);
+
+  const vendorBookings = fs.readFileSync(
+    path.join(ROOT, 'src/pages/vendor/bookings/index.tsx'),
+    'utf8',
+  );
+  assert.equal(vendorBookings.includes('Customer phone hidden'), false);
+
+  const becomeVendor = fs.readFileSync(
+    path.join(ROOT, 'src/components/vendor/become-vendor-modal/index.tsx'),
+    'utf8',
+  );
+  assert.equal(becomeVendor.includes("'SHOP_PROOF'"), false);
 });

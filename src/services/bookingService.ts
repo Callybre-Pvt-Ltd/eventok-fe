@@ -48,11 +48,16 @@ export interface ApiBooking {
   item_title?: string | null;
   counterparty_name?: string | null;
   counterparty_phone?: string | null;
+  counterparty_email?: string | null;
   vendor_name?: string | null;
   vendor_phone?: string | null;
   client_name?: string | null;
   client_email?: string | null;
   client_phone?: string | null;
+  event_type?: string | null;
+  event_location?: string | null;
+  guest_count?: number | null;
+  notes?: string | null;
 }
 
 const mapPricingMode = (mode?: string): Booking['pricingMode'] => {
@@ -81,13 +86,6 @@ const mapBookingStatus = (status: string): Booking['status'] => {
       return 'requested';
   }
 };
-
-/** Statuses for which the API will reveal the customer's contact details to the vendor. */
-const CONTACT_VISIBLE_STATUSES = new Set<Booking['status']>([
-  'confirmed',
-  'in_progress',
-  'completed',
-]);
 
 const wrap = async <T>(fn: () => Promise<T>): Promise<ServiceResponse<T>> => {
   try {
@@ -215,15 +213,21 @@ const mapApiBooking = (
     vendorId: booking.vendor_id,
     assignedVendorId: booking.vendor_id,
     eventDate: booking.booking_date,
-    eventType: 'Service booking',
-    guestCount: 0,
-    city: '',
-    notes: `Total: ${booking.total_amount}`,
+    eventType: booking.event_type ?? 'Service booking',
+    guestCount: booking.guest_count ?? 0,
+    city: booking.event_location ?? '',
+    notes: booking.notes ?? `Total: ${booking.total_amount}`,
     status: mapBookingStatus(booking.status),
     createdAt: booking.created_at,
-    customerName: booking.client_name ?? user?.full_name,
-    customerEmail: booking.client_email ?? user?.email,
-    customerPhone: booking.client_phone ?? user?.phone ?? undefined,
+    customerName:
+      booking.client_name ?? booking.counterparty_name ?? user?.full_name,
+    customerEmail:
+      booking.client_email ?? booking.counterparty_email ?? user?.email,
+    customerPhone:
+      booking.client_phone ??
+      booking.counterparty_phone ??
+      user?.phone ??
+      undefined,
     vendorPhone: booking.vendor_phone ?? undefined,
     serviceName: booking.item_title ?? undefined,
     counterpartyName: booking.counterparty_name ?? undefined,
@@ -423,9 +427,11 @@ export const bookingService = {
         bookingsRes.value.items.map(async item => {
           const mapped = mapApiBooking(item);
           const itemId = item.service_id ?? item.package_id ?? null;
-          // The API only reveals the customer once the booking is confirmed; before that
-          // the vendor sees the request without contact details, by design.
-          const contact = CONTACT_VISIBLE_STATUSES.has(mapped.status)
+          // Fetch customer contact if the enriched row omitted it and booking is not cancelled.
+          const needsContact =
+            mapped.status !== 'cancelled' &&
+            (!mapped.customerPhone || !mapped.customerName);
+          const contact = needsContact
             ? await bookingService.getContact(item.id)
             : null;
           return {
@@ -436,6 +442,8 @@ export const bookingService = {
             customerName: contact?.data?.name ?? mapped.customerName,
             customerPhone:
               contact?.data?.mobile_number ?? mapped.customerPhone ?? undefined,
+            customerEmail:
+              contact?.data?.email ?? mapped.customerEmail ?? undefined,
           };
         }),
       );
@@ -626,13 +634,19 @@ export const bookingService = {
     });
   },
 
-  async getContact(
-    bookingId: string,
-  ): Promise<ServiceResponse<{ name: string; mobile_number: string | null }>> {
+  async getContact(bookingId: string): Promise<
+    ServiceResponse<{
+      name: string;
+      mobile_number: string | null;
+      email?: string | null;
+    }>
+  > {
     return wrap(() =>
-      apiRequest<{ name: string; mobile_number: string | null }>(
-        `/bookings/${bookingId}/contact`,
-      ),
+      apiRequest<{
+        name: string;
+        mobile_number: string | null;
+        email?: string | null;
+      }>(`/bookings/${bookingId}/contact`),
     );
   },
 };

@@ -134,6 +134,7 @@ export default function VendorDashboardPage() {
                       <BookingMeta>
                         Event date: <strong>{b.eventDate}</strong> · Amount: ₹
                         {Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
+                        {b.customerPhone ? ` · ${b.customerPhone}` : ''}
                       </BookingMeta>
                     </BookingInfo>
                     <Button

@@ -151,8 +151,10 @@ export const SectionBlock = styled.section`
 
 export const BlockHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
 `;
 
 export const BlockTitle = styled.h2`
@@ -174,6 +176,7 @@ export const BookingList = styled.div`
 
 export const BookingRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0.85rem;
@@ -217,8 +220,10 @@ export const BookingMeta = styled.span`
 
 export const PerformanceItem = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
   padding: 0.65rem 0;
   border-bottom: 1px solid #f1f5f9;
   font-size: ${fontSizes.xs};

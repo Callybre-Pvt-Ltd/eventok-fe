@@ -178,6 +178,8 @@ export function StoreHeader() {
         open={header.menuOpen}
         onClose={header.closeMenu}
         wishlistCount={header.wishlistCount}
+        city={header.city}
+        onOpenLocation={header.openLocation}
         onOpenBecomeVendor={openVendorApplication}
       />
       <BecomeVendorModal

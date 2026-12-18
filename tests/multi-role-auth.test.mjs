@@ -11,17 +11,15 @@ const ROUTES = {
   VENDOR_PENDING: '/vendor/pending',
 };
 
-function getPostAuthPath(role, vendorStatus) {
+function getPostAuthPath(role, _vendorStatus) {
   if (role === 'admin' || role === 'super_admin') return ROUTES.ADMIN_DASHBOARD;
   if (role === 'vendor') {
-    return vendorStatus === 'approved'
-      ? ROUTES.VENDOR_DASHBOARD
-      : ROUTES.VENDOR_PENDING;
+    return ROUTES.VENDOR_DASHBOARD;
   }
   return ROUTES.HOME;
 }
 
-function checkRouteAccess(user, roles, allowPendingVendor = false) {
+function checkRouteAccess(user, roles, _allowPendingVendor = false) {
   if (!user) {
     return { allowed: false, redirectTo: ROUTES.LOGIN };
   }
@@ -29,10 +27,7 @@ function checkRouteAccess(user, roles, allowPendingVendor = false) {
   const isVendorRoute = Boolean(roles && roles.includes('vendor'));
 
   const isAuthorizedForVendor =
-    isVendorRoute &&
-    (user.role === 'vendor' ||
-      (Boolean(user.vendorId) &&
-        (user.role === 'admin' || user.role === 'super_admin')));
+    isVendorRoute && (user.role === 'vendor' || Boolean(user.vendorId));
 
   const isAuthorizedByPrimaryRole = Boolean(roles && roles.includes(user.role));
 
@@ -41,14 +36,6 @@ function checkRouteAccess(user, roles, allowPendingVendor = false) {
       allowed: false,
       redirectTo: getPostAuthPath(user.role, user.vendorStatus),
     };
-  }
-
-  if (
-    isVendorRoute &&
-    user.vendorStatus !== 'approved' &&
-    !allowPendingVendor
-  ) {
-    return { allowed: false, redirectTo: ROUTES.VENDOR_PENDING };
   }
 
   return { allowed: true };
@@ -75,19 +62,25 @@ test('TC-1: Normal approved VENDOR accessing vendor routes is allowed', () => {
   assert.strictEqual(res.allowed, true);
 });
 
-test('TC-2: Normal pending VENDOR accessing vendor routes is redirected to pending unless allowed', () => {
-  const user = {
+test('TC-2: Pending VENDOR and existing CLIENT with vendorId can access vendor routes for initial launch', () => {
+  const pendingVendor = {
     id: 'u1',
     role: 'vendor',
     vendorId: 'v1',
     vendorStatus: 'pending',
   };
-  const blocked = checkRouteAccess(user, ['vendor'], false);
-  assert.strictEqual(blocked.allowed, false);
-  assert.strictEqual(blocked.redirectTo, ROUTES.VENDOR_PENDING);
+  assert.strictEqual(checkRouteAccess(pendingVendor, ['vendor']).allowed, true);
 
-  const allowed = checkRouteAccess(user, ['vendor'], true);
-  assert.strictEqual(allowed.allowed, true);
+  const clientWithVendor = {
+    id: 'u1b',
+    role: 'customer',
+    vendorId: 'v1b',
+    vendorStatus: 'pending',
+  };
+  assert.strictEqual(
+    checkRouteAccess(clientWithVendor, ['vendor']).allowed,
+    true,
+  );
 });
 
 test('TC-3: Normal VENDOR attempting to access admin routes is rejected and redirected', () => {
