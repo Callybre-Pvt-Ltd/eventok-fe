@@ -1,5 +1,14 @@
 import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
-import type { Booking, ServiceResponse } from '@/types';
+import { normalizeAddressSnapshot } from '@/services/addressService';
+import type {
+  Booking,
+  ConsolidatedBooking,
+  ConsolidatedBookingCreatePayload,
+  ConsolidatedPreviewRequest,
+  ConsolidatedPreviewResponse,
+  ServiceResponse,
+  SmartPackage,
+} from '@/types';
 
 export interface EnquiryPayload {
   event_type: string;
@@ -28,6 +37,8 @@ export interface ApiBooking {
   quotation_id: string | null;
   service_id?: string | null;
   package_id?: string | null;
+  consolidated_booking_id?: string | null;
+  consolidated_reference?: string | null;
   pricing_mode?: string;
   client_id: string;
   vendor_id: string;
@@ -42,6 +53,9 @@ export interface ApiBooking {
     quantity: number;
   }[];
   customizations?: Record<string, unknown> | null;
+  address_id?: string | null;
+  address_snapshot?: Record<string, unknown> | null;
+  payment_status?: string | null;
   status: string;
   created_at: string;
   /** Server-side enrichment: what was booked, plus the parties where the API reveals them. */
@@ -56,6 +70,7 @@ export interface ApiBooking {
   client_phone?: string | null;
   event_type?: string | null;
   event_location?: string | null;
+  event_time?: string | null;
   guest_count?: number | null;
   notes?: string | null;
 }
@@ -207,6 +222,7 @@ const mapApiBooking = (
   const user = usersById?.get(booking.client_id);
   const vendor = vendorsById?.get(booking.vendor_id);
 
+  const addressSnapshot = normalizeAddressSnapshot(booking.address_snapshot);
   return {
     id: booking.id,
     customerId: booking.client_id,
@@ -215,17 +231,21 @@ const mapApiBooking = (
     eventDate: booking.booking_date,
     eventType: booking.event_type ?? 'Service booking',
     guestCount: booking.guest_count ?? 0,
-    city: booking.event_location ?? '',
-    notes: booking.notes ?? `Total: ${booking.total_amount}`,
+    city: booking.event_location ?? addressSnapshot?.formattedAddress ?? '',
+    notes: booking.notes ?? '',
     status: mapBookingStatus(booking.status),
     createdAt: booking.created_at,
     customerName:
-      booking.client_name ?? booking.counterparty_name ?? user?.full_name,
+      booking.client_name ??
+      booking.counterparty_name ??
+      addressSnapshot?.fullName ??
+      user?.full_name,
     customerEmail:
       booking.client_email ?? booking.counterparty_email ?? user?.email,
     customerPhone:
       booking.client_phone ??
       booking.counterparty_phone ??
+      addressSnapshot?.mobileNumber ??
       user?.phone ??
       undefined,
     vendorPhone: booking.vendor_phone ?? undefined,
@@ -238,10 +258,18 @@ const mapApiBooking = (
     pricingMode: mapPricingMode(booking.pricing_mode),
     serviceId: booking.service_id ?? null,
     packageId: booking.package_id ?? null,
+    consolidatedBookingId: booking.consolidated_booking_id ?? null,
+    consolidatedReference: booking.consolidated_reference ?? null,
     commissionAmount: booking.commission_amount ?? null,
     advanceAmount: booking.advance_amount ?? null,
     addonSelections: booking.addon_selections ?? [],
     customizations: booking.customizations ?? null,
+    addressId: booking.address_id ?? addressSnapshot?.addressId ?? null,
+    addressSnapshot,
+    eventLocation:
+      booking.event_location ?? addressSnapshot?.formattedAddress ?? null,
+    eventTime: booking.event_time ?? null,
+    paymentStatus: booking.payment_status ?? null,
   };
 };
 
@@ -321,7 +349,7 @@ export const bookingService = {
             query: { page: 1, page_size: 50 },
           }),
           apiRequestPaginated<ApiBooking>('/bookings', {
-            query: { page: 1, page_size: 50 },
+            query: { page: 1, page_size: 50, scope: 'client' },
           }),
           apiRequestPaginated<ServiceBasic>('/services', {
             auth: false,
@@ -397,7 +425,7 @@ export const bookingService = {
     return wrap(async () => {
       const [bookingsRes, servicesRes, packagesRes] = await Promise.allSettled([
         apiRequestPaginated<ApiBooking>('/bookings', {
-          query: { page: 1, page_size: 50 },
+          query: { page: 1, page_size: 50, scope: 'vendor' },
         }),
         apiRequestPaginated<ServiceBasic>(`/vendors/${vendorId}/services`, {
           query: { page: 1, page_size: 100 },
@@ -427,9 +455,9 @@ export const bookingService = {
         bookingsRes.value.items.map(async item => {
           const mapped = mapApiBooking(item);
           const itemId = item.service_id ?? item.package_id ?? null;
-          // Fetch customer contact if the enriched row omitted it and booking is not cancelled.
+          // Fetch customer contact only after confirmation when enriched row lacked it.
           const needsContact =
-            mapped.status !== 'cancelled' &&
+            ['confirmed', 'in_progress', 'completed'].includes(mapped.status) &&
             (!mapped.customerPhone || !mapped.customerName);
           const contact = needsContact
             ? await bookingService.getContact(item.id)
@@ -601,6 +629,25 @@ export const bookingService = {
     booking_date: string;
     addons?: { addon_id: string; quantity: number }[];
     customizations?: Record<string, unknown>;
+    address_id?: string | null;
+    address_snapshot?: {
+      address_id?: string | null;
+      full_name: string;
+      mobile_number: string;
+      house_flat_no: string;
+      street_area: string;
+      landmark?: string | null;
+      city: string;
+      state: string;
+      pincode: string;
+      address_type?: 'HOME' | 'WORK' | 'OTHER';
+      formatted_address?: string | null;
+    } | null;
+    event_type?: string | null;
+    event_location?: string | null;
+    event_time?: string | null;
+    guest_count?: number | null;
+    notes?: string | null;
   }): Promise<ServiceResponse<Booking>> {
     return wrap(async () => {
       const booking = await apiRequest<ApiBooking>('/bookings/direct', {
@@ -647,6 +694,63 @@ export const bookingService = {
         mobile_number: string | null;
         email?: string | null;
       }>(`/bookings/${bookingId}/contact`),
+    );
+  },
+
+  async getSmartPackages(
+    filters: { eventType?: string; maxBudget?: number } = {},
+  ): Promise<ServiceResponse<SmartPackage[]>> {
+    return wrap(() =>
+      apiRequest<SmartPackage[]>('/bookings/consolidated/smart-packages', {
+        query: {
+          event_type: filters.eventType,
+          max_budget: filters.maxBudget,
+        },
+      }),
+    );
+  },
+
+  async previewConsolidatedBooking(
+    payload: ConsolidatedPreviewRequest,
+  ): Promise<ServiceResponse<ConsolidatedPreviewResponse>> {
+    return wrap(() =>
+      apiRequest<ConsolidatedPreviewResponse>(
+        '/bookings/consolidated/preview',
+        { method: 'POST', body: payload },
+      ),
+    );
+  },
+
+  async createConsolidatedBooking(
+    payload: ConsolidatedBookingCreatePayload,
+  ): Promise<ServiceResponse<ConsolidatedBooking>> {
+    return wrap(() =>
+      apiRequest<ConsolidatedBooking>('/bookings/consolidated', {
+        method: 'POST',
+        body: payload,
+      }),
+    );
+  },
+
+  async getConsolidatedBookings(): Promise<
+    ServiceResponse<ConsolidatedBooking[]>
+  > {
+    return wrap(async () => {
+      const page = await apiRequestPaginated<ConsolidatedBooking>(
+        '/bookings/consolidated',
+        { query: { page: 1, page_size: 50 } },
+      );
+      return page.items;
+    });
+  },
+
+  async getConsolidatedBooking(
+    consolidatedId: string,
+  ): Promise<ServiceResponse<ConsolidatedBooking>> {
+    return wrap(() =>
+      apiRequest<ConsolidatedBooking>(
+        `/bookings/consolidated/${consolidatedId}`,
+      ),
     );
   },
 };

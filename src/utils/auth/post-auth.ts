@@ -144,7 +144,9 @@ export function getSafeReturnPath(
     fromPath.startsWith('/customer') ||
     // Shoppers who signed in mid-purchase must land back on the purchase, not a dashboard.
     fromPath === ROUTES.CHECKOUT ||
-    fromPath === ROUTES.CART
+    fromPath === ROUTES.CART ||
+    fromPath === ROUTES.ONE_CLICK_BOOKING ||
+    fromPath === ROUTES.PACKAGE_BUILDER
   ) {
     return fromPath;
   }

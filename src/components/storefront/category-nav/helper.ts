@@ -15,6 +15,11 @@ interface NavGroup {
 
 const GROUPS: Omit<NavGroup, 'children'>[] = [
   { key: 'all', labelKey: 'storefront.navAllServices', to: ROUTES.SHOP },
+  {
+    key: 'one-click',
+    labelKey: 'storefront.navOneClickBooking',
+    to: ROUTES.ONE_CLICK_BOOKING,
+  },
   { key: 'packages', labelKey: 'storefront.navPackages', to: ROUTES.PACKAGES },
   {
     key: 'wedding',

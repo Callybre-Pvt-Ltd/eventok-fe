@@ -30,23 +30,25 @@ export function PackageBuilderCta() {
     <BuilderCtaSection>
       <BuilderCtaInner>
         <LeftDetails>
-          <Eyebrow>Bespoke Event Customization</Eyebrow>
+          <Eyebrow>One-Click Wedding &amp; Event Booking</Eyebrow>
           <Heading>
-            Build Your Dream Celebration <span>Piece by Piece</span>
+            Plan Your Entire Celebration <span>In One Place</span>
           </Heading>
           <Description>
-            Tired of rigid packages with items you don&apos;t need? Our
-            interactive builder lets you handpick backdrops, floral elements,
-            seating, and special effects with real-time price calculation.
+            Choose a pre-designed Quick Smart Package or switch to Customize
+            Event to pick Venue, Stage, Decor, Catering, Photography, DJ &amp;
+            Wedding Entry — then send one consolidated request with live pricing
+            and availability confirmation.
           </Description>
 
           <StepsRow>
             <StepItem>
               <StepNumber>1</StepNumber>
               <StepCopy>
-                <StepTitle>Select Celebration &amp; Base Theme</StepTitle>
+                <StepTitle>Quick Smart Package or Customize Event</StepTitle>
                 <StepSub>
-                  Choose from 40+ curated backdrops and spatial layouts.
+                  Pick a ready wedding suite or customize Venue, Stage, Decor,
+                  Catering, Photography, DJ &amp; Entry.
                 </StepSub>
               </StepCopy>
             </StepItem>
@@ -54,9 +56,10 @@ export function PackageBuilderCta() {
             <StepItem>
               <StepNumber>2</StepNumber>
               <StepCopy>
-                <StepTitle>Add Custom Elements &amp; Florals</StepTitle>
+                <StepTitle>Add Event Date, Location &amp; Guests</StepTitle>
                 <StepSub>
-                  Add fairy curtains, neon text, welcome stands, or photobooths.
+                  Enter your celebration date, city, guest count &amp; custom
+                  requirements once.
                 </StepSub>
               </StepCopy>
             </StepItem>
@@ -64,18 +67,31 @@ export function PackageBuilderCta() {
             <StepItem>
               <StepNumber>3</StepNumber>
               <StepCopy>
-                <StepTitle>Instant Match With Verified Decorators</StepTitle>
+                <StepTitle>One Consolidated Booking Request</StepTitle>
                 <StepSub>
-                  Lock in available top-rated local teams with zero hidden fees.
+                  Get combined estimated pricing and live vendor availability
+                  confirmation without calling vendors separately.
                 </StepSub>
               </StepCopy>
             </StepItem>
           </StepsRow>
 
-          <ActionButton to={ROUTES.PACKAGE_BUILDER}>
-            <Sparkles size={16} /> Open Custom Package Builder{' '}
-            <ArrowRight size={16} />
-          </ActionButton>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+            <ActionButton to={ROUTES.ONE_CLICK_BOOKING}>
+              <Sparkles size={16} /> Explore Quick Smart Packages{' '}
+              <ArrowRight size={16} />
+            </ActionButton>
+            <ActionButton
+              to={ROUTES.PACKAGE_BUILDER}
+              style={{
+                background: 'var(--color-surface)',
+                color: 'var(--color-primary)',
+                border: '1.5px solid var(--color-primary)',
+              }}
+            >
+              Customize Event <ArrowRight size={16} />
+            </ActionButton>
+          </div>
         </LeftDetails>
 
         <RightInteractivePreview>

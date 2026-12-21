@@ -1,7 +1,21 @@
 import styled from 'styled-components';
-import { fontSizes, media } from '@/theme';
+import { Button } from 'antd';
+import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export * from '@/components/ui/portal-primitives/styled';
+
+export const HeaderWrap = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+`;
+
+export const PageSubtitle = styled.p`
+  margin: 0;
+  font-size: ${fontSizes.sm};
+  color: var(--color-text-secondary);
+`;
 
 export const FilterBar = styled.div`
   display: flex;
@@ -27,9 +41,9 @@ export const FilterLeft = styled.div`
 `;
 
 export const SearchInputWrap = styled.div`
-  flex: 1 1 240px;
+  flex: 1 1 260px;
   min-width: 0;
-  max-width: 360px;
+  max-width: 380px;
 
   @media (max-width: 767px) {
     flex: none;
@@ -39,7 +53,7 @@ export const SearchInputWrap = styled.div`
 `;
 
 export const StatusFilterWrap = styled.div`
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
 
   .ant-select {
@@ -54,6 +68,10 @@ export const StatusFilterWrap = styled.div`
 export const DesktopTableWrap = styled.div`
   ${media.belowMd} {
     display: none;
+  }
+
+  .ant-table-row {
+    cursor: pointer;
   }
 `;
 
@@ -74,7 +92,7 @@ export const MobileBookingCard = styled.article`
   padding: 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: ${radii.md};
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   cursor: pointer;
 `;
@@ -87,11 +105,58 @@ export const MobileCardHead = styled.div`
   flex-wrap: wrap;
 `;
 
+export const CardTitle = styled.div`
+  font-family: ${fontFamily.display};
+  font-weight: 700;
+  font-size: ${fontSizes.md};
+  color: var(--color-text);
+  margin-top: 0.2rem;
+`;
+
+export const CellStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+`;
+
+export const StrongText = styled.strong`
+  color: var(--color-text);
+  font-weight: 700;
+`;
+
+export const MetaRow = styled.div`
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+`;
+
+export const TagsGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+`;
+
+export const ActionRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+`;
+
+export const TableActionBtn = styled(Button)`
+  min-height: 36px;
+  padding-inline: 0.875rem;
+  border-radius: ${radii.sm};
+  font-weight: 600;
+`;
+
 export const MobileCardActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding-top: 0.5rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--color-border);
 
   .ant-btn {
@@ -105,7 +170,7 @@ export const ContactLink = styled.a`
   align-items: center;
   gap: 0.4rem;
   font-weight: 600;
-  color: inherit;
+  color: var(--color-primary);
   text-decoration: none;
 
   &:hover {
@@ -113,37 +178,24 @@ export const ContactLink = styled.a`
   }
 `;
 
-export const MetaRow = styled.div`
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 0.15rem;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
-  }
-`;
-
-export const ActionRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-`;
-
 export const DrawerSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 0.4rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--color-border-light);
 
   &:last-child {
     border-bottom: none;
   }
+`;
 
-  [data-theme='dark'] & {
-    border-bottom-color: var(--color-border);
-  }
+export const DrawerHeaderMeta = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 `;
 
 export const DrawerLabel = styled.span`
@@ -151,52 +203,100 @@ export const DrawerLabel = styled.span`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-muted);
-  }
+  color: var(--color-text-muted);
 `;
 
-export const DrawerValue = styled.span`
+export const DrawerValue = styled.div`
   font-size: ${fontSizes.sm};
-  color: #0f172a;
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
+  color: var(--color-text);
+  line-height: 1.5;
 `;
 
-export const ContactNotice = styled.div<{ $revealed?: boolean }>`
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  background: ${({ $revealed }) => ($revealed ? '#f0fdf4' : '#f8fafc')};
-  border: 1px solid ${({ $revealed }) => ($revealed ? '#bbf7d0' : '#e2e8f0')};
-  font-size: ${fontSizes.xs};
-  color: ${({ $revealed }) => ($revealed ? '#166534' : '#64748b')};
+export const AddressCardBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: ${radii.md};
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.sm};
+  color: var(--color-text);
+`;
 
-  [data-theme='dark'] & {
-    background: ${({ $revealed }) =>
-      $revealed ? 'rgba(16, 185, 129, 0.15)' : 'var(--color-surface-elevated)'};
-    border-color: ${({ $revealed }) =>
-      $revealed ? 'rgba(16, 185, 129, 0.35)' : 'var(--color-border)'};
-    color: ${({ $revealed }) =>
-      $revealed ? '#34d399' : 'var(--color-text-secondary)'};
-  }
+export const PricingCardBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem;
+  border-radius: ${radii.md};
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.sm};
+`;
+
+export const PricingRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-text-secondary);
+`;
+
+export const PricingRowDivider = styled(PricingRow)`
+  border-top: 1px dashed var(--color-border);
+  padding-top: 0.45rem;
+  color: var(--color-text);
+  font-weight: 700;
+`;
+
+export const SwatchGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+`;
+
+export const SwatchDot = styled.span<{ $color: string }>`
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  display: inline-block;
+`;
+
+export const PreviewThumb = styled.img`
+  width: 100%;
+  max-height: 10.5rem;
+  object-fit: cover;
+  border-radius: ${radii.sm};
+  border: 1px solid var(--color-border);
 `;
 
 export const RefundNotice = styled.div`
   padding: 0.75rem 0.9rem;
-  border-radius: 8px;
+  border-radius: ${radii.sm};
   background: #fef2f2;
   border: 1px solid #fecaca;
   font-size: ${fontSizes.xs};
   color: #991b1b;
-  line-height: 1.4;
+  line-height: 1.5;
+`;
 
-  [data-theme='dark'] & {
-    background: rgba(239, 68, 68, 0.15);
-    border-color: rgba(239, 68, 68, 0.3);
-    color: #fca5a5;
+export const DrawerFooterActions = styled.div`
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  .ant-btn {
+    min-height: 44px;
+    flex: 1 1 140px;
+    font-weight: 700;
+  }
+`;
+
+export const ModalSelectWrap = styled.div`
+  .ant-select {
+    width: 100%;
   }
 `;

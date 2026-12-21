@@ -306,12 +306,13 @@ export const CouponInput = styled.input`
 `;
 
 export const CouponButton = styled.button`
-  padding: 0.625rem 1rem;
+  min-height: 42px;
+  padding: 0.625rem 1.25rem;
   border: none;
   border-radius: ${radii.md};
   background: var(--color-primary);
   color: #ffffff;
-  font-size: ${fontSizes.xs};
+  font-size: ${fontSizes.sm};
   font-weight: 700;
   cursor: pointer;
   transition: opacity 0.15s ease;
@@ -360,7 +361,11 @@ export const Empty = styled.div`
 `;
 
 export const EmptyLink = styled(Link)`
-  padding: 0.625rem 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75rem 1.75rem;
   border-radius: ${radii.md};
   background: var(--color-primary);
   color: #ffffff;

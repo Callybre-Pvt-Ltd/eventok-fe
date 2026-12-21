@@ -1,127 +1,112 @@
-import { useEffect, useState } from 'react';
-import { Button, Input, Tag, message } from 'antd';
-import { CheckCircle2, ShieldCheck, Store, User } from 'lucide-react';
+import dayjs from 'dayjs';
+import { Button, Input, Skeleton, Tag } from 'antd';
+import {
+  CalendarClock,
+  CheckCircle2,
+  CreditCard,
+  MapPin,
+  MessageSquare,
+  Plus,
+  ShieldCheck,
+  Store,
+  User,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { AddressCard, AddressFormModal } from '@/components/addresses';
+import { ErrorState } from '@/components/global/error-state';
 import { BecomeVendorModal } from '@/components/vendor/become-vendor-modal';
 import { ROUTES } from '@/constants/routes';
-import { authService } from '@/services/authService';
 import { useCustomerProfile } from './helper';
 import {
+  AddressGrid,
+  EmptyAddressesCard,
   FormRow,
   IdentityPill,
   InputGroup,
   InputLabel,
+  MutedCopy,
   ProfileHeader,
   ProfileSection,
   ProfileSub,
   ProfileTitle,
   ProfileWrap,
+  QuickActionsRow,
   SaveWrap,
   SectionHeader,
   SectionTitle,
+  SectionTitleRow,
+  SmallNote,
+  VerifiedBadge,
 } from './styled';
 
 export default function CustomerProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, hasVendorAccount, refreshSession } = useCustomerProfile();
-
-  const [name, setName] = useState(user?.name ?? '');
-  const [phone, setPhone] = useState(user?.phone ?? '');
-  const [city, setCity] = useState(user?.city ?? '');
-  const [isSaving, setIsSaving] = useState(false);
-  const [becomeVendorOpen, setBecomeVendorOpen] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-    setName(prev => prev || user.name || '');
-    setPhone(prev => prev || user.phone || '');
-    setCity(prev => prev || user.city || '');
-  }, [user]);
-
-  const handleSave = async () => {
-    const cleanName = name.trim();
-    const cleanPhone = phone.replace(/[\s()-]/g, '');
-    if (cleanPhone && !/^\+?[0-9]{10,15}$/.test(cleanPhone)) {
-      message.error(t('auth.invalidPhone'));
-      return;
-    }
-    setIsSaving(true);
-    try {
-      const normalizedPhone =
-        cleanPhone && /^[0-9]{10}$/.test(cleanPhone)
-          ? `+91${cleanPhone}`
-          : cleanPhone || undefined;
-      const res = await authService.updateMe({
-        full_name: cleanName || undefined,
-        phone: normalizedPhone,
-      });
-      if (res.error) {
-        message.error(res.error);
-        return;
-      }
-      await refreshSession();
-      message.success('Profile details updated successfully');
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const profile = useCustomerProfile();
 
   return (
     <ProfileWrap>
       <ProfileHeader>
-        <ProfileTitle>{t('customer.profileSettings')}</ProfileTitle>
-        <ProfileSub>
-          Manage your account identity, contact number, and partner access.
-        </ProfileSub>
+        <ProfileTitle>{t('customer.profileTitle')}</ProfileTitle>
+        <ProfileSub>{t('customer.profileSubtitle')}</ProfileSub>
       </ProfileHeader>
 
-      {/* Personal Information */}
       <ProfileSection>
         <SectionHeader>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <User size={18} color="var(--color-primary)" />
-            <SectionTitle>Personal Details</SectionTitle>
-          </div>
-          {user?.role === 'vendor' || hasVendorAccount ? (
+          <SectionTitleRow>
+            <User size={18} aria-hidden="true" />
+            <SectionTitle>{t('customer.personalInfo')}</SectionTitle>
+          </SectionTitleRow>
+          {profile.user?.role === 'vendor' || profile.hasVendorAccount ? (
             <Tag color="orange">VENDOR PARTNER</Tag>
-          ) : user?.role === 'admin' || user?.role === 'super_admin' ? (
+          ) : profile.user?.role === 'admin' ||
+            profile.user?.role === 'super_admin' ? (
             <Tag color="red">ADMIN</Tag>
-          ) : null}
+          ) : (
+            <Tag color="default">CUSTOMER</Tag>
+          )}
         </SectionHeader>
 
         <FormRow>
           <InputGroup>
-            <InputLabel>{t('auth.name')}</InputLabel>
+            <InputLabel>{t('customer.fullNameLabel')}</InputLabel>
             <Input
-              value={name}
-              onChange={e => setName(e.target.value)}
-              placeholder="Your full name"
+              value={profile.name}
+              onChange={e => profile.setName(e.target.value)}
+              placeholder={t('customer.addressFullNamePlaceholder')}
               size="large"
+              maxLength={150}
             />
           </InputGroup>
 
           <InputGroup>
-            <InputLabel>{t('auth.mobileNumber')}</InputLabel>
+            <InputLabel>{t('customer.phoneLabel')}</InputLabel>
             <Input
               type="tel"
               inputMode="tel"
-              value={phone}
-              onChange={e => setPhone(e.target.value)}
-              placeholder={t('auth.mobilePlaceholder')}
+              value={profile.phone}
+              onChange={e => profile.setPhone(e.target.value)}
+              placeholder={t('customer.phonePlaceholder')}
               size="large"
+              maxLength={20}
             />
           </InputGroup>
 
           <InputGroup>
-            <InputLabel>{t('auth.city')}</InputLabel>
-            <Input
-              value={city}
-              onChange={e => setCity(e.target.value)}
-              placeholder="Your primary celebration city"
-              size="large"
-            />
+            <InputLabel>{t('customer.accountRole')}</InputLabel>
+            <IdentityPill>
+              <span>
+                {profile.user?.role?.replace('_', ' ').toUpperCase() ||
+                  'CUSTOMER'}
+              </span>
+              {profile.user?.createdAt && (
+                <SmallNote>
+                  {t('customer.accountSince')}:{' '}
+                  {dayjs(profile.user.createdAt).format('MMM YYYY')}
+                </SmallNote>
+              )}
+            </IdentityPill>
           </InputGroup>
         </FormRow>
 
@@ -129,39 +114,119 @@ export default function CustomerProfilePage() {
           <Button
             type="primary"
             size="large"
-            loading={isSaving}
-            onClick={() => void handleSave()}
+            loading={profile.isSavingProfile}
+            onClick={() => void profile.handleSaveProfile()}
           >
-            {t('common.save')}
+            {t('customer.saveProfile')}
           </Button>
         </SaveWrap>
       </ProfileSection>
 
-      {/* Become a Vendor / Partner Access */}
       <ProfileSection>
         <SectionHeader>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Store size={18} color="var(--color-primary)" />
+          <SectionTitleRow>
+            <MapPin size={18} aria-hidden="true" />
+            <SectionTitle>{t('customer.savedAddressesTitle')}</SectionTitle>
+          </SectionTitleRow>
+          <Button
+            type="primary"
+            icon={<Plus size={16} />}
+            onClick={profile.openAddAddress}
+          >
+            {t('customer.addNewAddress')}
+          </Button>
+        </SectionHeader>
+
+        <MutedCopy>{t('customer.savedAddressesSubtitle')}</MutedCopy>
+
+        {profile.addressesLoading ? (
+          <Skeleton active paragraph={{ rows: 3 }} />
+        ) : profile.addressesError ? (
+          <ErrorState
+            message={profile.addressesError}
+            onRetry={() => void profile.refetchAddresses()}
+          />
+        ) : profile.addresses.length === 0 ? (
+          <EmptyAddressesCard>
+            <SectionTitle>{t('customer.noAddressesTitle')}</SectionTitle>
+            <MutedCopy>{t('customer.noAddressesDesc')}</MutedCopy>
+            <Button
+              type="primary"
+              icon={<Plus size={16} />}
+              onClick={profile.openAddAddress}
+            >
+              {t('customer.addNewAddress')}
+            </Button>
+          </EmptyAddressesCard>
+        ) : (
+          <AddressGrid>
+            {profile.addresses.map(address => (
+              <AddressCard
+                key={address.id}
+                address={address}
+                busy={profile.mutatingAddressId === address.id}
+                onEdit={profile.openEditAddress}
+                onSetDefault={id => void profile.handleSetDefaultAddress(id)}
+                onDelete={id => void profile.handleDeleteAddress(id)}
+              />
+            ))}
+          </AddressGrid>
+        )}
+
+        <SmallNote>{t('customer.addressSnapshotNote')}</SmallNote>
+      </ProfileSection>
+
+      <ProfileSection>
+        <SectionHeader>
+          <SectionTitleRow>
+            <CalendarClock size={18} aria-hidden="true" />
+            <SectionTitle>{t('customer.bookingHistory')}</SectionTitle>
+          </SectionTitleRow>
+        </SectionHeader>
+
+        <QuickActionsRow>
+          <Button
+            type="default"
+            icon={<CalendarClock size={16} />}
+            onClick={() => navigate(ROUTES.CUSTOMER_BOOKINGS)}
+          >
+            {t('customer.bookingHistory')}
+          </Button>
+          <Button
+            type="default"
+            icon={<CreditCard size={16} />}
+            onClick={() => navigate(ROUTES.CUSTOMER_PAYMENTS)}
+          >
+            {t('customer.paymentHistory')}
+          </Button>
+          <Button
+            type="default"
+            icon={<MessageSquare size={16} />}
+            onClick={() => navigate(ROUTES.CUSTOMER_CHAT)}
+          >
+            {t('customer.chatWithAdmin')}
+          </Button>
+        </QuickActionsRow>
+      </ProfileSection>
+
+      <ProfileSection>
+        <SectionHeader>
+          <SectionTitleRow>
+            <Store size={18} aria-hidden="true" />
             <SectionTitle>
-              {hasVendorAccount
+              {profile.hasVendorAccount
                 ? t('customer.openVendorPortal')
                 : t('customer.becomeVendor')}
             </SectionTitle>
-          </div>
+          </SectionTitleRow>
         </SectionHeader>
-        <p
-          style={{
-            margin: 0,
-            fontSize: '0.875rem',
-            color: 'var(--color-text-secondary)',
-          }}
-        >
-          {hasVendorAccount
+        <MutedCopy>
+          {profile.hasVendorAccount
             ? t('customer.openVendorPortalDesc')
             : t('customer.becomeVendorDesc')}
-        </p>
+        </MutedCopy>
         <SaveWrap>
-          {hasVendorAccount ? (
+          {profile.hasVendorAccount ? (
             <Button
               type="primary"
               size="large"
@@ -175,7 +240,7 @@ export default function CustomerProfilePage() {
               type="primary"
               size="large"
               icon={<Store size={16} />}
-              onClick={() => setBecomeVendorOpen(true)}
+              onClick={() => profile.setBecomeVendorOpen(true)}
             >
               {t('customer.becomeVendor')}
             </Button>
@@ -183,50 +248,42 @@ export default function CustomerProfilePage() {
         </SaveWrap>
       </ProfileSection>
 
-      {/* Account Security & Identity */}
       <ProfileSection>
         <SectionHeader>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ShieldCheck size={18} color="var(--color-primary)" />
-            <SectionTitle>Authentication & Security</SectionTitle>
-          </div>
+          <SectionTitleRow>
+            <ShieldCheck size={18} aria-hidden="true" />
+            <SectionTitle>{t('customer.emailLabel')}</SectionTitle>
+          </SectionTitleRow>
         </SectionHeader>
 
         <InputGroup>
-          <InputLabel>{t('auth.email')}</InputLabel>
+          <InputLabel>{t('customer.emailLabel')}</InputLabel>
           <IdentityPill>
-            <span>{user?.email || 'Authenticated User'}</span>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                color: '#16a34a',
-              }}
-            >
-              <CheckCircle2 size={16} />
-              <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                Verified Clerk Identity
-              </span>
-            </div>
+            <span>{profile.user?.email || '—'}</span>
+            <VerifiedBadge>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>{t('customer.emailManagedHint')}</span>
+            </VerifiedBadge>
           </IdentityPill>
         </InputGroup>
-
-        <p
-          style={{
-            margin: 0,
-            fontSize: '0.8rem',
-            color: 'var(--color-text-secondary)',
-          }}
-        >
-          Your login credentials and multi-factor authentication are securely
-          managed by Clerk.
-        </p>
       </ProfileSection>
 
+      <AddressFormModal
+        open={profile.addressModalOpen}
+        address={profile.editingAddress}
+        saving={profile.isSavingAddress}
+        prefillDefaults={{
+          fullName: profile.user?.name,
+          mobileNumber: profile.user?.phone,
+          city: profile.user?.city,
+        }}
+        onCancel={profile.closeAddressModal}
+        onSubmit={profile.handleSaveAddress}
+      />
+
       <BecomeVendorModal
-        open={becomeVendorOpen}
-        onClose={() => setBecomeVendorOpen(false)}
+        open={profile.becomeVendorOpen}
+        onClose={() => profile.setBecomeVendorOpen(false)}
         onSuccess={() => navigate(ROUTES.VENDOR_DASHBOARD)}
       />
     </ProfileWrap>

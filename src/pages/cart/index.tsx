@@ -116,7 +116,7 @@ export default function CartPage() {
 
                           {line.customization ? (
                             <ColorBadgeRow>
-                              <Palette size={12} color="#e91e8c" />
+                              <Palette size={12} color="var(--color-primary)" />
                               <span>
                                 Colour Preview:{' '}
                                 <strong>

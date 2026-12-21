@@ -1,28 +1,22 @@
 /**
- * Checkout draft persistence.
- *
- * A shopper who fills in the event date, venue and contact details and only then
- * discovers they need an account must not lose that work. The draft is written to
- * sessionStorage on every change and restored when they come back from login or
- * signup, so the round trip through auth is invisible to them.
- *
- * sessionStorage (not localStorage): the draft belongs to this purchase attempt,
- * not to the browser forever.
+ * Draft persistence in sessionStorage so shoppers never lose entered event details
+ * or service selections when redirected through authentication.
  */
 
-const DRAFT_KEY = 'eventok_checkout_draft';
+const CHECKOUT_DRAFT_KEY = 'eventok_checkout_draft';
+const ONE_CLICK_DRAFT_KEY = 'eventok_one_click_draft';
 
-export function saveCheckoutDraft(draft: unknown): void {
+function writeSessionDraft(key: string, draft: unknown): void {
   try {
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    sessionStorage.setItem(key, JSON.stringify(draft));
   } catch {
-    // Private mode / blocked storage: the draft is a convenience, never a requirement.
+    // Private mode / blocked storage: convenience only.
   }
 }
 
-export function readCheckoutDraft<T>(): Partial<T> | null {
+function readSessionDraft<T>(key: string): Partial<T> | null {
   try {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
@@ -32,10 +26,28 @@ export function readCheckoutDraft<T>(): Partial<T> | null {
   }
 }
 
-export function clearCheckoutDraft(): void {
+function removeSessionDraft(key: string): void {
   try {
-    sessionStorage.removeItem(DRAFT_KEY);
+    sessionStorage.removeItem(key);
   } catch {
-    // Nothing to do — an unclearable draft is harmless.
+    // Nothing to do.
   }
 }
+
+export const saveCheckoutDraft = (draft: unknown): void =>
+  writeSessionDraft(CHECKOUT_DRAFT_KEY, draft);
+
+export const readCheckoutDraft = <T>(): Partial<T> | null =>
+  readSessionDraft<T>(CHECKOUT_DRAFT_KEY);
+
+export const clearCheckoutDraft = (): void =>
+  removeSessionDraft(CHECKOUT_DRAFT_KEY);
+
+export const saveOneClickDraft = (draft: unknown): void =>
+  writeSessionDraft(ONE_CLICK_DRAFT_KEY, draft);
+
+export const readOneClickDraft = <T>(): Partial<T> | null =>
+  readSessionDraft<T>(ONE_CLICK_DRAFT_KEY);
+
+export const clearOneClickDraft = (): void =>
+  removeSessionDraft(ONE_CLICK_DRAFT_KEY);

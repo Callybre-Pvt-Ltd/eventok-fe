@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
-import { bookingService } from '@/services';
+import { bookingService, catalogService } from '@/services';
 import { withNextPath } from '@/utils/auth/auth-return';
 import { marketplaceService } from '@/services/marketplaceService';
+import type { CustomerAddress } from '@/types';
 import type { CatalogService, RecommendationItem } from '@/types/catalog';
-import { catalogService } from '@/services';
 
 export interface PackageDetail {
   id: string;
@@ -25,8 +25,14 @@ export interface PackageDetail {
 export function usePackageDetailPage() {
   const { packageId = '' } = useParams<{ packageId: string }>();
   const { session } = useAuth();
+  const qc = useQueryClient();
   const navigate = useNavigate();
   const [eventDate, setEventDate] = useState('');
+  const [eventType, setEventType] = useState('Wedding');
+  const [eventTime, setEventTime] = useState('');
+  const [notes, setNotes] = useState('');
+  const [selectedAddress, setSelectedAddress] =
+    useState<CustomerAddress | null>(null);
 
   const { data, isLoading, error } = useQuery<PackageDetail | null>({
     queryKey: ['storefront', 'package', packageId],
@@ -82,12 +88,20 @@ export function usePackageDetailPage() {
       const res = await bookingService.createDirectBooking({
         package_id: packageId,
         booking_date: eventDate,
+        address_id: selectedAddress?.id ?? null,
+        event_type: eventType.trim() || null,
+        event_time: eventTime || null,
+        notes: notes.trim() || null,
       });
       if (res.error || !res.data)
         throw new Error(res.error ?? 'Booking failed');
       return res.data;
     },
     onSuccess: () => {
+      void Promise.all([
+        qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
+        qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
+      ]);
       message.success('Booking request sent — the vendor will confirm shortly');
       navigate(ROUTES.CUSTOMER_BOOKINGS);
     },
@@ -103,8 +117,12 @@ export function usePackageDetailPage() {
       message.error('Pick the event date first');
       return;
     }
+    if (!selectedAddress) {
+      message.error('Please select or add an event address first');
+      return;
+    }
     bookMutation.mutate();
-  }, [bookMutation, eventDate, navigate, packageId, session]);
+  }, [bookMutation, eventDate, navigate, packageId, selectedAddress, session]);
 
   return {
     pkg: data ?? null,
@@ -113,8 +131,17 @@ export function usePackageDetailPage() {
     error: error instanceof Error ? error.message : null,
     eventDate,
     setEventDate,
+    eventType,
+    setEventType,
+    eventTime,
+    setEventTime,
+    notes,
+    setNotes,
+    selectedAddress,
+    setSelectedAddress,
     book,
     isBooking: bookMutation.isPending,
     isSignedIn: Boolean(session),
+    user: session?.user ?? null,
   };
 }

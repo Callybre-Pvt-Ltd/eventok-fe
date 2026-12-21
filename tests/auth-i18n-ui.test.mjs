@@ -38,6 +38,8 @@ const ROUTES_MOCK = {
     ADMIN_DASHBOARD: '/admin/dashboard',
     CHECKOUT: '/checkout',
     CART: '/cart',
+    ONE_CLICK_BOOKING: '/one-click-booking',
+    PACKAGE_BUILDER: '/packages/custom',
   },
 };
 
@@ -74,8 +76,16 @@ test('post-auth routes each role cleanly and allows initial-launch vendor access
   assert.equal(getPostAuthPath('admin'), '/admin/dashboard');
   assert.equal(getPostAuthPath('super_admin'), '/admin/dashboard');
 
-  // Shopper returning from /checkout lands on /checkout, but from /admin lands on /
+  // Shopper returning from /checkout or /one-click-booking lands back cleanly
   assert.equal(getSafeReturnPath('/checkout', 'customer'), '/checkout');
+  assert.equal(
+    getSafeReturnPath('/one-click-booking', 'customer'),
+    '/one-click-booking',
+  );
+  assert.equal(
+    getSafeReturnPath('/packages/custom', 'customer'),
+    '/packages/custom',
+  );
   assert.equal(getSafeReturnPath('/admin/vendors', 'customer'), '/');
   assert.equal(getSafeReturnPath('/vendor/services', 'customer'), '/');
 

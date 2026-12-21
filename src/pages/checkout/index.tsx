@@ -1,7 +1,17 @@
 import { DatePicker, Modal, TimePicker } from 'antd';
 import dayjs from 'dayjs';
-import { CheckCircle2 } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  CheckCircle2,
+  MapPin,
+  Palette,
+  ShieldCheck,
+  Sparkles,
+  User,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AddressSelector } from '@/components/addresses';
 import { ROUTES } from '@/constants/routes';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
@@ -13,9 +23,23 @@ import {
   CardTitle,
   Checkbox,
   ColorInlineNote,
+  ConfirmActions,
+  ConfirmBackBtn,
+  ConfirmColorPill,
+  ConfirmItemCard,
+  ConfirmItemHead,
+  ConfirmItemPrice,
+  ConfirmItemsStack,
+  ConfirmItemTitle,
   ConfirmList,
+  ConfirmMetaCard,
+  ConfirmMetaMuted,
+  ConfirmMetaRow,
   ConfirmRow,
+  ConfirmSectionLabel,
+  ConfirmSubmitBtn,
   ConfirmTotal,
+  ConfirmTotalsCard,
   ErrorText,
   Field,
   Form,
@@ -35,6 +59,7 @@ import {
   Summary,
   SummaryLine,
   SummaryStrong,
+  SummaryTrustNote,
   TermsRow,
   TextArea,
   Title,
@@ -49,7 +74,7 @@ export default function CheckoutPage() {
       <StoreLayout>
         <Page>
           <Success>
-            <CheckCircle2 size={40} />
+            <CheckCircle2 size={44} color="#16a34a" />
             <SuccessTitle>{t('storefront.checkoutSuccessTitle')}</SuccessTitle>
             <SuccessText>{t('storefront.checkoutSuccessCopy')}</SuccessText>
             <BookingId>
@@ -73,6 +98,40 @@ export default function CheckoutPage() {
           <Form onSubmit={checkout.submit}>
             <Card>
               <CardTitle>{t('storefront.checkoutEventDetails')}</CardTitle>
+              <AddressSelector
+                selectedAddressId={checkout.selectedAddressId}
+                prefillDefaults={{
+                  fullName: checkout.form.name,
+                  mobileNumber: checkout.form.phone,
+                  city: checkout.form.city,
+                  pincode: checkout.form.pincode,
+                }}
+                onSelectAddress={checkout.selectSavedAddress}
+                onClearAddress={checkout.clearSavedAddress}
+              />
+              <Row>
+                <Field>
+                  {t('storefront.checkoutEventType')}
+                  <Input
+                    value={checkout.form.eventType}
+                    onChange={event =>
+                      checkout.setField('eventType', event.target.value)
+                    }
+                    placeholder="Wedding, Reception, Birthday..."
+                  />
+                </Field>
+                <Field>
+                  {t('storefront.checkoutGuestCount')}
+                  <Input
+                    value={checkout.form.guestCount}
+                    onChange={event =>
+                      checkout.setField('guestCount', event.target.value)
+                    }
+                    placeholder="e.g. 250"
+                    inputMode="numeric"
+                  />
+                </Field>
+              </Row>
               <Row>
                 <Field>
                   {t('storefront.checkoutDate')}
@@ -287,6 +346,13 @@ export default function CheckoutPage() {
             {checkout.failureMessage && (
               <ErrorText>{checkout.failureMessage}</ErrorText>
             )}
+            <SummaryTrustNote>
+              <ShieldCheck size={15} />
+              <span>
+                No immediate online charge — vendors confirm availability first,
+                and any advance paid later is 100% refundable if declined.
+              </span>
+            </SummaryTrustNote>
             <PrivacyNote>{t('storefront.checkoutPrivacyNote')}</PrivacyNote>
           </Summary>
         </Layout>
@@ -303,80 +369,153 @@ export default function CheckoutPage() {
         <Modal
           open={checkout.confirming}
           title={t('storefront.checkoutConfirmTitle')}
-          okText={t('storefront.checkoutConfirmOk')}
-          cancelText={t('common.back')}
-          onOk={checkout.confirmOrder}
           onCancel={checkout.cancelConfirm}
-          confirmLoading={checkout.placing}
+          footer={null}
+          width={560}
+          styles={{ wrapper: { maxWidth: 'calc(100vw - 24px)' } }}
           centered
         >
           <ConfirmList>
-            {checkout.lines.map(line => (
-              <LineSummaryGroup key={line.serviceSlug}>
-                <ConfirmRow style={{ borderBottom: 'none', paddingBottom: 2 }}>
-                  <span>
-                    {line.service.title} × {line.quantity}
-                    {line.addons?.length
-                      ? ` (+${line.addons.length} paid extras)`
-                      : ''}
-                    {line.customization
-                      ? ` · ${line.customization.combinationName}`
-                      : ''}
-                  </span>
-                  <span>
-                    {formatPrice(
-                      line.service.price * line.quantity +
-                        addonsSubtotal(line.addons),
-                    )}
-                  </span>
-                </ConfirmRow>
-                {line.service.whatsIncluded.length > 0 ? (
-                  <IncludedInlineNote>
-                    Included (₹0 extra):{' '}
-                    {line.service.whatsIncluded
-                      .map(
-                        item =>
-                          `${item.label}${
-                            item.quantity ? ` (${item.quantity})` : ''
-                          }`,
-                      )
-                      .join(', ')}
-                  </IncludedInlineNote>
-                ) : null}
-                {line.addons?.map(addon => (
-                  <ScopeInlineNote key={addon.addonId}>
-                    + Paid add-on: {addon.name} × {addon.quantity} (+
-                    {formatPrice(addon.unitPrice * addon.quantity)})
-                  </ScopeInlineNote>
-                ))}
-              </LineSummaryGroup>
-            ))}
-            <ConfirmRow>
-              <span>{t('storefront.checkoutDate')}</span>
-              <span>
-                {checkout.form.eventDate
-                  ? dayjs(checkout.form.eventDate).format('DD MMM YYYY')
-                  : '—'}
-                {checkout.form.eventTime ? `, ${checkout.form.eventTime}` : ''}
-              </span>
-            </ConfirmRow>
-            <ConfirmRow>
-              <span>{t('storefront.checkoutVenue')}</span>
-              <span>
-                {checkout.form.venue}
-                {checkout.form.city ? `, ${checkout.form.city}` : ''}
-              </span>
-            </ConfirmRow>
-            <ConfirmRow>
-              <span>{t('storefront.checkoutName')}</span>
-              <span>
-                {checkout.form.name} · {checkout.form.phone}
-              </span>
-            </ConfirmRow>
-            <ConfirmRow>
-              <ConfirmTotal>{t('storefront.cartDueNow')}</ConfirmTotal>
-              <ConfirmTotal>{formatPrice(checkout.totals.dueNow)}</ConfirmTotal>
-            </ConfirmRow>
+            <ConfirmSectionLabel>
+              Selected Services ({checkout.lines.length})
+            </ConfirmSectionLabel>
+            <ConfirmItemsStack>
+              {checkout.lines.map(line => (
+                <ConfirmItemCard key={line.serviceSlug}>
+                  <ConfirmItemHead>
+                    <ConfirmItemTitle>
+                      {line.service.title} × {line.quantity}
+                    </ConfirmItemTitle>
+                    <ConfirmItemPrice>
+                      {formatPrice(
+                        line.service.price * line.quantity +
+                          addonsSubtotal(line.addons),
+                      )}
+                    </ConfirmItemPrice>
+                  </ConfirmItemHead>
+
+                  {line.customization ? (
+                    <ConfirmColorPill>
+                      <Palette size={12} />
+                      {line.customization.combinationName}
+                    </ConfirmColorPill>
+                  ) : null}
+
+                  {line.service.whatsIncluded.length > 0 ? (
+                    <IncludedInlineNote>
+                      <Check size={13} />
+                      <span>
+                        <strong>Included (₹0 extra):</strong>{' '}
+                        {line.service.whatsIncluded
+                          .map(
+                            item =>
+                              `${item.label}${
+                                item.quantity ? ` (${item.quantity})` : ''
+                              }`,
+                          )
+                          .join(', ')}
+                      </span>
+                    </IncludedInlineNote>
+                  ) : null}
+
+                  {line.addons?.map(addon => (
+                    <ScopeInlineNote key={addon.addonId}>
+                      + Paid add-on: {addon.name} × {addon.quantity} (+
+                      {formatPrice(addon.unitPrice * addon.quantity)})
+                    </ScopeInlineNote>
+                  ))}
+                </ConfirmItemCard>
+              ))}
+            </ConfirmItemsStack>
+
+            <ConfirmSectionLabel>
+              Event &amp; Coordinator Details
+            </ConfirmSectionLabel>
+            <ConfirmMetaCard>
+              <ConfirmMetaRow>
+                <Sparkles size={15} />
+                <div>
+                  <strong>{checkout.form.eventType || 'Wedding'}</strong>
+                  {checkout.form.guestCount ? (
+                    <ConfirmMetaMuted>
+                      {' · '}
+                      {checkout.form.guestCount} guests
+                    </ConfirmMetaMuted>
+                  ) : null}
+                </div>
+              </ConfirmMetaRow>
+
+              <ConfirmMetaRow>
+                <Calendar size={15} />
+                <div>
+                  <strong>
+                    {checkout.form.eventDate
+                      ? dayjs(checkout.form.eventDate).format('DD MMM YYYY')
+                      : '—'}
+                  </strong>
+                  {checkout.form.eventTime ? (
+                    <ConfirmMetaMuted>
+                      {' at '}
+                      {dayjs(checkout.form.eventTime, 'HH:mm').format('h:mm A')}
+                    </ConfirmMetaMuted>
+                  ) : null}
+                </div>
+              </ConfirmMetaRow>
+
+              <ConfirmMetaRow>
+                <MapPin size={15} />
+                <div>
+                  {checkout.form.venue}
+                  {checkout.form.city ? `, ${checkout.form.city}` : ''}
+                  {checkout.form.pincode ? ` - ${checkout.form.pincode}` : ''}
+                </div>
+              </ConfirmMetaRow>
+
+              <ConfirmMetaRow>
+                <User size={15} />
+                <div>
+                  <strong>{checkout.form.name}</strong>
+                  <ConfirmMetaMuted> · {checkout.form.phone}</ConfirmMetaMuted>
+                </div>
+              </ConfirmMetaRow>
+            </ConfirmMetaCard>
+
+            <ConfirmTotalsCard>
+              <ConfirmRow>
+                <span>{t('storefront.cartSubtotal')}</span>
+                <span>{formatPrice(checkout.totals.subtotal)}</span>
+              </ConfirmRow>
+              <ConfirmRow>
+                <ConfirmTotal>{t('storefront.cartDueNow')}</ConfirmTotal>
+                <ConfirmTotal>
+                  {formatPrice(checkout.totals.dueNow)}
+                </ConfirmTotal>
+              </ConfirmRow>
+              <ConfirmRow style={{ fontSize: '0.78rem' }}>
+                <span>{t('storefront.cartDueLater')}</span>
+                <span>{formatPrice(checkout.totals.dueLater)}</span>
+              </ConfirmRow>
+            </ConfirmTotalsCard>
+
+            <ConfirmActions>
+              <ConfirmBackBtn
+                type="button"
+                onClick={checkout.cancelConfirm}
+                disabled={checkout.placing}
+              >
+                {t('common.back')}
+              </ConfirmBackBtn>
+              <ConfirmSubmitBtn
+                type="button"
+                onClick={checkout.confirmOrder}
+                disabled={checkout.placing}
+              >
+                <Check size={16} />
+                {checkout.placing
+                  ? 'Placing request…'
+                  : t('storefront.checkoutConfirmOk')}
+              </ConfirmSubmitBtn>
+            </ConfirmActions>
           </ConfirmList>
         </Modal>
       </Page>

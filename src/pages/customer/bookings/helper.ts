@@ -13,6 +13,16 @@ export function useCustomerBookings() {
   const { session } = useAuth();
   const userId = session?.user.id ?? '';
 
+  const consolidatedQuery = useQuery({
+    queryKey: ['customer-consolidated-bookings', userId],
+    queryFn: async () => {
+      const res = await bookingService.getConsolidatedBookings();
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
+    enabled: Boolean(userId),
+  });
+
   const query = useQuery({
     queryKey: ['customer-bookings', userId],
     queryFn: async () => {
@@ -23,10 +33,27 @@ export function useCustomerBookings() {
     enabled: Boolean(userId),
   });
 
-  const bookings = useMemo(() => query.data ?? [], [query.data]);
+  const consolidatedBookings = useMemo(
+    () => consolidatedQuery.data ?? [],
+    [consolidatedQuery.data],
+  );
 
-  // The API only releases the vendor's details once the booking is accepted, so the lookup
-  // is limited to those rows rather than attempted (and refused) for every booking.
+  const consolidatedChildIds = useMemo(() => {
+    const ids = new Set<string>();
+    consolidatedBookings.forEach(group => {
+      group.items.forEach(item => ids.add(item.booking_id));
+    });
+    return ids;
+  }, [consolidatedBookings]);
+
+  const bookings = useMemo(
+    () =>
+      (query.data ?? []).filter(
+        b => !consolidatedChildIds.has(b.id) && !b.consolidatedBookingId,
+      ),
+    [consolidatedChildIds, query.data],
+  );
+
   const contactable = bookings.filter(booking =>
     isContactVisible(booking.status),
   );
@@ -53,10 +80,14 @@ export function useCustomerBookings() {
   });
 
   return {
+    consolidatedBookings,
     bookings,
     vendorContacts,
-    isLoading: query.isLoading,
-    error: query.error,
-    refetch: query.refetch,
+    isLoading: query.isLoading || consolidatedQuery.isLoading,
+    error: query.error || consolidatedQuery.error,
+    refetch: () => {
+      void consolidatedQuery.refetch();
+      void query.refetch();
+    },
   };
 }

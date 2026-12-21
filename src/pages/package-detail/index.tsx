@@ -1,7 +1,8 @@
-import { DatePicker } from 'antd';
+import { DatePicker, Input, TimePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AddressSelector } from '@/components/addresses';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { ROUTES } from '@/constants/routes';
@@ -46,9 +47,18 @@ export default function PackageDetailPage() {
     error,
     eventDate,
     setEventDate,
+    eventType,
+    setEventType,
+    eventTime,
+    setEventTime,
+    notes,
+    setNotes,
+    selectedAddress,
+    setSelectedAddress,
     book,
     isBooking,
     isSignedIn,
+    user,
   } = usePackageDetailPage();
 
   if (isLoading || !pkg) {
@@ -144,6 +154,7 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventDate')}</PriceLabel>
             <DatePicker
+              size="large"
               value={eventDate ? dayjs(eventDate) : null}
               onChange={value =>
                 setEventDate(value ? value.format('YYYY-MM-DD') : '')
@@ -151,7 +162,44 @@ export default function PackageDetailPage() {
               disabledDate={current =>
                 current && current < dayjs().startOf('day')
               }
-              style={{ width: '100%' }}
+            />
+
+            <PriceLabel>{t('storefront.packageEventType')}</PriceLabel>
+            <Input
+              size="large"
+              value={eventType}
+              onChange={e => setEventType(e.target.value)}
+              placeholder="Wedding, Reception, Birthday..."
+            />
+
+            <PriceLabel>{t('storefront.packageEventTime')}</PriceLabel>
+            <TimePicker
+              size="large"
+              format="h:mm A"
+              use12Hours
+              minuteStep={15}
+              value={eventTime ? dayjs(eventTime, 'HH:mm') : null}
+              onChange={val => setEventTime(val ? val.format('HH:mm') : '')}
+            />
+
+            <AddressSelector
+              selectedAddressId={selectedAddress?.id ?? null}
+              compact
+              prefillDefaults={{
+                fullName: user?.name,
+                mobileNumber: user?.phone,
+                city: user?.city,
+              }}
+              onSelectAddress={setSelectedAddress}
+              onClearAddress={() => setSelectedAddress(null)}
+            />
+
+            <PriceLabel>{t('storefront.packageNotes')}</PriceLabel>
+            <Input.TextArea
+              rows={2}
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              placeholder={t('storefront.packageNotes')}
             />
 
             <BookButton type="button" onClick={book} disabled={isBooking}>

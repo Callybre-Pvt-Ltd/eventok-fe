@@ -17,8 +17,8 @@ export const BookingCard = styled.div<{ $palette: ThemePalette }>`
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: rgba(${brandRgb.pink}, 0.35);
-    box-shadow: 0 8px 24px rgba(${brandRgb.pink}, 0.08);
+    border-color: var(--color-primary);
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.08);
   }
 `;
 
@@ -29,7 +29,7 @@ export const BookingCardHeader = styled.div`
   gap: 1rem;
   flex-wrap: wrap;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid rgba(${brandRgb.pink}, 0.1);
+  border-bottom: 1px solid var(--color-border);
 `;
 
 export const ServiceTitle = styled.h3<{ $palette: ThemePalette }>`
@@ -46,8 +46,8 @@ export const CategoryBadge = styled.span`
   font-weight: 600;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
-  background: ${brandColors.pink100};
-  color: ${brandColors.pink500};
+  background: var(--color-primary-light);
+  color: var(--color-primary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 `;
@@ -88,7 +88,7 @@ export const SecondaryText = styled.span<{ $palette: ThemePalette }>`
 export const NotesBox = styled.div<{ $palette: ThemePalette }>`
   margin-top: 0.25rem;
   padding: 0.65rem 0.85rem;
-  background: ${brandColors.pink50};
+  background: var(--color-bg-tint);
   border-radius: 0.5rem;
   font-size: 0.825rem;
   color: ${({ $palette }) => $palette.textSecondary};

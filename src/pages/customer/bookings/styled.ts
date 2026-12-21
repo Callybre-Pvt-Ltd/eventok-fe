@@ -117,3 +117,139 @@ export const PayRow = styled.div`
     }
   }
 `;
+
+export const SectionHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.9rem;
+`;
+
+export const SectionHeading = styled.h2`
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text);
+`;
+
+export const ConsolidatedRef = styled.code`
+  padding: 0.15rem 0.55rem;
+  border-radius: ${radii.sm};
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: ${fontSizes.xs};
+  font-weight: 800;
+`;
+
+export const SubItemsStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+`;
+
+export const SubItemCard = styled.div`
+  padding: 0.65rem 0.8rem;
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+`;
+
+export const SubItemRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+`;
+
+export const ConsolidatedSection = styled.div`
+  margin-bottom: 2rem;
+`;
+
+export const RefHeaderRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.3rem;
+`;
+
+export const ModeLabel = styled.span`
+  font-size: ${fontSizes.sm};
+  font-weight: 700;
+  color: var(--color-text-secondary);
+`;
+
+export const SubItemTitle = styled.strong`
+  font-size: 0.9rem;
+  color: var(--color-text);
+`;
+
+export const SubItemMeta = styled.div`
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-secondary);
+  margin-top: 0.15rem;
+`;
+
+export const AddressSnapshotBox = styled.div`
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: ${radii.sm};
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+
+  strong {
+    color: var(--color-text);
+  }
+`;
+
+export const PricingMetaBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+  margin-top: 0.6rem;
+  font-size: ${fontSizes.sm};
+  color: var(--color-text-secondary);
+
+  strong {
+    color: var(--color-text);
+  }
+`;
+
+export const SpacedVendorCard = styled(VendorCard)`
+  margin-top: 0.6rem;
+`;
+
+export const TightPayRow = styled(PayRow)`
+  margin-top: 0.55rem;
+
+  .ant-btn {
+    min-height: 38px;
+    padding-inline: 1rem;
+    font-weight: 700;
+  }
+`;
+
+export const FullPayButton = styled(PayRow)`
+  .ant-btn {
+    min-height: 40px;
+    padding-inline: 1.25rem;
+    font-weight: 700;
+  }
+`;
+
+export const StatusTagsCluster = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+`;
