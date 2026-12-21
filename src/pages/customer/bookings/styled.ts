@@ -253,3 +253,41 @@ export const StatusTagsCluster = styled.div`
   align-items: center;
   gap: 0.4rem;
 `;
+
+export const ConfirmedBanner = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: ${radii.md};
+  background: ${brandColors.success50};
+  border: 1px solid rgba(22, 163, 74, 0.35);
+`;
+
+export const ConfirmedBannerBody = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: #15803d;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+`;
+
+export const ConfirmedBannerTitle = styled.div`
+  font-size: ${fontSizes.md};
+  font-weight: 800;
+  color: #14532d;
+`;
+
+export const ConfirmedBannerText = styled.p`
+  margin: 0.25rem 0 0;
+  font-size: ${fontSizes.sm};
+  color: #166534;
+  line-height: 1.45;
+`;

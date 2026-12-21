@@ -1,4 +1,4 @@
-import { DatePicker, Modal, TimePicker } from 'antd';
+import { Button, DatePicker, Modal, TimePicker } from 'antd';
 import dayjs from 'dayjs';
 import {
   Calendar,
@@ -11,10 +11,12 @@ import {
   User,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { AddressSelector } from '@/components/addresses';
-import { ROUTES } from '@/constants/routes';
-import { StoreLayout } from '@/components/storefront/store-layout';
+import { EmptyState } from '@/components/global/empty-state';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
+import { StoreLayout } from '@/components/storefront/store-layout';
+import { ROUTES } from '@/constants/routes';
 import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 import { useCheckoutPage } from './helper';
 import {
@@ -40,8 +42,10 @@ import {
   ConfirmSubmitBtn,
   ConfirmTotal,
   ConfirmTotalsCard,
+  ErrorBoxList,
   ErrorText,
   Field,
+  FieldErrorMsg,
   Form,
   IncludedInlineNote,
   Input,
@@ -50,8 +54,10 @@ import {
   Page,
   PayButton,
   PrivacyNote,
+  RequiredMark,
   Row,
   ScopeInlineNote,
+  SelectedAddressPill,
   Success,
   SuccessLink,
   SuccessText,
@@ -90,12 +96,36 @@ export default function CheckoutPage() {
     );
   }
 
+  if (checkout.lines.length === 0) {
+    return (
+      <StoreLayout>
+        <Page>
+          <Title>{t('storefront.checkoutTitle')}</Title>
+          <EmptyState
+            description={t('storefront.cartEmpty')}
+            action={
+              <Link to={ROUTES.SHOP}>
+                <Button type="primary" size="large">
+                  {t('storefront.cartEmptyAction')}
+                </Button>
+              </Link>
+            }
+          />
+        </Page>
+      </StoreLayout>
+    );
+  }
+
+  const missingFieldLabels = Object.values(checkout.fieldErrors).map(key =>
+    t(key),
+  );
+
   return (
     <StoreLayout>
       <Page>
         <Title>{t('storefront.checkoutTitle')}</Title>
         <Layout>
-          <Form onSubmit={checkout.submit}>
+          <Form onSubmit={checkout.submit} noValidate>
             <Card>
               <CardTitle>{t('storefront.checkoutEventDetails')}</CardTitle>
               <AddressSelector
@@ -133,11 +163,16 @@ export default function CheckoutPage() {
                 </Field>
               </Row>
               <Row>
-                <Field>
-                  {t('storefront.checkoutDate')}
+                <Field
+                  $invalid={Boolean(checkout.fieldErrors.eventDate)}
+                  data-field-error={Boolean(checkout.fieldErrors.eventDate)}
+                >
+                  <span>
+                    {t('storefront.checkoutDate')}
+                    <RequiredMark>*</RequiredMark>
+                  </span>
                   <DatePicker
                     size="large"
-                    style={{ width: '100%' }}
                     format="DD MMM YYYY"
                     placeholder={t('storefront.checkoutDate')}
                     value={
@@ -155,12 +190,16 @@ export default function CheckoutPage() {
                       )
                     }
                   />
+                  {checkout.fieldErrors.eventDate && (
+                    <FieldErrorMsg>
+                      {t(checkout.fieldErrors.eventDate)}
+                    </FieldErrorMsg>
+                  )}
                 </Field>
                 <Field>
-                  {t('storefront.checkoutTime')}
+                  {t('storefront.checkoutEventTimeOptional')}
                   <TimePicker
                     size="large"
-                    style={{ width: '100%' }}
                     format="h:mm A"
                     use12Hours
                     minuteStep={5}
@@ -179,24 +218,46 @@ export default function CheckoutPage() {
                   />
                 </Field>
               </Row>
-              <Field>
-                {t('storefront.checkoutVenue')}
+              <Field
+                $invalid={Boolean(checkout.fieldErrors.venue)}
+                data-field-error={Boolean(checkout.fieldErrors.venue)}
+              >
+                <span>
+                  {t('storefront.checkoutVenue')}
+                  <RequiredMark>*</RequiredMark>
+                </span>
                 <Input
+                  $invalid={Boolean(checkout.fieldErrors.venue)}
                   value={checkout.form.venue}
                   onChange={event =>
                     checkout.setField('venue', event.target.value)
                   }
                 />
+                {checkout.fieldErrors.venue && (
+                  <FieldErrorMsg>{t(checkout.fieldErrors.venue)}</FieldErrorMsg>
+                )}
               </Field>
               <Row>
-                <Field>
-                  {t('storefront.checkoutCity')}
+                <Field
+                  $invalid={Boolean(checkout.fieldErrors.city)}
+                  data-field-error={Boolean(checkout.fieldErrors.city)}
+                >
+                  <span>
+                    {t('storefront.checkoutCity')}
+                    <RequiredMark>*</RequiredMark>
+                  </span>
                   <Input
+                    $invalid={Boolean(checkout.fieldErrors.city)}
                     value={checkout.form.city}
                     onChange={event =>
                       checkout.setField('city', event.target.value)
                     }
                   />
+                  {checkout.fieldErrors.city && (
+                    <FieldErrorMsg>
+                      {t(checkout.fieldErrors.city)}
+                    </FieldErrorMsg>
+                  )}
                 </Field>
                 <Field>
                   {t('storefront.checkoutPincode')}
@@ -214,24 +275,48 @@ export default function CheckoutPage() {
             <Card>
               <CardTitle>{t('storefront.checkoutContact')}</CardTitle>
               <Row>
-                <Field>
-                  {t('storefront.checkoutName')}
+                <Field
+                  $invalid={Boolean(checkout.fieldErrors.name)}
+                  data-field-error={Boolean(checkout.fieldErrors.name)}
+                >
+                  <span>
+                    {t('storefront.checkoutName')}
+                    <RequiredMark>*</RequiredMark>
+                  </span>
                   <Input
+                    $invalid={Boolean(checkout.fieldErrors.name)}
                     value={checkout.form.name}
                     onChange={event =>
                       checkout.setField('name', event.target.value)
                     }
                   />
+                  {checkout.fieldErrors.name && (
+                    <FieldErrorMsg>
+                      {t(checkout.fieldErrors.name)}
+                    </FieldErrorMsg>
+                  )}
                 </Field>
-                <Field>
-                  {t('storefront.checkoutPhone')}
+                <Field
+                  $invalid={Boolean(checkout.fieldErrors.phone)}
+                  data-field-error={Boolean(checkout.fieldErrors.phone)}
+                >
+                  <span>
+                    {t('storefront.checkoutPhone')}
+                    <RequiredMark>*</RequiredMark>
+                  </span>
                   <Input
+                    $invalid={Boolean(checkout.fieldErrors.phone)}
                     value={checkout.form.phone}
                     onChange={event =>
                       checkout.setField('phone', event.target.value)
                     }
                     inputMode="tel"
                   />
+                  {checkout.fieldErrors.phone && (
+                    <FieldErrorMsg>
+                      {t(checkout.fieldErrors.phone)}
+                    </FieldErrorMsg>
+                  )}
                 </Field>
               </Row>
               <Field>
@@ -253,7 +338,10 @@ export default function CheckoutPage() {
                   }
                 />
               </Field>
-              <TermsRow>
+              <TermsRow
+                $invalid={Boolean(checkout.fieldErrors.agreed)}
+                data-field-error={Boolean(checkout.fieldErrors.agreed)}
+              >
                 <Checkbox
                   type="checkbox"
                   checked={checkout.form.agreed}
@@ -261,10 +349,13 @@ export default function CheckoutPage() {
                     checkout.setField('agreed', event.target.checked)
                   }
                 />
-                {t('storefront.checkoutTerms')}
+                <span>
+                  {t('storefront.checkoutTerms')}
+                  <RequiredMark>*</RequiredMark>
+                </span>
               </TermsRow>
-              {checkout.error && (
-                <ErrorText>{t('storefront.checkoutRequired')}</ErrorText>
+              {checkout.fieldErrors.agreed && (
+                <FieldErrorMsg>{t(checkout.fieldErrors.agreed)}</FieldErrorMsg>
               )}
             </Card>
           </Form>
@@ -273,6 +364,21 @@ export default function CheckoutPage() {
             <SummaryStrong>
               <span>{t('storefront.cartSummary')}</span>
             </SummaryStrong>
+            {checkout.selectedAddressObj && (
+              <SelectedAddressPill>
+                <MapPin size={15} aria-hidden="true" />
+                <div>
+                  <strong>
+                    {t('storefront.checkoutSelectedAddressBadge')}:
+                  </strong>{' '}
+                  {checkout.selectedAddressObj.fullName} ·{' '}
+                  {checkout.selectedAddressObj.city}
+                  {checkout.selectedAddressObj.pincode
+                    ? ` - ${checkout.selectedAddressObj.pincode}`
+                    : ''}
+                </div>
+              </SelectedAddressPill>
+            )}
             {checkout.lines.map(line => (
               <LineSummaryGroup key={line.serviceSlug}>
                 <SummaryLine>
@@ -332,19 +438,24 @@ export default function CheckoutPage() {
               <PrivacyNote>{t('storefront.pdpColorDisclaimer')}</PrivacyNote>
             ) : null}
             <PayButton
-              type="submit"
+              type="button"
               onClick={checkout.submit}
-              disabled={checkout.authLoading}
+              disabled={checkout.authLoading || checkout.placing}
             >
               {checkout.isSignedIn
                 ? t('storefront.checkoutReview')
                 : t('storefront.checkoutSignInToBook')}
             </PayButton>
-            {checkout.error && (
-              <ErrorText>{t('storefront.checkoutRequired')}</ErrorText>
+            {checkout.error && missingFieldLabels.length > 0 && (
+              <ErrorBoxList role="alert">
+                <div>{t('storefront.checkoutMissingFieldsSummary')}</div>
+                {missingFieldLabels.map(msg => (
+                  <div key={msg}>• {msg}</div>
+                ))}
+              </ErrorBoxList>
             )}
             {checkout.failureMessage && (
-              <ErrorText>{checkout.failureMessage}</ErrorText>
+              <ErrorText role="alert">{checkout.failureMessage}</ErrorText>
             )}
             <SummaryTrustNote>
               <ShieldCheck size={15} />
@@ -372,7 +483,8 @@ export default function CheckoutPage() {
           onCancel={checkout.cancelConfirm}
           footer={null}
           width={560}
-          styles={{ wrapper: { maxWidth: 'calc(100vw - 24px)' } }}
+          closable={!checkout.placing}
+          maskClosable={!checkout.placing}
           centered
         >
           <ConfirmList>
@@ -491,11 +603,17 @@ export default function CheckoutPage() {
                   {formatPrice(checkout.totals.dueNow)}
                 </ConfirmTotal>
               </ConfirmRow>
-              <ConfirmRow style={{ fontSize: '0.78rem' }}>
+              <ConfirmRow>
                 <span>{t('storefront.cartDueLater')}</span>
                 <span>{formatPrice(checkout.totals.dueLater)}</span>
               </ConfirmRow>
             </ConfirmTotalsCard>
+
+            {checkout.failureMessage && (
+              <ErrorBoxList role="alert">
+                {checkout.failureMessage}
+              </ErrorBoxList>
+            )}
 
             <ConfirmActions>
               <ConfirmBackBtn
@@ -512,7 +630,7 @@ export default function CheckoutPage() {
               >
                 <Check size={16} />
                 {checkout.placing
-                  ? 'Placing request…'
+                  ? 'Placing order…'
                   : t('storefront.checkoutConfirmOk')}
               </ConfirmSubmitBtn>
             </ConfirmActions>

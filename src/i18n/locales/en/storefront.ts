@@ -228,6 +228,17 @@ export const storefront = {
   checkoutPrivacyNote:
     'EventOK coordinates directly with the assigned partner team. You never have to chase a vendor.',
 
+  checkoutEventTimeOptional: 'Start time (optional)',
+  checkoutEventDateRequired: 'Please choose an event date.',
+  checkoutVenueRequired: 'Please enter the event / venue address.',
+  checkoutCityRequired: 'Please enter the event city.',
+  checkoutNameRequired: 'Please enter contact full name.',
+  checkoutPhoneRequired: 'Please enter a valid 10-digit mobile number.',
+  checkoutTermsRequired:
+    'Please agree to the Terms of Use and Cancellation Policy.',
+  checkoutSelectedAddressBadge: 'Delivering setup to saved address',
+  checkoutMissingFieldsSummary:
+    'Please review the highlighted fields before placing your order:',
   serviceNotFound: 'Service not found',
   packageNotFound: 'Package not found',
   savedAddressPrefillBanner:

@@ -1,7 +1,8 @@
 import dayjs from 'dayjs';
 import { Button, Tag, message } from 'antd';
+import { CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
@@ -22,6 +23,10 @@ import { useCustomerBookings } from './helper';
 import {
   AddressSnapshotBox,
   BookingHead,
+  ConfirmedBanner,
+  ConfirmedBannerBody,
+  ConfirmedBannerText,
+  ConfirmedBannerTitle,
   ConsolidatedRef,
   ConsolidatedSection,
   FullPayButton,
@@ -132,7 +137,15 @@ export default function CustomerBookingsPage() {
     error,
     refetch,
   } = useCustomerBookings();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const confirmedRef = searchParams.get('confirmed');
   const [payingId, setPayingId] = useState<string | null>(null);
+
+  const dismissConfirmed = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('confirmed');
+    setSearchParams(next, { replace: true });
+  };
 
   if (isLoading) return <LoadingState />;
   if (error) {
@@ -170,6 +183,27 @@ export default function CustomerBookingsPage() {
   return (
     <>
       <PageTitle $palette={palette}>{t('customer.bookings')}</PageTitle>
+
+      {confirmedRef && (
+        <ConfirmedBanner role="status">
+          <ConfirmedBannerBody>
+            <CheckCircle2 size={22} aria-hidden="true" />
+            <div>
+              <ConfirmedBannerTitle>
+                {t('customer.bookingConfirmedBannerTitle')}
+              </ConfirmedBannerTitle>
+              <ConfirmedBannerText>
+                {t('customer.bookingConfirmedBannerCopy', {
+                  ref: confirmedRef,
+                })}
+              </ConfirmedBannerText>
+            </div>
+          </ConfirmedBannerBody>
+          <Button type="default" onClick={dismissConfirmed}>
+            {t('customer.dismissBanner')}
+          </Button>
+        </ConfirmedBanner>
+      )}
 
       {hasNothing ? (
         <EmptyState

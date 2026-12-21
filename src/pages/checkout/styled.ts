@@ -86,26 +86,36 @@ export const Row = styled.div`
   }
 `;
 
-export const Field = styled.label`
+export const Field = styled.label<{ $invalid?: boolean }>`
   display: grid;
   gap: 0.375rem;
   min-width: 0;
   font-size: ${fontSizes.xs};
   font-weight: 700;
-  color: ${brandColors.gray600};
+  color: ${({ $invalid }) =>
+    $invalid ? brandColors.danger500 : brandColors.gray600};
+
+  .ant-picker {
+    width: 100%;
+    border-color: ${({ $invalid }) =>
+      $invalid ? brandColors.danger500 : 'var(--color-border)'} !important;
+  }
 
   [data-theme='dark'] & {
-    color: var(--color-text-secondary);
+    color: ${({ $invalid }) =>
+      $invalid ? brandColors.danger500 : 'var(--color-text-secondary)'};
   }
 `;
 
-export const Input = styled.input`
+export const Input = styled.input<{ $invalid?: boolean }>`
   width: 100%;
   min-width: 0;
   max-width: 100%;
   padding: 0.75rem 1rem;
   border-radius: ${radii.md};
-  border: 1px solid var(--color-border);
+  border: 1px solid
+    ${({ $invalid }) =>
+      $invalid ? brandColors.danger500 : 'var(--color-border)'};
   background: var(--color-surface);
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
@@ -114,8 +124,12 @@ export const Input = styled.input`
   outline: none;
 
   &:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
+    border-color: ${({ $invalid }) =>
+      $invalid ? brandColors.danger500 : 'var(--color-primary)'};
+    box-shadow: ${({ $invalid }) =>
+      $invalid
+        ? '0 0 0 3px rgba(239, 68, 68, 0.16)'
+        : '0 0 0 3px rgba(234, 88, 12, 0.16)'};
   }
 
   [data-theme='dark'] & {
@@ -157,19 +171,27 @@ export const TextArea = styled.textarea`
   }
 `;
 
-export const TermsRow = styled.label`
+export const TermsRow = styled.label<{ $invalid?: boolean }>`
   display: flex;
   align-items: center;
   gap: 0.625rem;
   min-height: 44px;
+  padding: ${({ $invalid }) => ($invalid ? '0.5rem 0.75rem' : '0')};
+  border-radius: ${radii.md};
+  border: ${({ $invalid }) =>
+    $invalid ? `1px solid ${brandColors.danger500}` : '1px solid transparent'};
+  background: ${({ $invalid }) =>
+    $invalid ? 'rgba(239, 68, 68, 0.06)' : 'transparent'};
   font-size: ${fontSizes.sm};
   font-weight: 600;
-  color: ${brandColors.gray600};
+  color: ${({ $invalid }) =>
+    $invalid ? brandColors.danger500 : brandColors.gray600};
   cursor: pointer;
   user-select: none;
 
   [data-theme='dark'] & {
-    color: var(--color-text-secondary);
+    color: ${({ $invalid }) =>
+      $invalid ? brandColors.danger500 : 'var(--color-text-secondary)'};
   }
 `;
 
@@ -584,4 +606,48 @@ export const ColorInlineNote = styled.div`
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--color-primary);
+`;
+
+export const FieldErrorMsg = styled.span`
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: ${brandColors.danger500};
+  line-height: 1.35;
+`;
+
+export const RequiredMark = styled.span`
+  color: ${brandColors.danger500};
+  margin-left: 0.15rem;
+`;
+
+export const SelectedAddressPill = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: ${radii.md};
+  border: 1px solid rgba(234, 88, 12, 0.35);
+  background: var(--color-primary-light);
+  font-size: ${fontSizes.xs};
+  line-height: 1.45;
+  color: var(--color-text);
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--color-primary);
+  }
+`;
+
+export const ErrorBoxList = styled.div`
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: ${radii.md};
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: ${fontSizes.xs};
+  font-weight: 600;
+  line-height: 1.4;
 `;
