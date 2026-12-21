@@ -39,7 +39,7 @@ export const MainBar = styled.div`
   }
 
   ${media.lg} {
-    gap: 1.125rem;
+    gap: 1.5rem;
     padding: 0.7rem clamp(1.25rem, 3vw, 2.5rem);
   }
 `;
@@ -73,37 +73,11 @@ export const BrandWord = styled.span`
   }
 `;
 
-export const LocationChip = styled.button`
-  display: none;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.475rem 0.85rem;
-  border-radius: 10px;
-  border: 1px solid #e8e1d5;
-  background: #faf7f2;
-  color: #1c1917;
-  font-family: ${fontFamily.body};
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: border-color 0.2s ease, background 0.2s ease;
-
-  ${media.lg} {
-    display: inline-flex;
-  }
-
-  &:hover {
-    border-color: #ea580c;
-    background: #fff7ed;
-  }
-`;
-
 export const SearchForm = styled.form`
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 34rem;
+  max-width: 42rem;
+  margin-inline: auto;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -367,35 +341,5 @@ export const LoginLabel = styled.span`
 
   ${media.md} {
     display: inline;
-  }
-`;
-
-export const CityGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.875rem;
-
-  ${media.sm} {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-`;
-
-export const CityOptionBtn = styled.button<{ $active?: boolean }>`
-  padding: 0.625rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid ${({ $active }) => ($active ? '#ea580c' : '#e8e1d5')};
-  background: ${({ $active }) => ($active ? '#fff7ed' : '#ffffff')};
-  color: ${({ $active }) => ($active ? '#c2410c' : '#1c1917')};
-  font-family: ${fontFamily.body};
-  font-size: 0.8125rem;
-  font-weight: ${({ $active }) => ($active ? 700 : 600)};
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-
-  &:hover {
-    border-color: #ea580c;
-    color: #c2410c;
-    background: #fff7ed;
   }
 `;

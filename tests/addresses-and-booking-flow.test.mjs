@@ -183,3 +183,236 @@ test('bookingService separates customer and vendor queries via explicit scope qu
   assert.match(src, /scope:\s*'client'/);
   assert.match(src, /scope:\s*'vendor'/);
 });
+
+const checkoutHelperSrc = fs.readFileSync(
+  path.join(ROOT, 'src/pages/checkout/helper.ts'),
+  'utf8',
+);
+
+const checkoutHelperMod = (() => {
+  const src = checkoutHelperSrc;
+  // Extract pure functions for fast node unit testing without DOM/Router deps.
+  const transpiled = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  }).outputText;
+  const noopHook = () => ({});
+  const mod = { exports: {} };
+  const req = id => {
+    if (id === 'react') {
+      return {
+        useCallback: fn => fn,
+        useEffect: noopHook,
+        useMemo: fn => fn(),
+        useRef: v => ({ current: v }),
+        useState: v => [typeof v === 'function' ? v() : v, noopHook],
+      };
+    }
+    if (id === '@tanstack/react-query') {
+      return {
+        keepPreviousData: {},
+        useQuery: () => ({ data: [] }),
+        useQueryClient: () => ({ invalidateQueries: async () => {} }),
+      };
+    }
+    if (id === 'antd')
+      return { message: { error: noopHook, success: noopHook } };
+    if (id === 'react-i18next')
+      return { useTranslation: () => ({ t: k => k }) };
+    if (id === 'react-router-dom') return { useNavigate: () => noopHook };
+    if (id === '@/services/addressService') return addressServiceMod;
+    return new Proxy(
+      {},
+      {
+        get: () => () => ({}),
+      },
+    );
+  };
+  const fn = new Function('exports', 'module', 'require', transpiled);
+  fn(mod.exports, mod, req);
+  return mod.exports;
+})();
+
+test('checkout validation allows order with selected address and date even without optional start time', () => {
+  const { EMPTY_CHECKOUT_FORM, validateCheckoutForm, countPhoneDigits } =
+    checkoutHelperMod;
+
+  assert.equal(countPhoneDigits('+91 79743-29305'), 12);
+
+  // Saved address prefilled venue/city/pincode/name/phone, user picked eventDate & agreed,
+  // leaving optional eventTime blank — must validate cleanly!
+  const validForm = {
+    ...EMPTY_CHECKOUT_FORM,
+    eventDate: '2026-12-25',
+    eventTime: '',
+    venue: 'house no 255/2, near omkareshwar mandir, district rajgarh',
+    city: 'pilukhedi',
+    pincode: '465667',
+    name: 'Atharv_ Rege',
+    phone: '+917974329305',
+    agreed: true,
+  };
+  assert.deepEqual(validateCheckoutForm(validForm), {});
+
+  // Incomplete checkout returns exact missing field keys for visual highlighting
+  const missingDateAndTerms = {
+    ...validForm,
+    eventDate: '',
+    agreed: false,
+  };
+  const errs = validateCheckoutForm(missingDateAndTerms);
+  assert.equal(errs.eventDate, 'storefront.checkoutEventDateRequired');
+  assert.equal(errs.agreed, 'storefront.checkoutTermsRequired');
+  assert.equal(errs.venue, undefined);
+  assert.equal(errs.city, undefined);
+
+  // Short/invalid mobile number & incomplete address fields return exact field errors
+  const badPhone = { ...validForm, phone: '12345' };
+  assert.equal(
+    validateCheckoutForm(badPhone).phone,
+    'storefront.checkoutPhoneRequired',
+  );
+
+  const emptyAddress = {
+    ...validForm,
+    venue: '   ',
+    city: '',
+    name: '  ',
+  };
+  const addrErrs = validateCheckoutForm(emptyAddress);
+  assert.equal(addrErrs.venue, 'storefront.checkoutVenueRequired');
+  assert.equal(addrErrs.city, 'storefront.checkoutCityRequired');
+  assert.equal(addrErrs.name, 'storefront.checkoutNameRequired');
+});
+
+test('checkout supports default, alternate, and newly added saved addresses for order payload and vendor snapshot', () => {
+  const defaultAddr = normalizeAddress({
+    id: 'addr-default',
+    user_id: 'user-1',
+    full_name: 'Atharv Rege',
+    mobile_number: '+917974329305',
+    house_flat_no: 'House 255/2',
+    street_area: 'Near Omkareshwar Mandir',
+    city: 'Pilukhedi',
+    state: 'Madhya Pradesh',
+    pincode: '465667',
+    address_type: 'HOME',
+    is_default: true,
+    created_at: '2026-12-01T10:00:00Z',
+    updated_at: '2026-12-01T10:00:00Z',
+  });
+
+  const alternateAddr = normalizeAddress({
+    id: 'addr-work',
+    user_id: 'user-1',
+    full_name: 'Atharv Work',
+    mobile_number: '+919826054321',
+    house_flat_no: 'Suite 14, Sapphire Towers',
+    street_area: 'AB Road',
+    city: 'Indore',
+    state: 'Madhya Pradesh',
+    pincode: '452001',
+    address_type: 'WORK',
+    is_default: false,
+    created_at: '2026-12-02T10:00:00Z',
+    updated_at: '2026-12-02T10:00:00Z',
+  });
+
+  const newlyAddedAddr = normalizeAddress({
+    id: 'addr-new-checkout',
+    user_id: 'user-1',
+    full_name: 'Priya Sharma',
+    mobile_number: '+919811122233',
+    house_flat_no: 'Rajwada Heritage Lawn',
+    street_area: 'Central Avenue',
+    landmark: 'Opposite City Palace',
+    city: 'Ujjain',
+    state: 'Madhya Pradesh',
+    pincode: '456001',
+    address_type: 'OTHER',
+    is_default: false,
+    created_at: '2026-12-21T10:00:00Z',
+    updated_at: '2026-12-21T10:00:00Z',
+  });
+
+  // Switching to an alternate saved address sends alternate address_id cleanly
+  const alternatePayload = buildBookingAddressPayload(alternateAddr, {
+    fullName: alternateAddr.fullName,
+    mobileNumber: alternateAddr.mobileNumber,
+    venueAddress: 'Suite 14, Sapphire Towers, AB Road',
+    city: 'Indore',
+    pincode: '452001',
+  });
+  assert.equal(alternatePayload.address_id, 'addr-work');
+  assert.equal(alternatePayload.address_snapshot, null);
+
+  // Adding a new address during checkout sends the newly created address_id cleanly
+  const newPayload = buildBookingAddressPayload(newlyAddedAddr, {
+    fullName: 'Priya Sharma',
+    mobileNumber: '+919811122233',
+    venueAddress: 'Rajwada Heritage Lawn, Central Avenue, Opposite City Palace',
+    city: 'Ujjain',
+    pincode: '456001',
+  });
+  assert.equal(newPayload.address_id, 'addr-new-checkout');
+  assert.equal(newPayload.address_snapshot, null);
+
+  // Vendor booking view receives normalized immutable address snapshot matching the selected checkout address
+  const vendorVisibleSnapshot = normalizeAddressSnapshot({
+    address_id: newlyAddedAddr.id,
+    full_name: newlyAddedAddr.fullName,
+    mobile_number: newlyAddedAddr.mobileNumber,
+    house_flat_no: newlyAddedAddr.houseFlatNo,
+    street_area: newlyAddedAddr.streetArea,
+    landmark: newlyAddedAddr.landmark,
+    city: newlyAddedAddr.city,
+    state: newlyAddedAddr.state,
+    pincode: newlyAddedAddr.pincode,
+    address_type: newlyAddedAddr.addressType,
+  });
+  assert.ok(vendorVisibleSnapshot);
+  assert.equal(vendorVisibleSnapshot.city, 'Ujjain');
+  assert.equal(vendorVisibleSnapshot.fullName, 'Priya Sharma');
+  assert.notEqual(defaultAddr.id, alternateAddr.id);
+});
+
+test('checkout prevents duplicate submissions, shows inline error on failure, and redirects on success', () => {
+  assert.match(checkoutHelperSrc, /placingLockRef/);
+  assert.match(checkoutHelperSrc, /setFailureMessage\(errMsg\)/);
+  assert.match(
+    checkoutHelperSrc,
+    /navigate\(\s*`\$\{ROUTES\.CUSTOMER_BOOKINGS\}\?confirmed=/,
+  );
+});
+
+test('storefront header and mobile menu remove the header location selector while keeping address flows', () => {
+  const headerIdx = fs.readFileSync(
+    path.join(ROOT, 'src/components/storefront/store-header/index.tsx'),
+    'utf8',
+  );
+  const headerHelper = fs.readFileSync(
+    path.join(ROOT, 'src/components/storefront/store-header/helper.ts'),
+    'utf8',
+  );
+  const mobileMenu = fs.readFileSync(
+    path.join(ROOT, 'src/components/storefront/mobile-menu/index.tsx'),
+    'utf8',
+  );
+  assert.equal(/LocationChip|openLocation|locationOpen/.test(headerIdx), false);
+  assert.equal(/locationOpen|CITY_STORAGE_KEY/.test(headerHelper), false);
+  assert.equal(/onOpenLocation|setLocation/.test(mobileMenu), false);
+
+  // Saved addresses stay intact on Profile and Checkout
+  const profileSrc = fs.readFileSync(
+    path.join(ROOT, 'src/pages/customer/profile/index.tsx'),
+    'utf8',
+  );
+  const checkoutSrc = fs.readFileSync(
+    path.join(ROOT, 'src/pages/checkout/index.tsx'),
+    'utf8',
+  );
+  assert.match(profileSrc, /savedAddressesTitle/);
+  assert.match(checkoutSrc, /AddressSelector/);
+});

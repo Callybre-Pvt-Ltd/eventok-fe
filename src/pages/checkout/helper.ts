@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   keepPreviousData,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { message } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -37,7 +39,15 @@ export interface CheckoutForm {
   agreed: boolean;
 }
 
-const EMPTY_FORM: CheckoutForm = {
+export type CheckoutFieldKey =
+  | 'eventDate'
+  | 'venue'
+  | 'city'
+  | 'name'
+  | 'phone'
+  | 'agreed';
+
+export const EMPTY_CHECKOUT_FORM: CheckoutForm = {
   eventType: 'Wedding',
   eventDate: '',
   eventTime: '',
@@ -53,18 +63,50 @@ const EMPTY_FORM: CheckoutForm = {
 };
 
 /** Short, human-quotable reference derived from the real booking id. */
-function bookingReference(bookingId: string): string {
+export function bookingReference(bookingId: string): string {
   return `EO${bookingId.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
 }
 
+/** Counts actual digits so formatted numbers like `+91 98765-43210` validate accurately. */
+export function countPhoneDigits(phone: string): number {
+  return phone.replace(/\D/g, '').length;
+}
+
+/** Pure field-level checkout validator (used by UI and unit tests). */
+export function validateCheckoutForm(
+  form: CheckoutForm,
+): Partial<Record<CheckoutFieldKey, string>> {
+  const errors: Partial<Record<CheckoutFieldKey, string>> = {};
+  if (!form.eventDate.trim()) {
+    errors.eventDate = 'storefront.checkoutEventDateRequired';
+  }
+  if (!form.venue.trim()) {
+    errors.venue = 'storefront.checkoutVenueRequired';
+  }
+  if (!form.city.trim()) {
+    errors.city = 'storefront.checkoutCityRequired';
+  }
+  if (!form.name.trim()) {
+    errors.name = 'storefront.checkoutNameRequired';
+  }
+  if (countPhoneDigits(form.phone) < 10) {
+    errors.phone = 'storefront.checkoutPhoneRequired';
+  }
+  if (!form.agreed) {
+    errors.agreed = 'storefront.checkoutTermsRequired';
+  }
+  return errors;
+}
+
 export function useCheckoutPage() {
+  const { t } = useTranslation();
   const { lines, totals, basket } = useCartLines();
   const { session, isLoading: authLoading } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  // Restore anything typed before the visitor was sent off to sign in.
+
   const [form, setForm] = useState<CheckoutForm>(() => ({
-    ...EMPTY_FORM,
+    ...EMPTY_CHECKOUT_FORM,
     ...(readCheckoutDraft<CheckoutForm>() ?? {}),
   }));
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
@@ -72,15 +114,16 @@ export function useCheckoutPage() {
   );
   const [selectedAddressObj, setSelectedAddressObj] =
     useState<CustomerAddress | null>(null);
-  const [error, setError] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [failureMessage, setFailureMessage] = useState<string | null>(null);
+  const placingLockRef = useRef(false);
 
   useBodyScrollLock(confirming);
 
-  // Prefill contact details from the signed-in account, without clobbering edits.
+  // Prefill contact details from signed-in account when fields are still blank.
   useEffect(() => {
     if (!session) return;
     setForm(prev => ({
@@ -92,18 +135,21 @@ export function useCheckoutPage() {
   }, [session]);
 
   const setField = useCallback(
-    <K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) =>
+    <K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) => {
+      setFailureMessage(null);
       setForm(prev => {
         const next = { ...prev, [key]: value };
         saveCheckoutDraft(next);
         return next;
-      }),
+      });
+    },
     [],
   );
 
   const selectSavedAddress = useCallback((address: CustomerAddress) => {
     setSelectedAddressId(address.id);
     setSelectedAddressObj(address);
+    setFailureMessage(null);
     setForm(prev => {
       const next: CheckoutForm = {
         ...prev,
@@ -123,23 +169,21 @@ export function useCheckoutPage() {
     setSelectedAddressObj(null);
   }, []);
 
-  const isValid =
-    Boolean(form.eventDate) &&
-    Boolean(form.eventTime) &&
-    form.venue.trim().length > 0 &&
-    form.city.trim().length > 0 &&
-    form.name.trim().length > 0 &&
-    form.phone.trim().length >= 10 &&
-    form.agreed;
+  const allFieldErrors = useMemo(() => validateCheckoutForm(form), [form]);
+  const visibleErrors = useMemo(
+    () => (submitAttempted ? allFieldErrors : {}),
+    [allFieldErrors, submitAttempted],
+  );
+  const isValid = Object.keys(allFieldErrors).length === 0;
+  const error = submitAttempted && !isValid;
 
-  /** Step 1: sign in if needed, then validate before anything is confirmed. */
+  /** Step 1: ensure signed-in and validate required fields before confirmation modal. */
   const submit = useCallback(
-    (event: FormEvent) => {
-      event.preventDefault();
+    (event?: { preventDefault?: () => void }) => {
+      event?.preventDefault?.();
 
-      // Auth comes first. Blocking on a half-filled form here made the button look
-      // dead, because the validation message sits far below the summary card.
-      // Whatever has been typed is kept and restored on the way back.
+      if (placingLockRef.current || placing || lines.length === 0) return;
+
       if (!session) {
         saveCheckoutDraft(form);
         navigate(withNextPath(ROUTES.LOGIN, ROUTES.CHECKOUT));
@@ -147,90 +191,124 @@ export function useCheckoutPage() {
       }
 
       if (!isValid) {
-        setError(true);
+        setSubmitAttempted(true);
+        setFailureMessage(null);
+        requestAnimationFrame(() => {
+          const firstErrorEl = document.querySelector<HTMLElement>(
+            '[data-field-error="true"]',
+          );
+          if (firstErrorEl) {
+            firstErrorEl.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+            const focusTarget = firstErrorEl.querySelector<HTMLElement>(
+              'input, textarea, button',
+            );
+            focusTarget?.focus({ preventScroll: true });
+          }
+        });
         return;
       }
-      setError(false);
+
+      setSubmitAttempted(false);
+      setFailureMessage(null);
       setConfirming(true);
     },
-    [form, isValid, navigate, session],
+    [form, isValid, lines.length, navigate, placing, session],
   );
 
-  /** Step 2: the visitor confirmed the review modal — place the order.
-   *
-   * Each cart line becomes a real direct booking, which is what puts the job in the
-   * vendor's Bookings queue and notifies them (and the Admins). A line that the API
-   * rejects is reported instead of being swallowed, so nobody leaves the page believing
-   * a booking exists when it does not.
-   */
+  /** Step 2: confirm modal submission -> call consolidated booking endpoint with duplicate lock. */
   const confirmOrder = useCallback(async () => {
-    if (!session?.user?.id || lines.length === 0) return;
-    setConfirming(false);
-    setPlacing(true);
-    setFailureMessage(null);
-
-    const parsedGuests = Number.parseInt(form.guestCount.trim(), 10);
-    const addrPayload = buildBookingAddressPayload(selectedAddressObj, {
-      fullName: form.name,
-      mobileNumber: form.phone,
-      venueAddress: form.venue,
-      city: form.city,
-      pincode: form.pincode,
-    });
-    const res = await bookingService.createConsolidatedBooking({
-      source_mode: 'cart',
-      event_type: form.eventType.trim() || 'Wedding',
-      event_date: form.eventDate,
-      event_time: form.eventTime || null,
-      address_id: addrPayload.address_id,
-      address_snapshot: addrPayload.address_snapshot,
-      venue_address: form.venue.trim() || null,
-      location: form.city.trim(),
-      pincode: form.pincode.trim() || null,
-      guest_count:
-        Number.isFinite(parsedGuests) && parsedGuests > 0 ? parsedGuests : null,
-      requirements: form.notes.trim() || null,
-      contact_name: form.name.trim() || null,
-      contact_phone: form.phone.trim() || null,
-      contact_email: form.email.trim() || null,
-      items: lines.map(line => ({
-        service_id: line.service.id,
-        addons: line.addons?.length
-          ? line.addons.map(a => ({
-              addon_id: a.addonId,
-              quantity: a.quantity,
-            }))
-          : undefined,
-        customizations: line.customization
-          ? {
-              image_id: line.customization.imageId,
-              combination_name: line.customization.combinationName,
-              selections: line.customization.selections,
-              preview_url: line.customization.previewUrl.startsWith('http')
-                ? line.customization.previewUrl
-                : undefined,
-              disclaimer_acknowledged: true,
-            }
-          : undefined,
-      })),
-    });
-
-    setPlacing(false);
-
-    if (res.error || !res.data) {
-      setFailureMessage(res.error || 'We could not place this booking.');
+    if (placingLockRef.current || !session?.user?.id || lines.length === 0) {
       return;
     }
 
-    setBookingId(res.data.reference_code || bookingReference(res.data.id));
-    clearCheckoutDraft();
-    basket.clearCart();
-    void Promise.all([
-      qc.invalidateQueries({ queryKey: ['customer-consolidated-bookings'] }),
-      qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
-      qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
-    ]);
-  }, [basket, form, lines, qc, selectedAddressObj, session]);
+    placingLockRef.current = true;
+    setPlacing(true);
+    setFailureMessage(null);
+
+    try {
+      const parsedGuests = Number.parseInt(form.guestCount.trim(), 10);
+      const addrPayload = buildBookingAddressPayload(selectedAddressObj, {
+        fullName: form.name,
+        mobileNumber: form.phone,
+        venueAddress: form.venue,
+        city: form.city,
+        pincode: form.pincode,
+      });
+
+      const res = await bookingService.createConsolidatedBooking({
+        source_mode: 'cart',
+        event_type: form.eventType.trim() || 'Wedding',
+        event_date: form.eventDate,
+        event_time: form.eventTime || null,
+        address_id: addrPayload.address_id,
+        address_snapshot: addrPayload.address_snapshot,
+        venue_address: form.venue.trim().slice(0, 300) || null,
+        location: form.city.trim().slice(0, 255),
+        pincode: form.pincode.trim().slice(0, 20) || null,
+        guest_count:
+          Number.isFinite(parsedGuests) && parsedGuests > 0
+            ? parsedGuests
+            : null,
+        requirements: form.notes.trim().slice(0, 2000) || null,
+        contact_name: form.name.trim().slice(0, 255) || null,
+        contact_phone: form.phone.trim().slice(0, 255) || null,
+        contact_email: form.email.trim().slice(0, 255) || null,
+        items: lines.map(line => ({
+          service_id: line.service.id,
+          addons: line.addons?.length
+            ? line.addons.map(a => ({
+                addon_id: a.addonId,
+                quantity: a.quantity,
+              }))
+            : undefined,
+          customizations: line.customization
+            ? {
+                image_id: line.customization.imageId,
+                combination_name: line.customization.combinationName,
+                selections: line.customization.selections,
+                preview_url: line.customization.previewUrl.startsWith('http')
+                  ? line.customization.previewUrl
+                  : undefined,
+                disclaimer_acknowledged: true,
+              }
+            : undefined,
+        })),
+      });
+
+      if (res.error || !res.data) {
+        const errMsg = res.error || 'We could not place this booking.';
+        setFailureMessage(errMsg);
+        message.error(errMsg);
+        return;
+      }
+
+      const refCode = res.data.reference_code || bookingReference(res.data.id);
+      setConfirming(false);
+      setBookingId(refCode);
+      clearCheckoutDraft();
+      basket.clearCart();
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['customer-consolidated-bookings'] }),
+        qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
+        qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
+        qc.invalidateQueries({ queryKey: ['vendor-dashboard'] }),
+        qc.invalidateQueries({ queryKey: ['admin', 'bookings'] }),
+      ]);
+      message.success(t('storefront.checkoutSuccessTitle'));
+      navigate(
+        `${ROUTES.CUSTOMER_BOOKINGS}?confirmed=${encodeURIComponent(refCode)}`,
+        {
+          state: { confirmedBooking: res.data },
+        },
+      );
+    } finally {
+      placingLockRef.current = false;
+      setPlacing(false);
+    }
+  }, [basket, form, lines, navigate, qc, selectedAddressObj, session, t]);
 
   const serviceIds = lines.map(l => l.service.id);
   const firstCategorySlug = lines[0]?.service.categorySlug;
@@ -258,10 +336,12 @@ export function useCheckoutPage() {
     form,
     setField,
     selectedAddressId,
+    selectedAddressObj,
     selectSavedAddress,
     clearSavedAddress,
     submit,
     error,
+    fieldErrors: visibleErrors,
     bookingId,
     isValid,
     isSignedIn: Boolean(session),
@@ -270,6 +350,8 @@ export function useCheckoutPage() {
     confirmOrder,
     placing,
     failureMessage,
-    cancelConfirm: () => setConfirming(false),
+    cancelConfirm: () => {
+      if (!placingLockRef.current) setConfirming(false);
+    },
   };
 }

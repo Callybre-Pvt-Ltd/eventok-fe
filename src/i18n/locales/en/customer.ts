@@ -138,4 +138,8 @@ export const customer = {
   bookingPricingLabel: 'Total',
   advanceDueLabel: 'Booking amount',
   bookingsLoadError: 'Could not load your bookings.',
+  bookingConfirmedBannerTitle: 'Order placed successfully!',
+  bookingConfirmedBannerCopy:
+    'Your booking request ({{ref}}) has been submitted to the assigned vendor(s). You can track confirmation and payment status below.',
+  dismissBanner: 'Dismiss',
 };

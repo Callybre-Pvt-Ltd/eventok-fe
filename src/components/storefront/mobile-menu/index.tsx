@@ -9,7 +9,6 @@ import {
   LogIn,
   LogOut,
   Mail,
-  MapPin,
   Package,
   Shield,
   ShoppingBag,
@@ -55,8 +54,6 @@ interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
   wishlistCount: number;
-  city?: string;
-  onOpenLocation?: () => void;
   onOpenBecomeVendor?: () => void;
 }
 
@@ -64,8 +61,6 @@ export function MobileMenu({
   open,
   onClose,
   wishlistCount,
-  city,
-  onOpenLocation,
   onOpenBecomeVendor,
 }: MobileMenuProps) {
   const { t } = useTranslation();
@@ -206,21 +201,6 @@ export function MobileMenu({
             <span>{t('storefront.wishlist')}</span>
             {wishlistCount > 0 && <MenuCount>{wishlistCount}</MenuCount>}
           </MenuLink>
-
-          {onOpenLocation ? (
-            <MenuAction
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenLocation();
-              }}
-            >
-              <MapPin size={18} />
-              <span>
-                {city ? `City: ${city}` : t('storefront.setLocation')}
-              </span>
-            </MenuAction>
-          ) : null}
 
           {!hasVendorAccount && onOpenBecomeVendor ? (
             <MenuAction
