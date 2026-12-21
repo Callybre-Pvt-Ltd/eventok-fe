@@ -1,23 +1,37 @@
-import { Table, Tag } from 'antd';
+import { useMemo } from 'react';
+import { Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/components/global/loading-state';
+import {
+  AdminStatusBadge,
+  AdminTableCard,
+  PriceCellText,
+} from '@/components/ui/admin-table';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 import type { AdminRefund } from '@/services/paymentService';
 import { useAdminRefunds } from './helper';
-import { PageTitle } from './styled';
-
-const STATUS_COLOR: Record<string, string> = {
-  requested: 'gold',
-  processing: 'blue',
-  completed: 'green',
-  rejected: 'red',
-};
+import {
+  PageEyebrow,
+  PageHeader,
+  PageLead,
+  PageTitle,
+  StatCard,
+  StatLabel,
+  StatValue,
+  StatsGrid,
+} from './styled';
 
 export default function AdminRefundsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
   const { refunds, isLoading } = useAdminRefunds();
+
+  const summary = useMemo(() => {
+    const totalAmount = refunds.reduce((sum, r) => sum + r.amount, 0);
+    const completedCount = refunds.filter(r => r.status === 'completed').length;
+    return { totalAmount, completedCount };
+  }, [refunds]);
 
   if (isLoading) return <LoadingState />;
 
@@ -38,8 +52,9 @@ export default function AdminRefundsPage() {
       title: t('admin.amount'),
       dataIndex: 'amount',
       key: 'amount',
+      align: 'right',
       render: (amount: number) => (
-        <strong>₹{amount.toLocaleString('en-IN')}</strong>
+        <PriceCellText $accent>₹{amount.toLocaleString('en-IN')}</PriceCellText>
       ),
     },
     {
@@ -52,31 +67,57 @@ export default function AdminRefundsPage() {
       title: t('admin.status'),
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => (
-        <Tag color={STATUS_COLOR[status] || 'default'}>
-          {status.toUpperCase()}
-        </Tag>
-      ),
+      render: (status: string) => <AdminStatusBadge status={status} />,
     },
     {
       title: t('admin.createdAt'),
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (value: string) => new Date(value).toLocaleDateString('en-IN'),
+      render: (value: string) =>
+        new Date(value).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
     },
   ];
 
   return (
     <>
-      <PageTitle $palette={palette}>{t('admin.refunds')}</PageTitle>
-      <Table
-        dataSource={refunds}
-        columns={columns}
-        rowKey="id"
-        pagination={{ pageSize: 10 }}
-        locale={{ emptyText: t('admin.noRefunds') }}
-        bordered
-      />
+      <PageHeader>
+        <div>
+          <PageEyebrow>Finance &amp; Settlements</PageEyebrow>
+          <PageTitle $palette={palette}>{t('admin.refunds')}</PageTitle>
+          <PageLead $palette={palette}>
+            Track automated vendor-rejection refunds and manual settlement
+            reversals.
+          </PageLead>
+        </div>
+      </PageHeader>
+
+      <StatsGrid>
+        <StatCard $palette={palette}>
+          <StatLabel $palette={palette}>Total Refund Volume</StatLabel>
+          <StatValue $palette={palette}>
+            ₹{summary.totalAmount.toLocaleString('en-IN')}
+          </StatValue>
+        </StatCard>
+        <StatCard $palette={palette}>
+          <StatLabel $palette={palette}>Completed Refunds</StatLabel>
+          <StatValue $palette={palette}>{summary.completedCount}</StatValue>
+        </StatCard>
+      </StatsGrid>
+
+      <AdminTableCard>
+        <Table
+          dataSource={refunds}
+          columns={columns}
+          rowKey="id"
+          scroll={{ x: 'max-content' }}
+          pagination={{ pageSize: 10, showSizeChanger: false }}
+          locale={{ emptyText: t('admin.noRefunds') }}
+        />
+      </AdminTableCard>
     </>
   );
 }

@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
-import { Button, Drawer, Input, Select, Table, Tag } from 'antd';
+import dayjs from 'dayjs';
+import { Button, Drawer, Input, Popconfirm, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { AlertTriangle, Eye, Mail, Phone, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { LoadingState } from '@/components/global/loading-state';
 import { EmptyState } from '@/components/global/empty-state';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { AdminTableCard } from '@/components/ui/admin-table';
 import {
   Field,
@@ -15,783 +16,660 @@ import {
   PreviewValue,
 } from '@/components/ui/form-modal';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
-import { bookingService } from '@/services';
-import type { Booking, BookingStatus } from '@/types';
-import { useVendorBookings } from './helper';
+import type { Booking } from '@/types';
+import {
+  BOOKING_STATUS_COLOR,
+  getBookingAddressDisplay,
+  getPaymentBadgeMeta,
+  getVendorStatusLabelKey,
+  REJECT_REASONS,
+  useVendorBookings,
+  VENDOR_STATUS_FILTERS,
+} from './helper';
 import {
   ActionRow,
+  AddressCardBox,
+  CardTitle,
+  CellStack,
   ContactLink,
-  ContactNotice,
   DesktopTableWrap,
+  DrawerFooterActions,
+  DrawerHeaderMeta,
   DrawerLabel,
   DrawerSection,
   DrawerValue,
   FilterBar,
   FilterLeft,
+  HeaderWrap,
   MetaRow,
   MobileBookingCard,
   MobileBookingList,
   MobileCardActions,
   MobileCardHead,
+  ModalSelectWrap,
+  PageSubtitle,
   PageTitle,
+  PreviewThumb,
+  PricingCardBox,
+  PricingRow,
+  PricingRowDivider,
   RefundNotice,
   SearchInputWrap,
   StatusFilterWrap,
+  StrongText,
+  SwatchDot,
+  SwatchGroup,
+  TableActionBtn,
+  TagsGroup,
 } from './styled';
 
-const STATUS_COLOR: Record<string, string> = {
-  pending_vendor_acceptance: 'gold',
-  payment_pending: 'orange',
-  confirmed: 'green',
-  in_progress: 'geekblue',
-  completed: 'purple',
-  rejected: 'red',
-  cancelled: 'default',
-};
-
-const FILTERS: (BookingStatus | 'all')[] = [
-  'all',
-  'pending_vendor_acceptance',
-  'confirmed',
-  'in_progress',
-  'completed',
-  'rejected',
-  'cancelled',
-];
-
-const REJECT_REASONS = [
-  'Date unavailable / Already booked for this date',
-  'Venue location outside serviceable range',
-  'Capacity / decor inventory limit reached',
-  'Customer special requests cannot be fulfilled',
-  'Other reason',
-];
+interface CustomizationSlice {
+  objectName: string;
+  colors?: string[];
+  colorNames?: string[];
+}
 
 export default function VendorBookingsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const {
-    bookings,
-    isLoading,
-    statusFilter,
-    setStatusFilter,
-    acceptMutation,
-    rejectMutation,
-    rejectTarget,
-    rejectReason,
-    setRejectReason,
-    openReject,
-    closeReject,
-    confirmReject,
-    refundAmount,
-  } = useVendorBookings();
+  const vb = useVendorBookings();
 
-  const [search, setSearch] = useState('');
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [contactData, setContactData] = useState<{
-    name: string;
-    mobile_number: string | null;
-    email?: string | null;
-  } | null>(null);
-  const [selectedReasonPreset, setSelectedReasonPreset] = useState(
-    REJECT_REASONS[0],
-  );
-  const [customReasonNote, setCustomReasonNote] = useState('');
-
-  const openDrawer = async (b: Booking) => {
-    setSelectedBooking(b);
-    setContactData(null);
-    if (b.status !== 'cancelled') {
-      const res = await bookingService.getContact(b.id);
-      if (!res.error && res.data) {
-        setContactData(res.data);
-      }
-    }
+  const statusLabel = (status: string) => {
+    const key = getVendorStatusLabelKey(status);
+    return key ? t(key) : status;
   };
 
-  const closeDrawer = () => {
-    setSelectedBooking(null);
-    setContactData(null);
-  };
-
-  const statusLabel = (status: string): string => {
-    const key =
-      status === 'pending_vendor_acceptance'
-        ? 'statusPendingAcceptance'
-        : status === 'payment_pending'
-        ? 'statusPendingPayment'
-        : status === 'confirmed'
-        ? 'statusConfirmed'
-        : status === 'in_progress'
-        ? 'statusInProgress'
-        : status === 'completed'
-        ? 'statusCompleted'
-        : status === 'rejected'
-        ? 'statusRejected'
-        : status === 'cancelled'
-        ? 'statusCancelled'
-        : '';
-    return key ? t(`vendor.${key}`) : status;
-  };
-
-  const filteredBookings = useMemo(() => {
-    return bookings.filter(b => {
-      const term = search.toLowerCase();
-      const matchCustomer = b.customerName?.toLowerCase().includes(term);
-      const matchService = b.serviceName?.toLowerCase().includes(term);
-      const matchId = String(b.id).toLowerCase().includes(term);
-      return !search || matchCustomer || matchService || matchId;
-    });
-  }, [bookings, search]);
-
-  if (isLoading) return <LoadingState />;
-
-  const handleOpenRejectModal = (b: Booking) => {
-    setSelectedReasonPreset(REJECT_REASONS[0]);
-    setCustomReasonNote('');
-    setRejectReason(REJECT_REASONS[0]);
-    openReject(b);
-  };
-
-  const handleReasonPresetChange = (val: string) => {
-    setSelectedReasonPreset(val);
-    const combined = customReasonNote ? `${val}: ${customReasonNote}` : val;
-    setRejectReason(combined);
-  };
-
-  const handleCustomNoteChange = (text: string) => {
-    setCustomReasonNote(text);
-    const combined = text
-      ? `${selectedReasonPreset}: ${text}`
-      : selectedReasonPreset;
-    setRejectReason(combined);
-  };
+  if (vb.isLoading) return <LoadingState />;
+  if (vb.isError) {
+    return (
+      <ErrorState
+        message={vb.error ?? t('vendor.loadBookingsError')}
+        onRetry={() => void vb.refetch()}
+      />
+    );
+  }
 
   const columns: ColumnsType<Booking> = [
     {
-      title: 'Booking ID',
+      title: t('vendor.bookingId'),
       dataIndex: 'id',
       key: 'id',
-      render: id => <code>{String(id).slice(0, 8)}</code>,
-    },
-    {
-      title: 'Customer',
-      key: 'customer',
-      render: (_, b) => (
-        <div>
-          <strong>{b.customerName || 'Customer'}</strong>
-          {b.customerPhone && (
-            <MetaRow>
-              <a
-                href={`tel:${b.customerPhone}`}
-                onClick={e => e.stopPropagation()}
-                style={{ color: 'inherit', textDecoration: 'none' }}
-              >
-                {b.customerPhone}
-              </a>
-            </MetaRow>
+      render: (id, b) => (
+        <CellStack>
+          <code>#{String(id).slice(0, 8)}</code>
+          {b.consolidatedReference && (
+            <Tag color="orange">{b.consolidatedReference}</Tag>
           )}
-          {b.customerEmail && <MetaRow>{b.customerEmail}</MetaRow>}
-          {b.city && <MetaRow>{b.city}</MetaRow>}
-        </div>
+          <MetaRow>
+            {t('vendor.bookedOn')}: {dayjs(b.createdAt).format('DD MMM')}
+          </MetaRow>
+        </CellStack>
       ),
     },
     {
-      title: 'Service / Package',
+      title: t('vendor.customer'),
+      key: 'customer',
+      render: (_, b) => {
+        const addr = getBookingAddressDisplay(b);
+        return (
+          <CellStack>
+            <StrongText>{b.customerName || 'Customer'}</StrongText>
+            {b.customerPhone && (
+              <MetaRow>
+                <ContactLink
+                  href={`tel:${b.customerPhone}`}
+                  onClick={e => e.stopPropagation()}
+                >
+                  {b.customerPhone}
+                </ContactLink>
+              </MetaRow>
+            )}
+            {addr.primaryLine && <MetaRow>{addr.primaryLine}</MetaRow>}
+          </CellStack>
+        );
+      },
+    },
+    {
+      title: t('vendor.serviceOrPackage'),
       key: 'service',
       render: (_, b) => (
-        <div>
-          <span>{b.serviceName || 'Custom Service'}</span>
+        <CellStack>
+          <StrongText>
+            {b.serviceName || t('vendor.serviceOrPackage')}
+          </StrongText>
           {b.eventType && <MetaRow>{b.eventType}</MetaRow>}
-        </div>
-      ),
-    },
-    {
-      title: 'Event Date',
-      dataIndex: 'eventDate',
-      key: 'eventDate',
-      render: d => <strong>{d}</strong>,
-    },
-    {
-      title: 'Amount & Advance',
-      key: 'amount',
-      render: (_, b) => (
-        <div>
-          <strong>₹{Number(b.totalAmount ?? 0).toLocaleString('en-IN')}</strong>
-          {b.advanceAmount ? (
+          {b.guestCount > 0 && (
             <MetaRow>
-              Advance: ₹{Number(b.advanceAmount).toLocaleString('en-IN')}
+              {b.guestCount} {t('vendor.guestCountLabel')}
             </MetaRow>
-          ) : null}
-        </div>
+          )}
+        </CellStack>
       ),
     },
     {
-      title: 'Status',
+      title: t('vendor.eventDate'),
+      key: 'date',
+      render: (_, b) => (
+        <CellStack>
+          <StrongText>{dayjs(b.eventDate).format('DD MMM YYYY')}</StrongText>
+          {b.eventTime && <MetaRow>{b.eventTime}</MetaRow>}
+        </CellStack>
+      ),
+    },
+    {
+      title: t('vendor.amount'),
+      key: 'amount',
+      render: (_, b) => {
+        const payMeta = getPaymentBadgeMeta(b.paymentStatus);
+        return (
+          <CellStack>
+            <StrongText>
+              ₹{Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
+            </StrongText>
+            <TagsGroup>
+              <Tag color={payMeta.color}>{t(payMeta.labelKey)}</Tag>
+            </TagsGroup>
+          </CellStack>
+        );
+      },
+    },
+    {
+      title: t('vendor.status'),
       dataIndex: 'status',
       key: 'status',
       render: status => (
-        <Tag color={STATUS_COLOR[status] || 'default'}>
+        <Tag color={BOOKING_STATUS_COLOR[status] || 'default'}>
           {statusLabel(status)}
         </Tag>
       ),
     },
     {
-      title: 'Actions',
-      key: 'actions',
-      render: (_, b) => (
-        <ActionRow onClick={e => e.stopPropagation()}>
-          <Button
-            size="small"
-            icon={<Eye size={13} />}
-            onClick={() => openDrawer(b)}
-          >
-            Details
-          </Button>
-          {b.status === 'pending_vendor_acceptance' ? (
-            <>
-              <Button
-                type="primary"
-                size="small"
-                loading={acceptMutation.isPending}
-                onClick={() => acceptMutation.mutate(b.id)}
-              >
-                Accept
-              </Button>
-              <Button
-                danger
-                size="small"
-                loading={rejectMutation.isPending}
-                onClick={() => handleOpenRejectModal(b)}
-              >
-                Reject
-              </Button>
-            </>
-          ) : null}
-        </ActionRow>
-      ),
+      title: t('vendor.action'),
+      key: 'action',
+      render: (_, b) => {
+        const rowBusy = vb.pendingActionId === b.id;
+        return (
+          <ActionRow onClick={e => e.stopPropagation()}>
+            <TableActionBtn
+              type="default"
+              icon={<Eye size={14} />}
+              onClick={() => vb.setSelectedBooking(b)}
+            >
+              {t('vendor.viewDetails')}
+            </TableActionBtn>
+
+            {b.status === 'pending_vendor_acceptance' && (
+              <>
+                <Popconfirm
+                  title={t('vendor.approveConfirmTitle')}
+                  description={t('vendor.approveConfirmCopy', {
+                    customer: b.customerName || 'the customer',
+                  })}
+                  okText={t('vendor.confirmApprove')}
+                  cancelText={t('common.cancel')}
+                  onConfirm={() => void vb.approveBooking(b.id)}
+                >
+                  <TableActionBtn
+                    type="primary"
+                    loading={rowBusy && vb.isAcceptPending}
+                    disabled={Boolean(vb.pendingActionId) && !rowBusy}
+                  >
+                    {t('vendor.approve')}
+                  </TableActionBtn>
+                </Popconfirm>
+
+                <TableActionBtn
+                  danger
+                  type="default"
+                  loading={rowBusy && vb.isRejectPending}
+                  disabled={Boolean(vb.pendingActionId) && !rowBusy}
+                  onClick={() => vb.openReject(b)}
+                >
+                  {t('vendor.reject')}
+                </TableActionBtn>
+              </>
+            )}
+          </ActionRow>
+        );
+      },
     },
   ];
 
+  const active = vb.selectedBooking;
+  const activeAddr = active ? getBookingAddressDisplay(active) : null;
+  const activePayMeta = getPaymentBadgeMeta(active?.paymentStatus);
+  const customizationObj = active?.customizations as
+    | {
+        combinationName?: string;
+        previewUrl?: string;
+        selections?: CustomizationSlice[];
+      }
+    | null
+    | undefined;
+
   return (
     <>
-      <PageTitle $palette={palette}>Manage Bookings</PageTitle>
+      <HeaderWrap>
+        <PageTitle $palette={palette}>{t('vendor.bookingsTitle')}</PageTitle>
+        <PageSubtitle>{t('vendor.bookingsSubtitle')}</PageSubtitle>
+      </HeaderWrap>
 
       <FilterBar>
         <FilterLeft>
           <SearchInputWrap>
             <Input
-              placeholder="Search customer, service, or booking ID…"
-              prefix={<Search size={14} color="#94a3b8" />}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
+              placeholder="Search customer, service, address, or booking ID..."
+              prefix={<Search size={14} />}
+              value={vb.search}
+              onChange={e => vb.setSearch(e.target.value)}
               allowClear
               size="large"
             />
           </SearchInputWrap>
           <StatusFilterWrap>
             <Select
-              value={statusFilter}
-              onChange={setStatusFilter}
+              value={vb.statusFilter}
+              onChange={vb.setStatusFilter}
               size="large"
-              options={FILTERS.map(f => ({
+              options={VENDOR_STATUS_FILTERS.map(f => ({
                 value: f,
-                label: f === 'all' ? 'All statuses' : statusLabel(f),
+                label: f === 'all' ? t('vendor.filterAll') : statusLabel(f),
               }))}
             />
           </StatusFilterWrap>
         </FilterLeft>
       </FilterBar>
 
-      {filteredBookings.length === 0 ? (
-        <EmptyState description="No bookings found matching your filters." />
+      {vb.bookings.length === 0 ? (
+        <EmptyState description={t('vendor.noBookings')} />
       ) : (
         <>
           <DesktopTableWrap>
             <AdminTableCard>
               <Table
-                dataSource={filteredBookings}
+                dataSource={vb.bookings}
                 columns={columns}
                 rowKey="id"
                 pagination={{ pageSize: 10, showSizeChanger: false }}
                 onRow={record => ({
-                  onClick: () => openDrawer(record),
-                  style: { cursor: 'pointer' },
+                  onClick: () => vb.setSelectedBooking(record),
                 })}
               />
             </AdminTableCard>
           </DesktopTableWrap>
 
           <MobileBookingList>
-            {filteredBookings.map(b => (
-              <MobileBookingCard key={b.id} onClick={() => openDrawer(b)}>
-                <MobileCardHead>
-                  <div>
-                    <code>#{String(b.id).slice(0, 8)}</code>
-                    <div style={{ fontWeight: 700, marginTop: '0.15rem' }}>
-                      {b.serviceName || 'Custom Service'}
+            {vb.bookings.map(b => {
+              const addr = getBookingAddressDisplay(b);
+              const payMeta = getPaymentBadgeMeta(b.paymentStatus);
+              const rowBusy = vb.pendingActionId === b.id;
+              return (
+                <MobileBookingCard
+                  key={b.id}
+                  onClick={() => vb.setSelectedBooking(b)}
+                >
+                  <MobileCardHead>
+                    <div>
+                      <TagsGroup>
+                        <code>#{String(b.id).slice(0, 8)}</code>
+                        {b.consolidatedReference && (
+                          <Tag color="orange">{b.consolidatedReference}</Tag>
+                        )}
+                      </TagsGroup>
+                      <CardTitle>
+                        {b.serviceName || t('vendor.serviceOrPackage')}
+                      </CardTitle>
                     </div>
-                  </div>
-                  <Tag color={STATUS_COLOR[b.status] || 'default'}>
-                    {statusLabel(b.status)}
-                  </Tag>
-                </MobileCardHead>
-                <div>
-                  <div style={{ fontWeight: 600 }}>
-                    {b.customerName || 'Customer'}
-                  </div>
-                  {b.customerPhone && (
-                    <MetaRow>Mobile: {b.customerPhone}</MetaRow>
-                  )}
-                  {b.customerEmail && (
-                    <MetaRow>Email: {b.customerEmail}</MetaRow>
-                  )}
-                  <MetaRow>
-                    Event Date: <strong>{b.eventDate}</strong> · ₹
-                    {Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
-                  </MetaRow>
-                </div>
-                <MobileCardActions onClick={e => e.stopPropagation()}>
-                  <Button
-                    size="small"
-                    icon={<Eye size={13} />}
-                    onClick={() => openDrawer(b)}
-                  >
-                    Details
-                  </Button>
-                  {b.status === 'pending_vendor_acceptance' ? (
-                    <>
-                      <Button
-                        type="primary"
-                        size="small"
-                        loading={acceptMutation.isPending}
-                        onClick={() => acceptMutation.mutate(b.id)}
-                      >
-                        Accept
-                      </Button>
-                      <Button
-                        danger
-                        size="small"
-                        loading={rejectMutation.isPending}
-                        onClick={() => handleOpenRejectModal(b)}
-                      >
-                        Reject
-                      </Button>
-                    </>
-                  ) : null}
-                </MobileCardActions>
-              </MobileBookingCard>
-            ))}
+                    <Tag color={BOOKING_STATUS_COLOR[b.status] || 'default'}>
+                      {statusLabel(b.status)}
+                    </Tag>
+                  </MobileCardHead>
+
+                  <CellStack>
+                    <StrongText>{b.customerName || 'Customer'}</StrongText>
+                    {b.customerPhone && <MetaRow>{b.customerPhone}</MetaRow>}
+                    {addr.primaryLine && <MetaRow>{addr.primaryLine}</MetaRow>}
+                    <MetaRow>
+                      {t('vendor.eventDate')}:{' '}
+                      {dayjs(b.eventDate).format('DD MMM YYYY')}
+                      {b.eventTime ? ` · ${b.eventTime}` : ''}
+                    </MetaRow>
+                    <TagsGroup>
+                      <StrongText>
+                        ₹{Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
+                      </StrongText>
+                      <Tag color={payMeta.color}>{t(payMeta.labelKey)}</Tag>
+                    </TagsGroup>
+                  </CellStack>
+
+                  <MobileCardActions onClick={e => e.stopPropagation()}>
+                    <Button
+                      icon={<Eye size={14} />}
+                      onClick={() => vb.setSelectedBooking(b)}
+                    >
+                      {t('vendor.viewDetails')}
+                    </Button>
+                    {b.status === 'pending_vendor_acceptance' && (
+                      <>
+                        <Popconfirm
+                          title={t('vendor.approveConfirmTitle')}
+                          description={t('vendor.approveConfirmCopy', {
+                            customer: b.customerName || 'the customer',
+                          })}
+                          okText={t('vendor.confirmApprove')}
+                          cancelText={t('common.cancel')}
+                          onConfirm={() => void vb.approveBooking(b.id)}
+                        >
+                          <Button
+                            type="primary"
+                            loading={rowBusy && vb.isAcceptPending}
+                            disabled={Boolean(vb.pendingActionId) && !rowBusy}
+                          >
+                            {t('vendor.approve')}
+                          </Button>
+                        </Popconfirm>
+                        <Button
+                          danger
+                          loading={rowBusy && vb.isRejectPending}
+                          disabled={Boolean(vb.pendingActionId) && !rowBusy}
+                          onClick={() => vb.openReject(b)}
+                        >
+                          {t('vendor.reject')}
+                        </Button>
+                      </>
+                    )}
+                  </MobileCardActions>
+                </MobileBookingCard>
+              );
+            })}
           </MobileBookingList>
         </>
       )}
 
-      {/* Booking Details Drawer */}
       <Drawer
-        title={
-          selectedBooking
-            ? `Booking #${String(selectedBooking.id).slice(0, 8)}`
-            : 'Booking Details'
-        }
-        open={!!selectedBooking}
-        onClose={closeDrawer}
-        width={460}
-        styles={{ wrapper: { maxWidth: '100vw' } }}
+        title={t('vendor.bookingDetailsTitle')}
+        open={Boolean(active)}
+        onClose={() => vb.setSelectedBooking(null)}
+        size={460}
       >
-        {selectedBooking && (
+        {active && activeAddr && (
           <div>
             <DrawerSection>
-              <DrawerLabel>Status</DrawerLabel>
-              <div>
-                <Tag color={STATUS_COLOR[selectedBooking.status] || 'default'}>
-                  {statusLabel(selectedBooking.status).toUpperCase()}
-                </Tag>
-              </div>
+              <DrawerHeaderMeta>
+                <code>#{String(active.id).slice(0, 8)}</code>
+                <TagsGroup>
+                  {active.consolidatedReference && (
+                    <Tag color="orange">{active.consolidatedReference}</Tag>
+                  )}
+                  <Tag color={BOOKING_STATUS_COLOR[active.status] || 'default'}>
+                    {statusLabel(active.status)}
+                  </Tag>
+                </TagsGroup>
+              </DrawerHeaderMeta>
+              <MetaRow>
+                {t('vendor.bookedOn')}:{' '}
+                {dayjs(active.createdAt).format('DD MMM YYYY, h:mm A')}
+              </MetaRow>
             </DrawerSection>
 
             <DrawerSection>
-              <DrawerLabel>Service / Package</DrawerLabel>
+              <DrawerLabel>{t('vendor.serviceDetails')}</DrawerLabel>
               <DrawerValue>
-                <strong>
-                  {selectedBooking.serviceName || 'Custom Event Setup'}
-                </strong>
+                <StrongText>
+                  {active.serviceName || t('vendor.serviceOrPackage')}
+                </StrongText>
+                {active.eventType && <MetaRow>{active.eventType}</MetaRow>}
+                {active.guestCount > 0 && (
+                  <MetaRow>
+                    {t('vendor.guestCountLabel')}: {active.guestCount}
+                  </MetaRow>
+                )}
               </DrawerValue>
-              {selectedBooking.eventType && (
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                  Event type: {selectedBooking.eventType}
-                </div>
+            </DrawerSection>
+
+            <DrawerSection>
+              <DrawerLabel>{t('vendor.eventDate')}</DrawerLabel>
+              <DrawerValue>
+                <StrongText>
+                  {dayjs(active.eventDate).format('DD MMMM YYYY')}
+                </StrongText>
+                {active.eventTime && (
+                  <MetaRow>
+                    {t('vendor.eventTime')}: {active.eventTime}
+                  </MetaRow>
+                )}
+              </DrawerValue>
+            </DrawerSection>
+
+            <DrawerSection>
+              <DrawerLabel>{t('vendor.venueAddress')}</DrawerLabel>
+              <AddressCardBox>
+                {activeAddr.primaryLine ? (
+                  <>
+                    <StrongText>{activeAddr.primaryLine}</StrongText>
+                    {activeAddr.secondaryLine && (
+                      <MetaRow>{activeAddr.secondaryLine}</MetaRow>
+                    )}
+                    {activeAddr.recipientLine && (
+                      <MetaRow>{activeAddr.recipientLine}</MetaRow>
+                    )}
+                  </>
+                ) : (
+                  <MetaRow>{t('vendor.noAddressProvided')}</MetaRow>
+                )}
+              </AddressCardBox>
+            </DrawerSection>
+
+            <DrawerSection>
+              <DrawerLabel>{t('vendor.customerDetails')}</DrawerLabel>
+              <DrawerValue>
+                <StrongText>{active.customerName || 'Customer'}</StrongText>
+              </DrawerValue>
+              {active.customerPhone ? (
+                <ContactLink href={`tel:${active.customerPhone}`}>
+                  <Phone size={14} /> {active.customerPhone}
+                </ContactLink>
+              ) : (
+                <MetaRow>{t('vendor.noCustomerPhone')}</MetaRow>
+              )}
+              {active.customerEmail && (
+                <ContactLink href={`mailto:${active.customerEmail}`}>
+                  <Mail size={14} /> {active.customerEmail}
+                </ContactLink>
               )}
             </DrawerSection>
 
-            <DrawerSection>
-              <DrawerLabel>Event Date & Location</DrawerLabel>
-              <DrawerValue>
-                <strong>{selectedBooking.eventDate}</strong>
-              </DrawerValue>
-              <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                {selectedBooking.city || 'Regional service area'}
-                {selectedBooking.guestCount
-                  ? ` · ${selectedBooking.guestCount} guests`
-                  : ''}
-              </div>
-              {selectedBooking.notes &&
-              !selectedBooking.notes.startsWith('Total: ') ? (
-                <div
-                  style={{
-                    fontSize: '0.82rem',
-                    color: 'var(--color-text)',
-                    marginTop: '0.35rem',
-                    whiteSpace: 'pre-wrap',
-                  }}
-                >
-                  {selectedBooking.notes}
-                </div>
-              ) : null}
-            </DrawerSection>
+            {active.notes && (
+              <DrawerSection>
+                <DrawerLabel>{t('vendor.customerNotes')}</DrawerLabel>
+                <DrawerValue>{active.notes}</DrawerValue>
+              </DrawerSection>
+            )}
 
             <DrawerSection>
-              <DrawerLabel>Customer Contact Information</DrawerLabel>
-              <DrawerValue>
-                <strong>
-                  {contactData?.name ||
-                    selectedBooking.customerName ||
-                    'Customer'}
-                </strong>
-              </DrawerValue>
-
-              {(() => {
-                const mobile =
-                  contactData?.mobile_number ?? selectedBooking.customerPhone;
-                const email =
-                  contactData?.email ?? selectedBooking.customerEmail;
-                return (
-                  <ContactNotice $revealed={Boolean(mobile || email)}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.35rem',
-                      }}
-                    >
-                      {mobile ? (
-                        <ContactLink href={`tel:${mobile}`}>
-                          <Phone size={14} />
-                          <span>{mobile}</span>
-                        </ContactLink>
-                      ) : (
-                        <span>Customer has not added a mobile number yet.</span>
-                      )}
-                      {email ? (
-                        <ContactLink href={`mailto:${email}`}>
-                          <Mail size={14} />
-                          <span>{email}</span>
-                        </ContactLink>
-                      ) : null}
-                    </div>
-                  </ContactNotice>
-                );
-              })()}
-            </DrawerSection>
-
-            <DrawerSection>
-              <DrawerLabel>Pricing & Financials</DrawerLabel>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.35rem',
-                  fontSize: '0.875rem',
-                }}
-              >
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <span style={{ color: '#64748b' }}>
-                    Total booking amount:
-                  </span>
-                  <strong>
-                    ₹
-                    {Number(selectedBooking.totalAmount ?? 0).toLocaleString(
-                      'en-IN',
-                    )}
-                  </strong>
-                </div>
-                {selectedBooking.advanceAmount ? (
-                  <div
-                    style={{ display: 'flex', justifyContent: 'space-between' }}
-                  >
-                    <span style={{ color: '#64748b' }}>
-                      Advance payment (paid upfront):
-                    </span>
-                    <strong style={{ color: '#16a34a' }}>
-                      ₹
-                      {Number(selectedBooking.advanceAmount).toLocaleString(
-                        'en-IN',
-                      )}
-                    </strong>
-                  </div>
+              <DrawerLabel>{t('vendor.pricingSummary')}</DrawerLabel>
+              <PricingCardBox>
+                <PricingRow>
+                  <span>{t('vendor.paymentStatus')}</span>
+                  <Tag color={activePayMeta.color}>
+                    {t(activePayMeta.labelKey)}
+                  </Tag>
+                </PricingRow>
+                <PricingRow>
+                  <span>{t('vendor.amount')}</span>
+                  <StrongText>
+                    ₹{Number(active.totalAmount ?? 0).toLocaleString('en-IN')}
+                  </StrongText>
+                </PricingRow>
+                {active.advanceAmount ? (
+                  <PricingRow>
+                    <span>{t('vendor.advancePaid')}</span>
+                    <StrongText>
+                      ₹{Number(active.advanceAmount).toLocaleString('en-IN')}
+                    </StrongText>
+                  </PricingRow>
                 ) : null}
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    borderTop: '1px solid #f1f5f9',
-                    paddingTop: '0.35rem',
-                  }}
-                >
-                  <span style={{ color: '#64748b' }}>
-                    Remaining due at event:
-                  </span>
-                  <strong>
+                <PricingRowDivider>
+                  <span>{t('vendor.remaining')}</span>
+                  <span>
                     ₹
                     {(
-                      Number(selectedBooking.totalAmount ?? 0) -
-                      Number(selectedBooking.advanceAmount ?? 0)
+                      Number(active.totalAmount ?? 0) -
+                      Number(active.advanceAmount ?? 0)
                     ).toLocaleString('en-IN')}
-                  </strong>
-                </div>
-              </div>
+                  </span>
+                </PricingRowDivider>
+              </PricingCardBox>
             </DrawerSection>
 
-            {selectedBooking.addonSelections &&
-            selectedBooking.addonSelections.length > 0 ? (
+            {active.addonSelections && active.addonSelections.length > 0 && (
               <DrawerSection>
-                <DrawerLabel>Selected Customer Add-ons</DrawerLabel>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.35rem',
-                    fontSize: '0.85rem',
-                  }}
-                >
-                  {selectedBooking.addonSelections.map(addon => (
-                    <div
-                      key={addon.addon_id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                      }}
-                    >
+                <DrawerLabel>{t('vendor.addonsLabel')}</DrawerLabel>
+                <PricingCardBox>
+                  {active.addonSelections.map(addon => (
+                    <PricingRow key={addon.addon_id}>
                       <span>
                         {addon.name} × {addon.quantity}
                       </span>
-                      <strong>
+                      <StrongText>
                         ₹
                         {(
                           Number(addon.unit_price) * addon.quantity
                         ).toLocaleString('en-IN')}
-                      </strong>
-                    </div>
+                      </StrongText>
+                    </PricingRow>
                   ))}
-                </div>
+                </PricingCardBox>
+              </DrawerSection>
+            )}
+
+            {customizationObj?.selections &&
+            Array.isArray(customizationObj.selections) ? (
+              <DrawerSection>
+                <DrawerLabel>{t('vendor.customizationsLabel')}</DrawerLabel>
+                {customizationObj.combinationName && (
+                  <MetaRow>
+                    Palette:{' '}
+                    <StrongText>{customizationObj.combinationName}</StrongText>
+                  </MetaRow>
+                )}
+                <SwatchGroup>
+                  {customizationObj.selections.map((sel, idx) => (
+                    <Tag key={`${sel.objectName}-${idx}`}>
+                      {(sel.colors ?? []).map(hex => (
+                        <SwatchDot key={hex} $color={hex} />
+                      ))}
+                      <span>
+                        {' '}
+                        {sel.objectName}:{' '}
+                        {(sel.colorNames ?? sel.colors ?? []).join(' & ')}
+                      </span>
+                    </Tag>
+                  ))}
+                </SwatchGroup>
+                {customizationObj.previewUrl && (
+                  <PreviewThumb
+                    src={customizationObj.previewUrl}
+                    alt="Customer customization preview"
+                  />
+                )}
               </DrawerSection>
             ) : null}
 
-            {selectedBooking.customizations &&
-            Array.isArray(
-              (selectedBooking.customizations as { selections?: unknown[] })
-                .selections,
-            ) ? (
+            {active.status === 'rejected' && (
               <DrawerSection>
-                <DrawerLabel>Customer Colour Preview Request</DrawerLabel>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.5rem',
-                    fontSize: '0.825rem',
-                  }}
-                >
-                  {(
-                    selectedBooking.customizations as {
-                      combinationName?: string;
-                    }
-                  ).combinationName ? (
-                    <div>
-                      Palette:{' '}
-                      <strong>
-                        {
-                          (
-                            selectedBooking.customizations as {
-                              combinationName?: string;
-                            }
-                          ).combinationName
-                        }
-                      </strong>
-                    </div>
-                  ) : null}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '0.4rem',
-                    }}
-                  >
-                    {(
-                      selectedBooking.customizations as {
-                        selections: {
-                          objectName: string;
-                          colors?: string[];
-                          colorNames?: string[];
-                        }[];
-                      }
-                    ).selections.map((sel, idx) => (
-                      <Tag
-                        key={`${sel.objectName}-${idx}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          margin: 0,
-                        }}
-                      >
-                        {(sel.colors ?? []).map(hex => (
-                          <span
-                            key={hex}
-                            style={{
-                              width: 10,
-                              height: 10,
-                              borderRadius: '50%',
-                              background: hex,
-                              border: '1px solid rgba(0,0,0,0.2)',
-                              display: 'inline-block',
-                            }}
-                          />
-                        ))}
-                        <span>
-                          {sel.objectName}:{' '}
-                          {(sel.colorNames ?? sel.colors ?? []).join(' & ')}
-                        </span>
-                      </Tag>
-                    ))}
-                  </div>
-                  {(selectedBooking.customizations as { previewUrl?: string })
-                    .previewUrl ? (
-                    <img
-                      src={
-                        (
-                          selectedBooking.customizations as {
-                            previewUrl: string;
-                          }
-                        ).previewUrl
-                      }
-                      alt="Customer customized decoration preview"
-                      style={{
-                        width: '100%',
-                        maxHeight: '10rem',
-                        objectFit: 'cover',
-                        borderRadius: '0.5rem',
-                        border: '1px solid rgba(148,163,184,0.35)',
-                      }}
-                    />
-                  ) : null}
-                  <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Visual preview submitted by customer — please confirm final
-                    material & colour shade availability.
-                  </div>
-                </div>
-              </DrawerSection>
-            ) : null}
-
-            {selectedBooking.status === 'rejected' && (
-              <DrawerSection>
-                <DrawerLabel>Refund Lifecycle</DrawerLabel>
                 <RefundNotice>
-                  <strong>Refund initiated (mock lifecycle):</strong>
-                  <div>
-                    Amount: ₹
-                    {Number(selectedBooking.advanceAmount ?? 0).toLocaleString(
-                      'en-IN',
-                    )}
-                  </div>
-                  <div>Status: REFUND INITIATED → REFUNDED</div>
-                  <div>Reason: Vendor rejected booking</div>
+                  <StrongText>Refund status</StrongText>: ₹
+                  {Number(active.advanceAmount ?? 0).toLocaleString('en-IN')}
                 </RefundNotice>
               </DrawerSection>
             )}
 
-            {selectedBooking.status === 'pending_vendor_acceptance' && (
-              <div
-                style={{ marginTop: '1.5rem', display: 'flex', gap: '0.75rem' }}
-              >
-                <Button
-                  type="primary"
-                  block
-                  loading={acceptMutation.isPending}
-                  onClick={() => {
-                    acceptMutation.mutate(selectedBooking.id);
-                    closeDrawer();
-                  }}
+            {active.status === 'pending_vendor_acceptance' && (
+              <DrawerFooterActions>
+                <Popconfirm
+                  title={t('vendor.approveConfirmTitle')}
+                  description={t('vendor.approveConfirmCopy', {
+                    customer: active.customerName || 'the customer',
+                  })}
+                  okText={t('vendor.confirmApprove')}
+                  cancelText={t('common.cancel')}
+                  onConfirm={() => void vb.approveBooking(active.id)}
                 >
-                  Accept booking
-                </Button>
+                  <Button
+                    type="primary"
+                    loading={
+                      vb.pendingActionId === active.id && vb.isAcceptPending
+                    }
+                    disabled={vb.isRejectPending}
+                  >
+                    {t('vendor.approve')}
+                  </Button>
+                </Popconfirm>
+
                 <Button
                   danger
-                  block
-                  loading={rejectMutation.isPending}
-                  onClick={() => {
-                    closeDrawer();
-                    handleOpenRejectModal(selectedBooking);
-                  }}
+                  disabled={vb.isAcceptPending}
+                  onClick={() => vb.openReject(active)}
                 >
-                  Reject
+                  {t('vendor.reject')}
                 </Button>
-              </div>
+              </DrawerFooterActions>
             )}
           </div>
         )}
       </Drawer>
 
-      {/* Reject Confirmation Modal with Structured Reasons */}
       <FormModal
-        open={!!rejectTarget}
-        onClose={closeReject}
+        open={Boolean(vb.rejectTarget)}
+        onClose={vb.closeReject}
         icon={AlertTriangle}
-        title="Reject booking request?"
-        subtitle="Are you sure you want to decline this customer booking? This action cannot be undone."
-        primaryLabel="Confirm rejection"
-        onPrimary={confirmReject}
+        title={t('vendor.rejectConfirmTitle')}
+        subtitle={t('vendor.rejectReasonPrompt')}
+        primaryLabel={t('vendor.confirmReject')}
+        onPrimary={() => void vb.confirmReject()}
         primaryDanger
-        primaryLoading={rejectMutation.isPending}
-        primaryDisabled={!rejectReason.trim()}
-        secondaryLabel="Cancel"
+        primaryLoading={vb.isRejectPending}
+        primaryDisabled={!vb.rejectReason.trim()}
+        secondaryLabel={t('vendor.cancel')}
       >
         <PreviewCard $palette={palette}>
           <PreviewRow>
             <span>
-              {refundAmount > 0
-                ? `Customer advance payment of ₹${refundAmount.toLocaleString(
-                    'en-IN',
-                  )} will be initiated for refund.`
-                : 'No advance was collected for this booking.'}
+              {vb.refundAmount > 0
+                ? t('vendor.rejectRefundWarning', {
+                    amount: vb.refundAmount.toLocaleString('en-IN'),
+                  })
+                : t('vendor.rejectNoAdvanceWarning')}
             </span>
           </PreviewRow>
-          {refundAmount > 0 ? (
+          {vb.refundAmount > 0 && (
             <PreviewRow>
               <PreviewValue $strong>
-                ₹{refundAmount.toLocaleString('en-IN')}
+                ₹{vb.refundAmount.toLocaleString('en-IN')}
               </PreviewValue>
             </PreviewRow>
-          ) : null}
+          )}
         </PreviewCard>
 
         <Field>
-          <FieldLabel>Select reason for rejection</FieldLabel>
-          <Select
-            value={selectedReasonPreset}
-            onChange={handleReasonPresetChange}
-            style={{ width: '100%', marginBottom: '0.75rem' }}
-            options={REJECT_REASONS.map(r => ({ value: r, label: r }))}
-          />
+          <FieldLabel>{t('vendor.rejectReasonPrompt')}</FieldLabel>
+          <ModalSelectWrap>
+            <Select
+              size="large"
+              value={vb.selectedReasonPreset}
+              onChange={vb.setSelectedReasonPreset}
+              options={REJECT_REASONS.map(r => ({ value: r, label: r }))}
+            />
+          </ModalSelectWrap>
         </Field>
 
         <Field>
-          <FieldLabel>Optional note for customer</FieldLabel>
+          <FieldLabel>{t('vendor.customerNotes')}</FieldLabel>
           <Input.TextArea
-            value={customReasonNote}
-            onChange={e => handleCustomNoteChange(e.target.value)}
-            placeholder="e.g. We have an existing wedding mandate that requires all staff."
+            value={vb.customReasonNote}
+            onChange={e => vb.setCustomReasonNote(e.target.value)}
+            placeholder={t('vendor.rejectReasonPlaceholder')}
             rows={3}
           />
         </Field>

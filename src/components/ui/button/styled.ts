@@ -32,22 +32,27 @@ export const StyledButton = styled(motion.button)<{
       : $size === 'lg'
       ? fontSizes.lg
       : fontSizes.md};
+  min-height: ${({ $size }) =>
+    $size === 'sm' ? '36px' : $size === 'lg' ? '48px' : '42px'};
   padding: ${({ $size }) =>
     $size === 'sm'
-      ? '0.5rem 1.25rem'
+      ? '0.5rem 1.2rem'
       : $size === 'lg'
-      ? '1rem 2.25rem'
-      : '0.75rem 1.75rem'};
+      ? '0.9rem 2.15rem'
+      : '0.7rem 1.65rem'};
+  line-height: 1.25;
 
   ${media.belowSm} {
     font-size: ${({ $size }) =>
-      $size === 'sm' ? '0.75rem' : $size === 'lg' ? '0.9375rem' : '0.8125rem'};
+      $size === 'sm' ? '0.8125rem' : $size === 'lg' ? '0.95rem' : '0.875rem'};
+    min-height: ${({ $size }) =>
+      $size === 'sm' ? '38px' : $size === 'lg' ? '46px' : '42px'};
     padding: ${({ $size }) =>
       $size === 'sm'
-        ? '0.375rem 0.95rem'
+        ? '0.45rem 1rem'
         : $size === 'lg'
-        ? '0.7rem 1.5rem'
-        : '0.525rem 1.2rem'};
+        ? '0.75rem 1.5rem'
+        : '0.6rem 1.25rem'};
   }
 
   ${({ $variant, $palette }) => {

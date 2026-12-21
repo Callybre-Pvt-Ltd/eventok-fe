@@ -257,7 +257,8 @@ export const SavingsTag = styled.span`
 
 export const BookButton = styled.button`
   margin-top: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  min-height: 46px;
+  padding: 0.75rem 1.5rem;
   border: none;
   border-radius: ${radii.md};
   background: var(--color-primary);

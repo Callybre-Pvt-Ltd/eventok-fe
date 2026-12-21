@@ -140,17 +140,28 @@ export const PrimaryButton = styled.button`
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
-  padding: 0.875rem 1rem;
+  min-height: 46px;
+  padding: 0.85rem 1.25rem;
   border: none;
   border-radius: ${radii.full};
-  background: ${brandColors.pink500};
+  background: var(--color-primary);
   color: ${brandColors.white};
   font-size: ${fontSizes.sm};
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
 
-  &:hover {
-    background: ${brandColors.pink600};
+  &:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   [data-theme='dark'] & {
@@ -164,18 +175,20 @@ export const SecondaryButton = styled.button`
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
-  padding: 0.8125rem 1rem;
+  min-height: 46px;
+  padding: 0.8125rem 1.25rem;
   border-radius: ${radii.full};
-  border: 1px solid ${brandColors.tan};
+  border: 1.5px solid ${brandColors.tan};
   background: ${brandColors.white};
   color: ${brandColors.chocolate};
   font-size: ${fontSizes.sm};
   font-weight: 700;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 
-  &:hover {
-    border-color: ${brandColors.pink500};
-    color: ${brandColors.pink500};
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
   }
 
   [data-theme='dark'] & {
@@ -183,7 +196,7 @@ export const SecondaryButton = styled.button`
     border-color: var(--color-border);
     color: var(--color-text);
 
-    &:hover {
+    &:hover:not(:disabled) {
       border-color: var(--color-primary);
       color: var(--color-primary);
     }

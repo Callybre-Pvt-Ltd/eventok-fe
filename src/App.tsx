@@ -52,8 +52,18 @@ function ThemedApp() {
         components: {
           Button: {
             primaryShadow: 'none',
-            borderRadius: 8,
+            defaultShadow: 'none',
+            dangerShadow: 'none',
+            borderRadius: 10,
+            borderRadiusLG: 12,
+            borderRadiusSM: 8,
             fontWeight: 700,
+            controlHeight: 42,
+            controlHeightLG: 46,
+            controlHeightSM: 36,
+            paddingInline: 20,
+            paddingInlineLG: 26,
+            paddingInlineSM: 14,
           },
           Table: {
             headerBg: palette.primaryLight,

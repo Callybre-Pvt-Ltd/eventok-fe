@@ -13,7 +13,7 @@ import AuthContinuePage from '@/pages/auth-continue';
 import SsoCallbackPage from '@/pages/sso-callback';
 
 const PackagesPage = lazy(() => import('@/pages/packages'));
-const PackageBuilderPage = lazy(() => import('@/pages/package-builder'));
+const OneClickBookingPage = lazy(() => import('@/pages/one-click-booking'));
 const PackageDetailPage = lazy(() => import('@/pages/package-detail'));
 const CartPage = lazy(() => import('@/pages/cart'));
 const CheckoutPage = lazy(() => import('@/pages/checkout'));
@@ -69,8 +69,12 @@ export function AppRouter() {
           <Route path={ROUTES.PRODUCT} element={<ProductPage />} />
           <Route path={ROUTES.PACKAGES} element={<PackagesPage />} />
           <Route
+            path={ROUTES.ONE_CLICK_BOOKING}
+            element={<OneClickBookingPage defaultMode="smart" />}
+          />
+          <Route
             path={ROUTES.PACKAGE_BUILDER}
-            element={<PackageBuilderPage />}
+            element={<OneClickBookingPage defaultMode="custom" />}
           />
           <Route path={ROUTES.PACKAGE_DETAIL} element={<PackageDetailPage />} />
           <Route path={ROUTES.CART} element={<CartPage />} />

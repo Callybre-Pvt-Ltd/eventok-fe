@@ -7,6 +7,7 @@ export const ROUTES = {
   SHOP_CATEGORY: '/category/:slug',
   PRODUCT: '/product/:slug',
   PACKAGES: '/packages',
+  ONE_CLICK_BOOKING: '/one-click-booking',
   PACKAGE_BUILDER: '/packages/custom',
   PACKAGE_DETAIL: '/packages/:packageId',
   CART: '/cart',

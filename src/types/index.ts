@@ -1,3 +1,9 @@
+export type {
+  AddressType,
+  CustomerAddress,
+  AddressSnapshot,
+  CustomerAddressPayload,
+} from './address';
 export type { User, UserRole, Session, VendorStatus } from './user';
 export type {
   Category,
@@ -5,7 +11,23 @@ export type {
   VendorPrivate,
   PortfolioMedia,
 } from './vendor';
-export type { Booking, BookingRequest, BookingStatus } from './booking';
+export type {
+  AddonSelection,
+  AvailabilityCheckStatus,
+  Booking,
+  BookingRequest,
+  BookingStatus,
+  ConsolidatedAvailabilityCheck,
+  ConsolidatedBooking,
+  ConsolidatedBookingCreatePayload,
+  ConsolidatedBookingItem,
+  ConsolidatedItemAddonInput,
+  ConsolidatedItemInput,
+  ConsolidatedPreviewRequest,
+  ConsolidatedPreviewResponse,
+  SmartPackage,
+  SmartPackageServiceItem,
+} from './booking';
 export type { Review } from './review';
 export type { ChatThread, Message } from './chat';
 export type { Payment, Invoice, PaymentStatus, PaymentType } from './payment';

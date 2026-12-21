@@ -31,11 +31,13 @@ export function getStatusVariant(status: string): StatusVariant {
 
     case 'vendor_assigned':
     case 'in_progress':
+    case 'refunded':
       return 'info';
 
     case 'rejected':
     case 'cancelled':
     case 'suspended':
+    case 'failed':
       return 'error';
 
     case 'draft':

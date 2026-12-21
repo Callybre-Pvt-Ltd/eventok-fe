@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { useEmptyState } from './helper';
@@ -8,9 +9,15 @@ interface EmptyStateProps {
   title?: string;
   description?: string;
   icon?: LucideIcon;
+  action?: ReactNode;
 }
 
-export function EmptyState({ title, description, icon }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon,
+  action,
+}: EmptyStateProps) {
   const { t } = useTranslation();
   const { palette } = useTheme();
   const { Icon } = useEmptyState(icon);
@@ -22,6 +29,7 @@ export function EmptyState({ title, description, icon }: EmptyStateProps) {
       </EmptyIcon>
       <EmptyTitle $palette={palette}>{title ?? t('common.empty')}</EmptyTitle>
       {description && <EmptyDesc $palette={palette}>{description}</EmptyDesc>}
+      {action ? <div style={{ marginTop: '0.9rem' }}>{action}</div> : null}
     </EmptyWrap>
   );
 }

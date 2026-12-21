@@ -243,8 +243,12 @@ export function MobileMenu({
             <ShoppingBag size={18} />
             <span>{t('storefront.navAllServices')}</span>
           </MenuLink>
-          <MenuLink to={ROUTES.PACKAGE_BUILDER} onClick={onClose}>
+          <MenuLink to={ROUTES.ONE_CLICK_BOOKING} onClick={onClose}>
             <Gift size={18} />
+            <span>{t('storefront.navOneClickBooking')}</span>
+          </MenuLink>
+          <MenuLink to={ROUTES.PACKAGE_BUILDER} onClick={onClose}>
+            <Package size={18} />
             <span>{t('storefront.packageBuilderNav')}</span>
           </MenuLink>
 

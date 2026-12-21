@@ -150,6 +150,22 @@ export default function CustomerDashboardPage() {
           </BlockHeader>
 
           <LauncherList>
+            <LauncherCard onClick={() => navigate(ROUTES.ONE_CLICK_BOOKING)}>
+              <LauncherLeft>
+                <LauncherIconWrap>
+                  <Boxes size={18} />
+                </LauncherIconWrap>
+                <LauncherText>
+                  <LauncherTitle>{t('customer.oneClickTitle')}</LauncherTitle>
+                  <LauncherSub>
+                    Quick Smart Packages &amp; Custom Wedding Builder in 1
+                    request
+                  </LauncherSub>
+                </LauncherText>
+              </LauncherLeft>
+              <ArrowRight size={16} color="var(--color-primary)" />
+            </LauncherCard>
+
             <LauncherCard onClick={() => navigate(ROUTES.SHOP)}>
               <LauncherLeft>
                 <LauncherIconWrap>
@@ -171,9 +187,10 @@ export default function CustomerDashboardPage() {
                   <Boxes size={18} />
                 </LauncherIconWrap>
                 <LauncherText>
-                  <LauncherTitle>Build Custom Package</LauncherTitle>
+                  <LauncherTitle>Customize Event Services</LauncherTitle>
                   <LauncherSub>
-                    Combine decor, lighting, and stage bundles
+                    Pick Venue, Stage, Decor, Catering, Photography, DJ &amp;
+                    Entry
                   </LauncherSub>
                 </LauncherText>
               </LauncherLeft>

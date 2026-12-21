@@ -151,14 +151,14 @@ export function HeroCarousel() {
         </HeroWrap>
 
         <PromoStack>
-          <OfferCard to={ROUTES.PACKAGES}>
-            <OfferChip>Wedding Season Specials</OfferChip>
+          <OfferCard to={ROUTES.ONE_CLICK_BOOKING}>
+            <OfferChip>One-Click Wedding Booking</OfferChip>
             <OfferRibbon>
-              <OfferHeadline>Curated Packages</OfferHeadline>
-              <OfferSub>Bundle &amp; Save on Full Setups</OfferSub>
+              <OfferHeadline>Quick Smart Packages</OfferHeadline>
+              <OfferSub>Or Customize Your Entire Event in 1 Request</OfferSub>
             </OfferRibbon>
             <OfferCtaPill>
-              Plan Your Wedding Now <ArrowRight size={13} />
+              Start One-Click Booking <ArrowRight size={13} />
             </OfferCtaPill>
           </OfferCard>
 

@@ -20,6 +20,7 @@ export const storefront = {
   packageBuilderNav: 'Build a Package',
 
   navAllServices: 'All Services',
+  navOneClickBooking: 'One-Click Booking',
   navPackages: 'Packages',
   navWedding: 'Wedding',
   navBirthday: 'Birthday',
@@ -203,6 +204,8 @@ export const storefront = {
   checkoutVenue: 'Venue address',
   checkoutCity: 'City',
   checkoutPincode: 'Pincode',
+  checkoutEventType: 'Celebration type',
+  checkoutGuestCount: 'Estimated guest count',
   checkoutContact: 'Contact details',
   checkoutName: 'Full name',
   checkoutPhone: 'Mobile number',
@@ -227,4 +230,12 @@ export const storefront = {
 
   serviceNotFound: 'Service not found',
   packageNotFound: 'Package not found',
+  savedAddressPrefillBanner:
+    'Your default saved address is selected automatically for faster booking.',
+  packageBookingAddressSection: 'Event address & contact',
+  packageEventType: 'Celebration type (optional)',
+  packageEventTime: 'Preferred start time (optional)',
+  packageNotes: 'Notes for the setup team (optional)',
+  packageBookingSignInNote:
+    'Sign in to choose a saved address or book this package.',
 };
