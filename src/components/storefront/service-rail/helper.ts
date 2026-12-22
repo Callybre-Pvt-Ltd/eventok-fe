@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { catalogService } from '@/services';
 
 export function useServiceRail() {
+  const { t } = useTranslation();
   const railRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<string>('all');
 
@@ -25,7 +27,7 @@ export function useServiceRail() {
   });
 
   const tabs = useMemo(() => {
-    const base = [{ value: 'all', label: 'All' }];
+    const base = [{ value: 'all', label: t('storefront.railAll') }];
     // Prioritize categories that currently have published vendor services.
     const sorted = [...(categories ?? [])].sort((a, b) => {
       const aHas = a.serviceCount > 0 ? 1 : 0;
@@ -38,7 +40,7 @@ export function useServiceRail() {
       label: c.name,
     }));
     return [...base, ...cats];
-  }, [categories]);
+  }, [categories, t]);
 
   const services = useMemo(() => data ?? [], [data]);
 

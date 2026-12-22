@@ -1,14 +1,14 @@
-import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { AppPagination } from '@/components/global/app-pagination';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
+import { FilterSelect } from '@/components/global/filter-select';
 import { LoadingState } from '@/components/global/loading-state';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 import { VendorBookingDrawer } from '@/components/vendor/booking-drawer';
 import { VendorBookingList } from '@/components/vendor/booking-list';
-import { VendorBookingRejectModal } from '@/components/vendor/booking-reject-modal';
+import { VendorBookingWithdrawModal } from '@/components/vendor/booking-withdraw-modal';
 import {
   VENDOR_STATUS_FILTERS,
   vendorStatusLabelKey,
@@ -21,7 +21,6 @@ import {
   PageSubtitle,
   PageTitle,
   SearchInputWrap,
-  StatusFilterWrap,
 } from './styled';
 
 export default function VendorBookingsPage() {
@@ -55,20 +54,18 @@ export default function VendorBookingsPage() {
               placeholder={t('vendor.searchBookings')}
             />
           </SearchInputWrap>
-          <StatusFilterWrap>
-            <Select
-              value={page.statusFilter}
-              onChange={page.changeStatusFilter}
-              size="large"
-              options={VENDOR_STATUS_FILTERS.map(status => ({
-                value: status,
-                label:
-                  status === 'all'
-                    ? t('vendor.filterAll')
-                    : t(vendorStatusLabelKey(status)),
-              }))}
-            />
-          </StatusFilterWrap>
+          <FilterSelect
+            label={t('vendor.filterByStatus')}
+            value={page.statusFilter}
+            onChange={page.changeStatusFilter}
+            options={VENDOR_STATUS_FILTERS.map(status => ({
+              value: status,
+              label:
+                status === 'all'
+                  ? t('vendor.filterAll')
+                  : t(vendorStatusLabelKey(status)),
+            }))}
+          />
         </FilterLeft>
       </FilterBar>
 
@@ -101,12 +98,12 @@ export default function VendorBookingsPage() {
         handlers={page.actions}
         onClose={page.closeDetails}
       />
-      <VendorBookingRejectModal
-        key={page.rejectTarget?.id}
-        booking={page.rejectTarget}
-        loading={page.actions.pendingKind === 'reject'}
-        onClose={page.closeReject}
-        onConfirm={page.confirmReject}
+      <VendorBookingWithdrawModal
+        key={page.withdrawTarget?.booking.id}
+        target={page.withdrawTarget}
+        loading={page.actions.pendingKind === page.withdrawTarget?.kind}
+        onClose={page.closeWithdraw}
+        onConfirm={page.confirmWithdraw}
       />
     </>
   );

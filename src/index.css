@@ -21,7 +21,7 @@
   --color-surface-hover: #f3f4f6;
   --color-text: #1c1917;
   --color-text-secondary: #57534e;
-  --color-text-muted: #8c827a;
+  --color-text-muted: #78716c;
   --color-primary: #ea580c;
   --color-primary-hover: #c2410c;
   --color-primary-dark: #9a3412;
@@ -34,6 +34,7 @@
   --color-gold-light: #fef3c7;
   --color-peach: #fed7aa;
   --color-border: #e8e1d5;
+  --color-border-strong: #d9d0c1;
   --color-border-light: #f2ece1;
   --color-border-hover: #ea580c;
   --color-shadow: rgba(28, 25, 23, 0.06);
@@ -201,94 +202,37 @@ button {
   top: 1rem;
 }
 
-/* ==========================================================================
-   Ant Design Dropdown, Select, Menu Contrast & Elevation Fix
-   Prevents outer popper wrappers from rendering duplicate nested borders
-   ========================================================================== */
-.ant-dropdown,
-.ant-picker-dropdown {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  padding: 0 !important;
-  z-index: 1050;
-}
-
+/* Ant Design popups: one panel look for selects, menus and date pickers. */
 .ant-select-dropdown,
 .ant-dropdown-menu,
 .ant-picker-dropdown .ant-picker-panel-container {
-  background-color: #ffffff !important;
-  border: 1px solid var(--color-border) !important;
+  border: 1px solid var(--color-border);
   border-radius: 12px !important;
-  box-shadow: 0 4px 6px -1px rgba(28, 25, 23, 0.05),
-    0 12px 24px -4px rgba(28, 25, 23, 0.1) !important;
-  outline: none !important;
+  box-shadow: 0 12px 32px -8px var(--color-shadow-strong) !important;
 }
 
 .ant-select-dropdown,
-.ant-dropdown-menu {
+.ant-dropdown .ant-dropdown-menu {
   padding: 6px !important;
-  z-index: 1050;
 }
 
-.ant-dropdown-menu .ant-dropdown-menu-item,
-.ant-dropdown-menu .ant-dropdown-menu-item > .ant-dropdown-menu-title-content,
-.ant-dropdown-menu .ant-dropdown-menu-item a {
-  outline: none !important;
-}
-
+.ant-select-dropdown .ant-select-item,
 .ant-dropdown-menu .ant-dropdown-menu-item {
+  align-items: center;
   border-radius: 8px !important;
-  padding: 6px 12px !important;
-  transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 
-.ant-dropdown-menu .ant-dropdown-menu-item:hover,
-.ant-dropdown-menu .ant-dropdown-menu-item-active {
-  background-color: #fff7ed !important;
-  color: #ea580c !important;
+.ant-select-dropdown .ant-select-item + .ant-select-item {
+  margin-top: 2px;
 }
 
-.ant-dropdown-menu .ant-dropdown-menu-item:focus-visible {
-  background-color: #fff7ed !important;
-  color: #ea580c !important;
-  outline: none !important;
+.ant-select .ant-select-suffix {
+  color: var(--color-text-muted);
+  transition: transform 0.18s ease;
 }
 
-.ant-select-dropdown .ant-select-item {
-  border-radius: 6px !important;
-  padding: 8px 12px !important;
-  font-size: 0.85rem !important;
-  color: #1e293b !important;
-  transition: all 0.12s ease !important;
-}
-
-.ant-select-dropdown
-  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-  background-color: #fff7ed !important;
-  color: #ea580c !important;
-  font-weight: 600 !important;
-}
-
-.ant-select-dropdown
-  .ant-select-item-option-active:not(.ant-select-item-option-selected) {
-  background-color: #f1f5f9 !important;
-}
-
-.ant-select:not(.ant-select-customize-input) .ant-select-selector {
-  border-radius: 8px !important;
-  border: 1px solid #cbd5e1 !important;
-  transition: all 0.2s ease !important;
-}
-
-.ant-select-focused:not(.ant-select-disabled).ant-select:not(
-    .ant-select-customize-input
-  )
-  .ant-select-selector {
-  border-color: #ea580c !important;
-  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15) !important;
+.ant-select.ant-select-open .ant-select-suffix {
+  transform: rotate(180deg);
 }
 
 /* Prevent unwanted mobile tap flash & keep modal/table layout fluid */
@@ -309,7 +253,7 @@ textarea {
   margin: 1rem auto !important;
 }
 
-.ant-modal .ant-modal-content {
+.ant-modal .ant-modal-container {
   border-radius: 16px !important;
   max-height: calc(100dvh - 2.5rem);
   overflow-y: auto;
@@ -322,7 +266,7 @@ textarea {
   inset-inline-end: 1.15rem !important;
   width: 34px !important;
   height: 34px !important;
-  border-radius: 9999px !important;
+  border-radius: 10px !important;
 }
 
 .ant-modal .ant-modal-header {
@@ -370,7 +314,7 @@ textarea {
     padding-inline: 12px;
   }
 
-  .ant-modal .ant-modal-content {
+  .ant-modal .ant-modal-container {
     padding: 1.15rem !important;
   }
 

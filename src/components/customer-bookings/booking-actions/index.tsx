@@ -92,13 +92,13 @@ export function BookingActions({ booking }: BookingActionsProps) {
         secondaryLabel={t('customer.keepBooking')}
       >
         <DialogCopy>{t('customer.cancelBody')}</DialogCopy>
-        <DialogNotice>
-          {actions.advancePaid
-            ? t('customer.cancelRefundPaid', {
-                amount: formatPrice(amountDue(booking)),
-              })
-            : t('customer.cancelRefundUnpaid')}
-        </DialogNotice>
+        {actions.advancePaid && (
+          <DialogNotice>
+            {t('customer.cancelRefundPaid', {
+              amount: formatPrice(amountDue(booking)),
+            })}
+          </DialogNotice>
+        )}
       </FormModal>
 
       <FormModal
@@ -121,7 +121,6 @@ export function BookingActions({ booking }: BookingActionsProps) {
         <Field>
           <FieldLabel>{t('customer.newEventDate')}</FieldLabel>
           <DatePicker
-            size="large"
             value={actions.newDate}
             onChange={actions.setNewDate}
             disabledDate={isDateUnavailable}

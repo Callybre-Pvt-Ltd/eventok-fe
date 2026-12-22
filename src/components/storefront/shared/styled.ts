@@ -1,14 +1,21 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  iconButton,
+  media,
+  primaryButton,
+  secondaryButton,
+  textButton,
+} from '@/theme';
 
-export const Section = styled.section<{ $tint?: boolean; $dark?: boolean }>`
+export const Section = styled.section<{ $tint?: boolean }>`
   width: 100%;
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
-  background: ${({ $tint, $dark }) =>
-    $dark ? '#1c1917' : $tint ? '#f3ece2' : '#faf7f2'};
+  background: ${({ $tint }) =>
+    $tint ? 'var(--color-bg-alt)' : 'var(--color-bg)'};
   color: var(--color-text);
-  transition: background 0.25s ease, color 0.25s ease;
 
   ${media.md} {
     padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem);
@@ -47,10 +54,11 @@ export const Eyebrow = styled.span<{ $onDark?: boolean }>`
 
 export const SectionTitle = styled.h2<{ $onDark?: boolean }>`
   font-family: ${fontFamily.display};
-  font-size: clamp(1.625rem, 3.4vw, 2.25rem);
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
   font-weight: 800;
-  line-height: 1.15;
-  margin-top: 0.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--color-text);
 `;
 
@@ -63,45 +71,11 @@ export const SectionSubtitle = styled.p<{ $onDark?: boolean }>`
 `;
 
 export const PillLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  border-radius: ${radii.full};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    background: var(--color-primary-hover);
-    transform: translateY(-1px);
-  }
+  ${primaryButton}
 `;
 
 export const OutlinePill = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.5rem;
-  border-radius: ${radii.full};
-  background: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-
-  &:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-  }
+  ${secondaryButton}
 `;
 
 export const RailControls = styled.div`
@@ -110,35 +84,7 @@ export const RailControls = styled.div`
 `;
 
 export const RoundButton = styled.button`
-  width: 2.5rem;
-  height: 2.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: ${radii.full};
-  border: 1px solid #fed7aa;
-  background: #ffffff;
-  color: #ea580c;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
-    transform 0.15s ease;
-
-  ${media.belowSm} {
-    width: 2.2rem;
-    height: 2.2rem;
-  }
-
-  &:hover:not(:disabled) {
-    background: #ea580c;
-    border-color: #ea580c;
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  ${iconButton}
 `;
 
 export const Rail = styled.div`
@@ -165,7 +111,7 @@ export const TabRow = styled.div`
   align-items: center;
   gap: 1.5rem;
   overflow-x: auto;
-  border-bottom: 1px solid #e8e1d5;
+  border-bottom: 1px solid var(--color-border);
   margin-bottom: 1.25rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -180,10 +126,11 @@ export const TabItem = styled.button<{ $active: boolean }>`
   padding: 0.625rem 0.125rem;
   border: none;
   border-bottom: 2px solid
-    ${({ $active }) => ($active ? '#ea580c' : 'transparent')};
+    ${({ $active }) => ($active ? 'var(--color-primary)' : 'transparent')};
   border-radius: 0;
   background: transparent;
-  color: ${({ $active }) => ($active ? '#c2410c' : '#57534e')};
+  color: ${({ $active }) =>
+    $active ? 'var(--color-primary-hover)' : 'var(--color-text-secondary)'};
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
   font-weight: ${({ $active }) => ($active ? 700 : 600)};
@@ -192,6 +139,11 @@ export const TabItem = styled.button<{ $active: boolean }>`
   transition: color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    color: ${({ $active }) => ($active ? '#c2410c' : '#1c1917')};
+    color: ${({ $active }) =>
+      $active ? 'var(--color-primary-hover)' : 'var(--color-text)'};
   }
+`;
+
+export const TextLink = styled(Link)`
+  ${textButton}
 `;

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services';
 import type { HeroSlide } from '@/types/catalog';
 
-const ROTATE_MS = 3200;
+const ROTATE_MS = 7000;
 
 export function useHeroCarousel() {
   const { data } = useQuery({
@@ -28,7 +28,10 @@ export function useHeroCarousel() {
   }, []);
 
   useEffect(() => {
-    if (slides.length < 2) return;
+    const prefersStill = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    if (slides.length < 2 || prefersStill) return;
     const id = window.setInterval(() => {
       setIndex(prev => (prev + 1) % slides.length);
     }, ROTATE_MS);

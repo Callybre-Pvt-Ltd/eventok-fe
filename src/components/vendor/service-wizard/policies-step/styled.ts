@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { fontSizes, fontWeight, radii } from '@/theme';
+import { chip, fontSizes, fontWeight } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const PolicySection = styled.div`
@@ -28,32 +28,6 @@ export const PolicyWindowSelector = styled.div`
   margin-top: 0.5rem;
 `;
 
-export const WindowOptionBtn = styled.button<{ $selected: boolean }>`
-  padding: 0.5rem 0.9rem;
-  border-radius: ${radii.sm};
-  border: 1px solid
-    ${({ $selected }) => ($selected ? brandColors.pink500 : brandColors.sand)};
-  background: ${({ $selected }) =>
-    $selected ? brandColors.pink50 : brandColors.white};
-  color: ${({ $selected }) =>
-    $selected ? brandColors.pink600 : brandColors.chocolate};
-  font-size: ${fontSizes.sm};
-  font-weight: ${fontWeight.body};
-  cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease;
-
-  &:hover {
-    border-color: ${brandColors.pink500};
-  }
-
-  [data-theme='dark'] & {
-    border-color: ${({ $selected }) =>
-      $selected ? 'var(--color-primary)' : 'var(--color-border)'};
-    background: ${({ $selected }) =>
-      $selected
-        ? 'var(--color-primary-light)'
-        : 'var(--color-surface-elevated)'};
-    color: ${({ $selected }) =>
-      $selected ? 'var(--color-primary)' : 'var(--color-text)'};
-  }
+export const WindowOptionBtn = styled.button<{ $active: boolean }>`
+  ${chip}
 `;

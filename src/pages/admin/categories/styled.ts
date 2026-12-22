@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { fontSizes } from '@/theme';
 
-export { ToolbarSearch } from '@/components/admin/filter-select/styled';
+export { ToolbarSearch } from '@/components/global/filter-select/styled';
 
 export const CountText = styled.span`
   font-size: ${fontSizes.sm};

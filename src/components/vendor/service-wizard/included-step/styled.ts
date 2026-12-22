@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { fontSizes, fontWeight, media, radii } from '@/theme';
+import { chip, fontSizes, fontWeight, media, radii } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const IncludedBuilderWrap = styled.div`
@@ -32,34 +32,8 @@ export const PresetChipGrid = styled.div`
   gap: 0.45rem;
 `;
 
-export const PresetChip = styled.button<{ $added?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.38rem 0.7rem;
-  border-radius: ${radii.full};
-  border: 1px solid
-    ${({ $added }) => ($added ? brandColors.pink500 : brandColors.gray200)};
-  background: ${({ $added }) =>
-    $added ? brandColors.pink50 : brandColors.white};
-  color: ${({ $added }) => ($added ? brandColors.pink500 : brandColors.ink900)};
-  font-size: ${fontSizes.xs};
-  font-weight: ${fontWeight.body};
-  cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
-
-  &:hover {
-    border-color: ${brandColors.pink500};
-  }
-
-  [data-theme='dark'] & {
-    background: ${({ $added }) =>
-      $added ? 'var(--color-primary-light)' : 'var(--color-surface-elevated)'};
-    border-color: ${({ $added }) =>
-      $added ? 'var(--color-primary)' : 'var(--color-border)'};
-    color: ${({ $added }) =>
-      $added ? 'var(--color-primary)' : 'var(--color-text)'};
-  }
+export const PresetChip = styled.button<{ $active?: boolean }>`
+  ${chip}
 `;
 
 export const AddItemForm = styled.div`

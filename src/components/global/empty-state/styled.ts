@@ -38,3 +38,7 @@ export const EmptyDesc = styled.p<{ $palette: ThemePalette }>`
   max-width: 320px;
   line-height: 1.6;
 `;
+
+export const EmptyActionSlot = styled.div`
+  margin-top: ${spacing.md};
+`;

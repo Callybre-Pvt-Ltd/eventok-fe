@@ -1,91 +1,64 @@
-import {
-  ArrowUpDown,
-  ChevronRight,
-  Search,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
-import { Button } from 'antd';
+import { Badge, Button, Drawer } from 'antd';
+import { ChevronRight, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { EVENT_TYPE_FILTERS, SORT_OPTIONS } from '@/constants/catalog';
-import { ROUTES } from '@/constants/routes';
+import { ChipGroup } from '@/components/global/chip-group';
+import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
+import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
+import { FilterSelect } from '@/components/global/filter-select';
 import { FiltersPanel } from '@/components/storefront/filters-panel';
 import { ProductCard } from '@/components/storefront/product-card';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import type { CatalogSortOption } from '@/types/catalog';
+import { ROUTES } from '@/constants/routes';
 import { useShopPage } from './helper';
 import {
+  ActiveFilterChip,
   ActiveFiltersWrap,
   Breadcrumbs,
-  ChipRemove,
   ClearAllBtn,
   Crumb,
   CrumbCurrent,
-  DesktopResultCount,
-  Empty,
-  EmptyAction,
-  FabCount,
-  FilterChip,
-  FilterPill,
+  DrawerActions,
+  FiltersButton,
   FiltersColumn,
   Grid,
   Layout,
-  MobileBarGroup,
-  MobileFilterBar,
-  MobileFilterBtn,
-  MobileSortIcon,
-  MobileSortSelect,
-  MobileSortWrap,
   Page,
   PageTitle,
-  PillRow,
-  ResultCount,
   Results,
-  ResultsHead,
-  Sheet,
-  SheetApply,
-  SheetBody,
-  SheetClose,
-  SheetFoot,
-  SheetGrip,
-  SheetHead,
-  SheetOverlay,
-  SheetReset,
-  SheetTitle,
-  SheetTitleWrap,
+  ResultsCount,
   ShowMoreRow,
-  ShopSearchBox,
-  ShopSearchClear,
-  ShopSearchIcon,
-  ShopSearchInput,
   SkeletonCard,
-  SortLabel,
-  SortRow,
-  SortSelect,
-  TitleBlock,
-  ToolbarRight,
-  UpdatingBar,
-  UpdatingTrack,
+  TitleRow,
+  Toolbar,
 } from './styled';
 
 export default function ShopPage() {
   const { t } = useTranslation();
   const shop = useShopPage();
-  const isUpdating = shop.isFetching && !shop.isLoading;
+  const filters = (
+    <FiltersPanel
+      minPrice={shop.minPrice}
+      maxPrice={shop.maxPrice}
+      selectedTags={shop.selectedTags}
+      eventType={shop.eventType}
+      onPriceRangeChange={shop.setPriceRange}
+      onTagToggle={shop.toggleTag}
+    />
+  );
 
   return (
     <StoreLayout>
       <Page>
-        <Breadcrumbs aria-label="breadcrumb">
+        <Breadcrumbs aria-label={t('storefront.breadcrumb')}>
           <Crumb to={ROUTES.HOME}>{t('storefront.shopBreadcrumbHome')}</Crumb>
-          <ChevronRight size={14} />
+          <ChevronRight size={14} aria-hidden="true" />
           {shop.category ? (
             <>
               <Crumb to={ROUTES.SHOP}>
                 {t('storefront.shopBreadcrumbShop')}
               </Crumb>
-              <ChevronRight size={14} />
+              <ChevronRight size={14} aria-hidden="true" />
               <CrumbCurrent>{shop.category.name}</CrumbCurrent>
             </>
           ) : (
@@ -93,145 +66,70 @@ export default function ShopPage() {
           )}
         </Breadcrumbs>
 
-        <MobileFilterBar>
-          <MobileBarGroup>
-            <MobileFilterBtn
-              type="button"
-              $active={shop.activeFilterCount > 0}
-              onClick={shop.openFilters}
-            >
-              <SlidersHorizontal size={14} />
-              <span>{t('storefront.shopOpenFilters')}</span>
-              {shop.activeFilterCount > 0 && (
-                <FabCount>{shop.activeFilterCount}</FabCount>
-              )}
-            </MobileFilterBtn>
-
-            <MobileSortWrap>
-              <MobileSortIcon>
-                <ArrowUpDown size={13} />
-              </MobileSortIcon>
-              <MobileSortSelect
-                value={shop.sort}
-                onChange={e =>
-                  shop.setSort(e.target.value as CatalogSortOption)
-                }
-                aria-label={t('storefront.shopSortBy')}
-              >
-                {SORT_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </MobileSortSelect>
-            </MobileSortWrap>
-          </MobileBarGroup>
-
-          <ResultCount>
-            {t('storefront.shopResults', { count: shop.services.length })}
-          </ResultCount>
-        </MobileFilterBar>
+        <TitleRow>
+          <PageTitle>
+            {shop.category?.name ?? t('storefront.navAllServices')}
+          </PageTitle>
+          {!shop.isLoading && !shop.isError && (
+            <ResultsCount aria-live="polite">
+              {t('storefront.shopResults', { count: shop.services.length })}
+            </ResultsCount>
+          )}
+        </TitleRow>
 
         <Layout>
-          <FiltersColumn>
-            <FiltersPanel
-              minPrice={shop.minPrice}
-              maxPrice={shop.maxPrice}
-              selectedTags={shop.selectedTags}
-              eventType={shop.eventType}
-              sort={shop.sort}
-              hasPhotosOnly={shop.hasPhotosOnly}
-              hasInclusionsOnly={shop.hasInclusionsOnly}
-              hasPolicyOnly={shop.hasPolicyOnly}
-              activeFilterCount={shop.activeFilterCount}
-              onPriceRangeChange={shop.setPriceRange}
-              onTagToggle={shop.toggleTag}
-              onTogglePref={shop.togglePref}
-              onReset={shop.reset}
-            />
+          <FiltersColumn aria-label={t('storefront.shopFilters')}>
+            {filters}
           </FiltersColumn>
 
           <Results>
-            <PillRow>
-              {EVENT_TYPE_FILTERS.map(filter => (
-                <FilterPill
-                  key={filter.value}
-                  type="button"
-                  $active={shop.eventType === filter.value}
-                  onClick={() => shop.setEventType(filter.value)}
-                >
-                  {filter.label}
-                </FilterPill>
-              ))}
-            </PillRow>
-
-            <ResultsHead>
-              <TitleBlock>
-                <PageTitle>
-                  {shop.category?.name ?? t('storefront.shopBreadcrumbShop')}
-                </PageTitle>
-                <DesktopResultCount>
-                  {t('storefront.shopResults', { count: shop.services.length })}
-                </DesktopResultCount>
-              </TitleBlock>
-
-              <ToolbarRight>
-                <ShopSearchBox>
-                  <ShopSearchIcon>
-                    <Search size={14} />
-                  </ShopSearchIcon>
-                  <ShopSearchInput
-                    type="search"
-                    value={shop.search}
-                    onChange={e => shop.setSearch(e.target.value)}
-                    placeholder={t('storefront.shopSearchPlaceholder')}
-                    aria-label={t('storefront.shopSearchPlaceholder')}
-                  />
-                  {shop.search && (
-                    <ShopSearchClear
-                      type="button"
-                      onClick={() => shop.setSearch('')}
-                      aria-label={t('common.clear', 'Clear search')}
-                    >
-                      <X size={12} />
-                    </ShopSearchClear>
-                  )}
-                </ShopSearchBox>
-
-                <SortRow>
-                  <SortLabel htmlFor="shop-sort-select">
-                    {t('storefront.shopSortBy')}
-                  </SortLabel>
-                  <SortSelect
-                    id="shop-sort-select"
-                    value={shop.sort}
-                    onChange={e =>
-                      shop.setSort(e.target.value as CatalogSortOption)
-                    }
+            <Toolbar>
+              <CustomAntdSearchInput
+                value={shop.search}
+                onChange={shop.setSearch}
+                placeholder={t('storefront.shopSearchPlaceholder')}
+              />
+              <FiltersButton>
+                <Badge count={shop.panelFilterCount} size="small">
+                  <Button
+                    icon={<SlidersHorizontal size={16} />}
+                    onClick={shop.openFilters}
                   >
-                    {SORT_OPTIONS.map(opt => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </SortSelect>
-                </SortRow>
-              </ToolbarRight>
-            </ResultsHead>
+                    {t('storefront.shopOpenFilters')}
+                  </Button>
+                </Badge>
+              </FiltersButton>
+              <FilterSelect
+                label={t('storefront.shopSortBy')}
+                prefix={t('storefront.shopSortPrefix')}
+                value={shop.sort}
+                onChange={shop.setSort}
+                options={shop.sortOptions}
+              />
+            </Toolbar>
+
+            <ChipGroup
+              label={t('storefront.shopEventType')}
+              options={shop.eventTypeOptions}
+              value={shop.eventType}
+              onChange={shop.setEventType}
+            />
 
             {shop.activeFilters.length > 0 && (
               <ActiveFiltersWrap>
                 {shop.activeFilters.map(chip => (
-                  <FilterChip
+                  <ActiveFilterChip
                     key={chip.key}
                     type="button"
+                    $active
                     onClick={chip.onRemove}
+                    aria-label={t('storefront.shopRemoveFilter', {
+                      name: chip.label,
+                    })}
                   >
-                    <span>{chip.label}</span>
-                    <ChipRemove aria-hidden>
-                      <X size={12} />
-                    </ChipRemove>
-                  </FilterChip>
+                    {chip.label}
+                    <X size={14} aria-hidden="true" />
+                  </ActiveFilterChip>
                 ))}
                 <ClearAllBtn type="button" onClick={shop.reset}>
                   {t('storefront.shopReset')}
@@ -239,13 +137,9 @@ export default function ShopPage() {
               </ActiveFiltersWrap>
             )}
 
-            <UpdatingTrack $active={isUpdating} aria-hidden>
-              <UpdatingBar $active={isUpdating} />
-            </UpdatingTrack>
-
             {shop.isLoading ? (
-              <Grid>
-                {Array.from({ length: 8 }, (_, index) => (
+              <Grid aria-busy="true">
+                {Array.from({ length: 6 }, (_, index) => (
                   <SkeletonCard key={index} />
                 ))}
               </Grid>
@@ -255,15 +149,19 @@ export default function ShopPage() {
                 onRetry={shop.retry}
               />
             ) : shop.services.length === 0 ? (
-              <Empty>
-                {t('storefront.shopEmpty')}
-                <EmptyAction type="button" onClick={shop.reset}>
-                  {t('storefront.shopEmptyAction')}
-                </EmptyAction>
-              </Empty>
+              <EmptyState
+                icon={SearchX}
+                title={t('storefront.shopEmptyTitle')}
+                description={t('storefront.shopEmpty')}
+                action={
+                  <Button type="primary" onClick={shop.reset}>
+                    {t('storefront.shopEmptyAction')}
+                  </Button>
+                }
+              />
             ) : (
               <>
-                <Grid $updating={isUpdating}>
+                <Grid $updating={shop.isUpdating}>
                   {shop.visibleServices.map(service => (
                     <ProductCard key={service.id} service={service} />
                   ))}
@@ -280,59 +178,25 @@ export default function ShopPage() {
           </Results>
         </Layout>
 
-        <SheetOverlay
-          $open={shop.filtersOpen}
-          onClick={shop.closeFilters}
-          aria-hidden
-        />
-        <Sheet $open={shop.filtersOpen} aria-hidden={!shop.filtersOpen}>
-          <SheetGrip />
-          <SheetHead>
-            <SheetTitleWrap>
-              <SheetTitle>{t('storefront.shopFiltersAndSort')}</SheetTitle>
-              {shop.activeFilterCount > 0 && (
-                <FabCount>{shop.activeFilterCount}</FabCount>
-              )}
-            </SheetTitleWrap>
-            <SheetClose
-              type="button"
-              onClick={shop.closeFilters}
-              aria-label={t('common.close')}
-            >
-              <X size={18} />
-            </SheetClose>
-          </SheetHead>
-          <SheetBody>
-            <FiltersPanel
-              inSheet
-              minPrice={shop.minPrice}
-              maxPrice={shop.maxPrice}
-              selectedTags={shop.selectedTags}
-              eventType={shop.eventType}
-              sort={shop.sort}
-              hasPhotosOnly={shop.hasPhotosOnly}
-              hasInclusionsOnly={shop.hasInclusionsOnly}
-              hasPolicyOnly={shop.hasPolicyOnly}
-              activeFilterCount={shop.activeFilterCount}
-              onPriceRangeChange={shop.setPriceRange}
-              onTagToggle={shop.toggleTag}
-              onEventTypeChange={shop.setEventType}
-              onSortChange={shop.setSort}
-              onTogglePref={shop.togglePref}
-              onReset={shop.reset}
-            />
-          </SheetBody>
-          <SheetFoot>
-            <SheetReset type="button" onClick={shop.reset}>
-              {t('storefront.shopReset')}
-            </SheetReset>
-            <SheetApply type="button" onClick={shop.closeFilters}>
-              {t('storefront.shopShowResults', {
-                count: shop.services.length,
-              })}
-            </SheetApply>
-          </SheetFoot>
-        </Sheet>
+        <Drawer
+          title={t('storefront.shopFilters')}
+          placement="bottom"
+          size="80dvh"
+          open={shop.filtersOpen}
+          onClose={shop.closeFilters}
+          footer={
+            <DrawerActions>
+              <Button onClick={shop.reset}>{t('storefront.shopReset')}</Button>
+              <Button type="primary" onClick={shop.closeFilters}>
+                {t('storefront.shopShowResults', {
+                  count: shop.services.length,
+                })}
+              </Button>
+            </DrawerActions>
+          }
+        >
+          {filters}
+        </Drawer>
       </Page>
     </StoreLayout>
   );

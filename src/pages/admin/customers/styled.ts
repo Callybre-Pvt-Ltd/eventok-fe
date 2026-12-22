@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-export { ToolbarSearch } from '@/components/admin/filter-select/styled';
+export { ToolbarSearch } from '@/components/global/filter-select/styled';
 
 export const RowActions = styled.div`
   display: flex;

@@ -3,7 +3,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { FileText, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AdminDataTable } from '@/components/admin/data-table';
-import { FilterSelect } from '@/components/admin/filter-select';
+import { FilterSelect } from '@/components/global/filter-select';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { VendorReview } from '@/components/admin/vendor-review';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';

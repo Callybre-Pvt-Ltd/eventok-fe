@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { ENV } from '@/config/env';
 import type { Booking } from '@/types';
 import {
   BOOKING_STATUS_COLOR,
@@ -33,6 +34,8 @@ export function describeBookingDetails(booking: Booking) {
     payment: vendorPaymentBadge(booking.paymentStatus),
     statusKey: vendorStatusLabelKey(booking.status),
     statusColor: BOOKING_STATUS_COLOR[booking.status] ?? 'default',
+    isClosed: booking.status === 'rejected' || booking.status === 'cancelled',
+    showPayment: ENV.paymentsEnabled || paid > 0 || refunded,
     total,
     advance: Number(booking.advanceAmount) || 0,
     paid,

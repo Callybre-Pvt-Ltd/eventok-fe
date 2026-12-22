@@ -2,10 +2,11 @@ import type { Booking } from '@/types';
 
 export interface VendorBookingActionHandlers {
   pendingId: string | null;
-  pendingKind: 'accept' | 'start' | 'reject' | null;
+  pendingKind: 'accept' | 'start' | 'reject' | 'cancel' | null;
   accept: (booking: Booking) => void;
   start: (booking: Booking) => void;
   reject: (booking: Booking) => void;
+  cancel: (booking: Booking) => void;
 }
 
 export function describeActions(
@@ -17,6 +18,7 @@ export function describeActions(
   return {
     canDecide: booking.status === 'pending_vendor_acceptance',
     canStart: booking.status === 'confirmed',
+    canCancel: booking.status === 'confirmed',
     busyKind,
     disabled: Boolean(handlers.pendingId),
   };

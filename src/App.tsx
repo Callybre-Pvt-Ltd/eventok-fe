@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider, theme as antTheme } from 'antd';
+import { ChevronDown } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { AuthProvider } from '@/hooks/auth/use-auth';
 import { useQueryCacheReset } from '@/hooks/auth/use-query-cache-reset';
@@ -30,6 +31,7 @@ function ThemedApp() {
 
   return (
     <ConfigProvider
+      select={{ suffixIcon: <ChevronDown size={16} aria-hidden="true" /> }}
       theme={{
         algorithm: antTheme.defaultAlgorithm,
         token: {
@@ -37,7 +39,10 @@ function ThemedApp() {
           colorLink: palette.primary,
           colorInfo: palette.primary,
           fontFamily: fontFamily.body,
-          borderRadius: 12,
+          borderRadius: 10,
+          controlHeight: 42,
+          controlHeightLG: 48,
+          controlHeightSM: 34,
           colorBgContainer: palette.surface,
           colorBgLayout: palette.backgroundAlt,
           colorText: palette.text,
@@ -55,20 +60,23 @@ function ThemedApp() {
             defaultShadow: 'none',
             dangerShadow: 'none',
             borderRadius: 10,
-            borderRadiusLG: 12,
+            borderRadiusLG: 10,
             borderRadiusSM: 8,
-            fontWeight: 700,
-            controlHeight: 42,
-            controlHeightLG: 46,
-            controlHeightSM: 36,
-            paddingInline: 20,
-            paddingInlineLG: 26,
-            paddingInlineSM: 14,
+            fontWeight: 600,
+            contentFontSizeLG: 15,
+            colorPrimaryHover: palette.primaryDark,
+            defaultHoverBorderColor: palette.textMuted,
+            defaultHoverColor: palette.text,
+            defaultHoverBg: palette.background,
+            paddingInline: 18,
+            paddingInlineLG: 24,
+            paddingInlineSM: 12,
           },
           Table: {
-            headerBg: palette.primaryLight,
-            headerColor: mode === 'dark' ? '#FFFFFF' : palette.primaryDark,
-            rowHoverBg: palette.backgroundTint,
+            headerBg: palette.background,
+            headerColor: palette.textSecondary,
+            headerSplitColor: 'transparent',
+            rowHoverBg: palette.background,
             borderColor: palette.border,
             colorBgContainer: palette.surface,
           },
@@ -88,7 +96,7 @@ function ThemedApp() {
             defaultColor: mode === 'dark' ? '#FDBA74' : palette.primaryDark,
           },
           Modal: {
-            borderRadiusLG: 20,
+            borderRadiusLG: 16,
             contentBg: palette.surface,
             headerBg: palette.surface,
             titleFontSize: 20,
@@ -101,7 +109,7 @@ function ThemedApp() {
             paddingBlock: 9,
             controlHeight: 42,
             activeBorderColor: palette.primary,
-            hoverBorderColor: palette.primary,
+            hoverBorderColor: palette.textMuted,
             colorBgContainer: palette.surface,
             colorText: palette.text,
             colorBorder: palette.border,
@@ -122,7 +130,7 @@ function ThemedApp() {
             colorTextPlaceholder: palette.textMuted,
             colorBorder: palette.border,
             activeBorderColor: palette.primary,
-            hoverBorderColor: palette.primary,
+            hoverBorderColor: palette.textMuted,
             cellActiveWithRangeBg: palette.primaryLight,
             cellHoverWithRangeBg: palette.backgroundTint,
           },
@@ -132,12 +140,20 @@ function ThemedApp() {
             colorBgContainer: palette.surface,
             colorText: palette.text,
             colorBorder: palette.border,
+            hoverBorderColor: palette.textMuted,
+            activeBorderColor: palette.primary,
+            optionHeight: 38,
+            optionPadding: '8px 12px',
             optionSelectedBg: palette.primaryLight,
-            optionActiveBg: palette.backgroundTint,
+            optionSelectedColor: palette.primaryDark,
+            optionSelectedFontWeight: 600,
+            optionActiveBg: palette.background,
           },
           Dropdown: {
             colorBgElevated: palette.surface,
             colorText: palette.text,
+            controlItemBgHover: palette.background,
+            paddingBlock: 8,
           },
           Popover: {
             colorBgElevated: palette.surface,

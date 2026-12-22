@@ -13,6 +13,8 @@ import { servicesPage } from './locales/en/services';
 import { storefront } from './locales/en/storefront';
 import { notifications } from './locales/en/notifications';
 import { onboarding } from './locales/en/onboarding';
+import { planner } from './locales/en/planner';
+import { seo } from './locales/en/seo';
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -30,6 +32,8 @@ i18n.use(initReactI18next).init({
         servicesPage,
         storefront,
         onboarding,
+        planner,
+        seo,
         notifications,
       },
     },

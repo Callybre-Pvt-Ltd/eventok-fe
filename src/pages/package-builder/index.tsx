@@ -106,7 +106,7 @@ export default function PackageBuilderPage() {
               </ReviewRow>
             ))}
             <ReviewRow>
-              <span>{t('storefront.cartSubtotal')}</span>
+              <span>{t('storefront.cartTotal')}</span>
               <span>{formatPrice(builder.total)}</span>
             </ReviewRow>
             <ReviewRow>

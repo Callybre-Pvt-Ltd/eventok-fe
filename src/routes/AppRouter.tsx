@@ -4,6 +4,7 @@ import { ROUTES } from '@/constants/routes';
 import { PortalLayout } from '@/components/global/portal-layout';
 import { StoreOutlet } from '@/components/storefront/store-outlet';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { RouteSeo } from '@/routes/RouteSeo';
 import { ScrollToTop } from '@/routes/ScrollToTop';
 import { LoadingState } from '@/components/global/loading-state';
 import HomePage from '@/pages/home';
@@ -20,6 +21,7 @@ const CheckoutPage = lazy(() => import('@/pages/checkout'));
 const WishlistPage = lazy(() => import('@/pages/wishlist'));
 const AboutPage = lazy(() => import('@/pages/about'));
 const ContactPage = lazy(() => import('@/pages/contact'));
+const NotFoundPage = lazy(() => import('@/pages/not-found'));
 const LoginPage = lazy(() => import('@/pages/login'));
 const RegisterPage = lazy(() => import('@/pages/register'));
 const ForgotPasswordPage = lazy(() => import('@/pages/forgot-password'));
@@ -58,6 +60,7 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteSeo />
       {/* Storefront entry pages load eagerly; everything else is split per route. */}
       <Suspense fallback={<LoadingState />}>
         <Routes>
@@ -231,7 +234,7 @@ export function AppRouter() {
             <Route path="analytics" element={<AdminAnalyticsPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

@@ -16,14 +16,7 @@ import {
 } from '@/components/storefront/shared/styled';
 import { useServiceRail } from './helper';
 import {
-  BottomCtaRow,
-  BottomOutlineLink,
   CardSlot,
-  ExploreCardPill,
-  ExploreCardSub,
-  ExploreCardTitle,
-  ExploreCircle,
-  ExploreMoreCard,
   ExploreTextLink,
   HeadActions,
   HeadTitle,
@@ -53,7 +46,8 @@ export function ServiceRail() {
 
           <HeadActions>
             <ExploreTextLink to={exploreHref}>
-              Explore More <ArrowRight size={15} />
+              {t('storefront.viewAll')}
+              <ArrowRight size={15} aria-hidden="true" />
             </ExploreTextLink>
             <RailControls>
               <RoundButton
@@ -106,27 +100,9 @@ export function ServiceRail() {
                   <ProductCard service={service} />
                 </CardSlot>
               ))}
-              <ExploreMoreCard to={exploreHref}>
-                <ExploreCircle>
-                  <ArrowRight size={20} />
-                </ExploreCircle>
-                <ExploreCardTitle>Explore More</ExploreCardTitle>
-                <ExploreCardSub>
-                  All curated setups &amp; celebration decorations
-                </ExploreCardSub>
-                <ExploreCardPill>
-                  {t('storefront.viewAll')} <ArrowRight size={13} />
-                </ExploreCardPill>
-              </ExploreMoreCard>
             </>
           )}
         </Rail>
-
-        <BottomCtaRow>
-          <BottomOutlineLink to={exploreHref}>
-            Explore More {activeHeading} <ArrowRight size={15} />
-          </BottomOutlineLink>
-        </BottomCtaRow>
       </SectionInner>
     </Section>
   );

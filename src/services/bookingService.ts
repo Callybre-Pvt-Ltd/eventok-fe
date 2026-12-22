@@ -660,6 +660,19 @@ export const bookingService = {
     });
   },
 
+  async vendorCancel(
+    bookingId: string,
+    reason: string,
+  ): Promise<ServiceResponse<Booking>> {
+    return wrap(async () => {
+      const booking = await apiRequest<ApiBooking>(
+        `/bookings/${bookingId}/vendor-cancel`,
+        { method: 'POST', body: { reason } },
+      );
+      return mapApiBooking(booking);
+    });
+  },
+
   async getContact(bookingId: string): Promise<
     ServiceResponse<{
       name: string;

@@ -2,7 +2,7 @@ import { Button, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { AdminDataTable } from '@/components/admin/data-table';
-import { FilterSelect } from '@/components/admin/filter-select';
+import { FilterSelect } from '@/components/global/filter-select';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { RefundModal } from '@/components/admin/refund-modal';
 import {

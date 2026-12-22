@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { ENV } from '@/config/env';
 import type { Booking } from '@/types';
 import {
   BOOKING_STATUS_COLOR,
@@ -13,7 +14,10 @@ export function describeRow(booking: Booking) {
     address: bookingAddress(booking).primaryLine,
     eventDate: dayjs(booking.eventDate).format('DD MMM YYYY'),
     bookedOn: dayjs(booking.createdAt).format('DD MMM'),
-    payment: vendorPaymentBadge(booking.paymentStatus),
+    payment:
+      ENV.paymentsEnabled || booking.paymentStatus
+        ? vendorPaymentBadge(booking.paymentStatus)
+        : null,
     statusKey: vendorStatusLabelKey(booking.status),
     statusColor: BOOKING_STATUS_COLOR[booking.status] ?? 'default',
   };

@@ -124,9 +124,11 @@ export function VendorBookingList({
             <StrongText>
               {formatPrice(Number(booking.totalAmount) || 0)}
             </StrongText>
-            <TagsGroup>
-              <Tag color={payment.color}>{t(payment.labelKey)}</Tag>
-            </TagsGroup>
+            {payment && (
+              <TagsGroup>
+                <Tag color={payment.color}>{t(payment.labelKey)}</Tag>
+              </TagsGroup>
+            )}
           </CellStack>
         );
       },
@@ -201,7 +203,11 @@ export function VendorBookingList({
                   <StrongText>
                     {formatPrice(Number(booking.totalAmount) || 0)}
                   </StrongText>
-                  <Tag color={row.payment.color}>{t(row.payment.labelKey)}</Tag>
+                  {row.payment && (
+                    <Tag color={row.payment.color}>
+                      {t(row.payment.labelKey)}
+                    </Tag>
+                  )}
                 </TagsGroup>
               </CellStack>
               <MobileCardActions>

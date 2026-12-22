@@ -1,11 +1,8 @@
 import dayjs from 'dayjs';
 import { Button, Input, Skeleton, Tag } from 'antd';
 import {
-  CalendarClock,
   CheckCircle2,
-  CreditCard,
   MapPin,
-  MessageSquare,
   Plus,
   ShieldCheck,
   Store,
@@ -30,7 +27,6 @@ import {
   ProfileSub,
   ProfileTitle,
   ProfileWrap,
-  QuickActionsRow,
   SaveWrap,
   SectionHeader,
   SectionTitle,
@@ -165,39 +161,6 @@ export default function CustomerProfilePage() {
         )}
 
         <SmallNote>{t('customer.addressSnapshotNote')}</SmallNote>
-      </ProfileSection>
-
-      <ProfileSection>
-        <SectionHeader>
-          <SectionTitleRow>
-            <CalendarClock size={18} aria-hidden="true" />
-            <SectionTitle>{t('customer.bookingHistory')}</SectionTitle>
-          </SectionTitleRow>
-        </SectionHeader>
-
-        <QuickActionsRow>
-          <Button
-            type="default"
-            icon={<CalendarClock size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_BOOKINGS)}
-          >
-            {t('customer.bookingHistory')}
-          </Button>
-          <Button
-            type="default"
-            icon={<CreditCard size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_PAYMENTS)}
-          >
-            {t('customer.paymentHistory')}
-          </Button>
-          <Button
-            type="default"
-            icon={<MessageSquare size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_CHAT)}
-          >
-            {t('customer.chatWithAdmin')}
-          </Button>
-        </QuickActionsRow>
       </ProfileSection>
 
       <ProfileSection>

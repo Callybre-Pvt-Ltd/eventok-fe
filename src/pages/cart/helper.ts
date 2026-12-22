@@ -1,21 +1,24 @@
-import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useBookingGate } from '@/hooks/storefront/use-booking-gate';
 import { useCartLines } from '@/hooks/storefront/use-cart-lines';
 import { catalogService } from '@/services';
+import { addonsSubtotal } from '@/utils/storefront/pricing';
+
+const RECOMMENDATION_LIMIT = 4;
 
 export function useCartPage() {
-  const { lines, totals, basket } = useCartLines();
-  const [coupon, setCoupon] = useState('');
+  const { lines, totals, basket, isLoading, isError, retry } = useCartLines();
+  const goToCheckout = useBookingGate();
   const serviceIds = lines.map(line => line.service.id);
   const firstCategorySlug = lines[0]?.service.categorySlug;
 
-  const { data: rawRecommendations } = useQuery({
+  const { data: recommendations } = useQuery({
     queryKey: ['storefront', 'cart-recommendations', serviceIds],
     queryFn: async () =>
       (
         await catalogService.getBatchRecommendations(
           serviceIds,
-          8,
+          RECOMMENDATION_LIMIT,
           firstCategorySlug,
         )
       ).data ?? [],
@@ -23,9 +26,20 @@ export function useCartPage() {
     placeholderData: keepPreviousData,
   });
 
-  const recommendations = (rawRecommendations ?? []).filter(
-    rec => !basket.cart.some(line => line.serviceSlug === rec.service.slug),
-  );
-
-  return { lines, totals, basket, coupon, setCoupon, recommendations };
+  return {
+    lines: lines.map(line => ({
+      ...line,
+      image: line.customization?.previewUrl || line.service.images[0],
+      total: line.service.price + addonsSubtotal(line.addons),
+    })),
+    totals,
+    isLoading,
+    isError,
+    retry,
+    remove: basket.removeFromCart,
+    checkout: () => goToCheckout(),
+    recommendations: (recommendations ?? []).filter(
+      item => !basket.cart.some(line => line.serviceSlug === item.service.slug),
+    ),
+  };
 }

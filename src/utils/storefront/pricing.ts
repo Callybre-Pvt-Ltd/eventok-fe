@@ -20,31 +20,19 @@ export function addonsSubtotal(addons?: CartAddonSelection[]): number {
   return addons.reduce((sum, a) => sum + a.unitPrice * a.quantity, 0);
 }
 
+const BOOKING_AMOUNT_SHARE = 0.2;
+
+/** What the customer pays to hold the date once online payment is on. */
+export const bookingAmount = (total: number): number =>
+  Math.round(total * BOOKING_AMOUNT_SHARE);
+
 export function cartTotals(
-  lines: {
-    service: CatalogService;
-    quantity: number;
-    addons?: CartAddonSelection[];
-  }[],
-): {
-  subtotal: number;
-  dueNow: number;
-  dueLater: number;
-  savings: number;
-} {
-  const subtotal = lines.reduce(
-    (sum, line) =>
-      sum + line.service.price * line.quantity + addonsSubtotal(line.addons),
-    0,
+  lines: { service: CatalogService; addons?: CartAddonSelection[] }[],
+): { subtotal: number; dueNow: number; dueLater: number } {
+  const totals = lines.map(
+    line => line.service.price + addonsSubtotal(line.addons),
   );
-  const dueNow = lines.reduce((sum, line) => {
-    const lineTotal =
-      line.service.price * line.quantity + addonsSubtotal(line.addons);
-    return sum + Math.round(lineTotal * 0.2);
-  }, 0);
-  const savings = lines.reduce(
-    (sum, line) => sum + savedAmount(line.service) * line.quantity,
-    0,
-  );
-  return { subtotal, dueNow, dueLater: subtotal - dueNow, savings };
+  const subtotal = totals.reduce((sum, total) => sum + total, 0);
+  const dueNow = totals.reduce((sum, total) => sum + bookingAmount(total), 0);
+  return { subtotal, dueNow, dueLater: subtotal - dueNow };
 }

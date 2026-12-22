@@ -1,7 +1,14 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { brandColors } from '@/theme/brand';
-import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  primaryButton,
+  radii,
+  shadows,
+} from '@/theme';
 
 export const Page = styled.div`
   max-width: 1360px;
@@ -256,27 +263,8 @@ export const SavingsTag = styled.span`
 `;
 
 export const BookButton = styled.button`
-  margin-top: 0.5rem;
-  min-height: 46px;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: ${radii.md};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: ${fontSizes.md};
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: opacity 0.15s ease;
-
-  &:hover {
-    opacity: 0.92;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  ${primaryButton}
+  min-height: 48px;
 `;
 
 export const Note = styled.p`

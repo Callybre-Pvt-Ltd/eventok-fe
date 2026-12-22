@@ -41,11 +41,14 @@ export const customer = {
   bookingStatusCompletedNote: 'This event is done. Thanks for booking with us.',
   bookingStatusRejected: 'Declined',
   bookingStatusRejectedNote:
-    'The vendor could not take this date. Any advance you paid is refunded.',
+    'The vendor could not take this date. You can book another vendor for it.',
   bookingStatusCancelled: 'Cancelled',
   bookingStatusDisputed: 'Disputed',
   bookingStatusDisputedNote: 'The EventOK team is looking into this booking.',
   bookingStatusCancelledNote: 'This booking was cancelled.',
+  bookingStatusVendorCancelled: 'Cancelled by vendor',
+  bookingStatusVendorCancelledNote:
+    'The vendor had to cancel. You can book another vendor for your date.',
   bookingVendor: 'Your vendor',
   bookingVendorPending: 'Vendor details are on their way.',
   bookingVendorNoPhone: 'The vendor has not added a phone number yet.',
@@ -167,8 +170,6 @@ export const customer = {
   cancelBody: 'The vendor is told straight away. You cannot undo this.',
   cancelRefundPaid:
     'You paid {{amount}}. Cancelling does not refund it automatically. Refunds are handled by the EventOK team.',
-  cancelRefundUnpaid:
-    'We have no payment on this booking, so there is nothing to refund. Refunds are always handled by the EventOK team.',
   cancelConfirm: 'Yes, cancel booking',
   cancelSuccess: 'Booking cancelled.',
   keepBooking: 'Keep booking',

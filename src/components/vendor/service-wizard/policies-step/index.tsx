@@ -45,7 +45,7 @@ export function PoliciesStep({ wizard }: { wizard: ServiceWizard }) {
                 key={option}
                 type="button"
                 aria-pressed={values.cancelWindow === option}
-                $selected={values.cancelWindow === option}
+                $active={values.cancelWindow === option}
                 onClick={() => update({ cancelWindow: option })}
               >
                 {t('vendor.wizard_windowOption', { window: option })}

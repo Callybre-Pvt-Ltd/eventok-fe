@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { brandColors } from '@/theme/brand';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import { fontFamily, fontSizes, media, primaryButton } from '@/theme';
 
 export const Page = styled.div`
   max-width: 1360px;
@@ -61,16 +61,5 @@ export const Empty = styled.div`
 `;
 
 export const EmptyLink = styled(Link)`
-  padding: 0.625rem 1.5rem;
-  border-radius: ${radii.md};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: ${fontSizes.sm};
-  font-weight: 700;
-  text-decoration: none;
-  transition: opacity 0.15s ease;
-
-  &:hover {
-    opacity: 0.92;
-  }
+  ${primaryButton}
 `;

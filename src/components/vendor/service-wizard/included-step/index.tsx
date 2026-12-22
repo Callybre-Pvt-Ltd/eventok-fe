@@ -40,7 +40,7 @@ export function IncludedStep({ wizard }: { wizard: ServiceWizard }) {
                   key={preset.name}
                   type="button"
                   aria-pressed={added}
-                  $added={added}
+                  $active={added}
                   onClick={() => list.togglePreset(preset)}
                 >
                   {added ? '✓' : '+'} {preset.name} ({preset.quantity})

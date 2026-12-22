@@ -4,11 +4,30 @@ import type { BookingTone } from '@/utils/booking-status';
 
 export * from '@/components/ui/portal-primitives/styled';
 
-const TONE_COLORS: Record<BookingTone, { fg: string; bg: string }> = {
-  pending: { fg: brandColors.warning500, bg: brandColors.gray100 },
-  positive: { fg: brandColors.success500, bg: brandColors.success50 },
-  active: { fg: brandColors.info500, bg: brandColors.info50 },
-  negative: { fg: brandColors.danger500, bg: brandColors.gray100 },
+const TONE_COLORS: Record<
+  BookingTone,
+  { fg: string; bg: string; onDark: string }
+> = {
+  pending: {
+    fg: brandColors.warning700,
+    bg: brandColors.warning50,
+    onDark: brandColors.warning500,
+  },
+  positive: {
+    fg: brandColors.success700,
+    bg: brandColors.success50,
+    onDark: brandColors.success500,
+  },
+  active: {
+    fg: brandColors.teal900,
+    bg: brandColors.info50,
+    onDark: brandColors.info500,
+  },
+  negative: {
+    fg: brandColors.danger700,
+    bg: brandColors.danger50,
+    onDark: brandColors.danger500,
+  },
 };
 
 export const BookingHead = styled.div`
@@ -33,9 +52,10 @@ export const StatusBadge = styled.span<{ $tone: BookingTone }>`
   background: ${({ $tone }) => TONE_COLORS[$tone].bg};
 
   [data-theme='dark'] & {
+    color: ${({ $tone }) => TONE_COLORS[$tone].onDark};
     background: color-mix(
       in srgb,
-      ${({ $tone }) => TONE_COLORS[$tone].fg} 20%,
+      ${({ $tone }) => TONE_COLORS[$tone].onDark} 20%,
       transparent
     );
   }

@@ -1,24 +1,32 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { catalogService } from '@/services';
 
-export type PackageSort =
-  | 'recommended'
-  | 'price_asc'
-  | 'price_desc'
-  | 'savings';
+type PackageSort = 'recommended' | 'price_asc' | 'price_desc' | 'savings';
 
-export const PACKAGE_BUDGET_LIMITS = [
-  { id: 'all', label: 'Any budget', max: Number.POSITIVE_INFINITY },
-  { id: '25k', label: 'Under ₹25,000', max: 25000 },
-  { id: '50k', label: 'Under ₹50,000', max: 50000 },
-  { id: '1l', label: 'Under ₹1,00,000', max: 100000 },
-] as const;
+const BUDGET_LIMITS = [
+  { id: 'all', labelKey: 'storefront.budgetAny', max: Infinity },
+  { id: '25k', labelKey: 'storefront.budgetUnder25k', max: 25_000 },
+  { id: '50k', labelKey: 'storefront.budgetUnder50k', max: 50_000 },
+  { id: '1l', labelKey: 'storefront.budgetUnder1l', max: 100_000 },
+];
+
+const SORTS: { value: PackageSort; labelKey: string }[] = [
+  { value: 'recommended', labelKey: 'storefront.sortRecommended' },
+  { value: 'price_asc', labelKey: 'storefront.sortPriceAsc' },
+  { value: 'price_desc', labelKey: 'storefront.sortPriceDesc' },
+  { value: 'savings', labelKey: 'storefront.sortSavings' },
+];
+
+/** Enough to tell packages apart; the package page lists everything. */
+const SHOWN_SERVICES = 4;
 
 export function usePackagesShowcase() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [provider, setProvider] = useState('all');
-  const [budgetId, setBudgetId] = useState<string>('all');
+  const [budgetId, setBudgetId] = useState('all');
   const [sort, setSort] = useState<PackageSort>('recommended');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -42,8 +50,7 @@ export function usePackagesShowcase() {
   const filteredPackages = useMemo(() => {
     const term = query.trim().toLowerCase();
     const maxBudget =
-      PACKAGE_BUDGET_LIMITS.find(b => b.id === budgetId)?.max ??
-      Number.POSITIVE_INFINITY;
+      BUDGET_LIMITS.find(limit => limit.id === budgetId)?.max ?? Infinity;
 
     const list = allPackages.filter(pkg => {
       if (provider !== 'all' && pkg.vendorName.trim() !== provider) {
@@ -70,12 +77,6 @@ export function usePackagesShowcase() {
     return list;
   }, [allPackages, budgetId, provider, query, sort]);
 
-  const hasFilters =
-    Boolean(query.trim()) ||
-    provider !== 'all' ||
-    budgetId !== 'all' ||
-    sort !== 'recommended';
-
   const reset = () => {
     setQuery('');
     setProvider('all');
@@ -84,21 +85,35 @@ export function usePackagesShowcase() {
   };
 
   return {
-    packages: allPackages,
     isLoading,
-    isError,
+    isError: isError && !data,
+    isEmpty: allPackages.length === 0,
     retry: () => void refetch(),
-    filteredPackages,
-    providers,
+    packages: filteredPackages.map(pkg => ({
+      ...pkg,
+      shownTitles: pkg.serviceTitles.slice(0, SHOWN_SERVICES),
+      hiddenCount: Math.max(0, pkg.serviceTitles.length - SHOWN_SERVICES),
+    })),
     query,
     setQuery,
     provider,
     setProvider,
+    providerOptions: [
+      { value: 'all', label: t('storefront.packagesAnyVendor') },
+      ...providers.map(name => ({ value: name, label: name })),
+    ],
     budgetId,
     setBudgetId,
+    budgetOptions: BUDGET_LIMITS.map(limit => ({
+      value: limit.id,
+      label: t(limit.labelKey),
+    })),
     sort,
     setSort,
-    hasFilters,
+    sortOptions: SORTS.map(option => ({
+      value: option.value,
+      label: t(option.labelKey),
+    })),
     reset,
   };
 }

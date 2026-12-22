@@ -60,6 +60,20 @@ export const vendor = {
   rejectNoAdvanceWarning:
     'The customer has not paid anything yet, so there is nothing to refund.',
   confirmReject: 'Yes, reject booking',
+  keepBooking: 'Go back',
+  cancelBooking: 'Cancel booking',
+  cancelConfirmTitle: 'Cancel this confirmed booking?',
+  cancelConfirmCopy:
+    'We tell the customer straight away, with your reason, so they can book another vendor. You cannot undo this.',
+  confirmCancelBooking: 'Yes, cancel booking',
+  cancelRefundWarning:
+    'The customer paid {{amount}}. Cancelling refunds them in full.',
+  cancelSuccess: 'Booking cancelled. The customer has been told.',
+  cancelReasonEmergency: 'Emergency on our side',
+  cancelReasonStaff: 'Team or equipment not available',
+  cancelReasonDate: 'No longer available on this date',
+  cancelReasonVenue: 'Problem with the venue',
+  filterByStatus: 'Filter by booking status',
   cancel: 'Cancel',
   bookingId: 'Booking ID',
   customer: 'Customer',
@@ -110,6 +124,7 @@ export const vendor = {
   customerDetails: 'Customer Information',
   serviceDetails: 'Service & Package Details',
   pricingSummary: 'Pricing & Payment',
+  priceSummary: 'Price',
   paymentStatus: 'Payment status',
   paymentPaid: 'Paid',
   paymentPending: 'Payment pending',

@@ -10,6 +10,7 @@ import {
   User,
 } from 'lucide-react';
 import { StoreLayout } from '@/components/storefront/store-layout';
+import { ENV } from '@/config/env';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { AccountNavBar, AccountTab, PageContainer } from './styled';
@@ -41,12 +42,16 @@ export function StoreOutlet() {
       icon: Calendar,
       active: pathname === ROUTES.CUSTOMER_BOOKINGS,
     },
-    {
-      to: ROUTES.CUSTOMER_PAYMENTS,
-      label: t('customer.payments'),
-      icon: CreditCard,
-      active: pathname === ROUTES.CUSTOMER_PAYMENTS,
-    },
+    ...(ENV.paymentsEnabled
+      ? [
+          {
+            to: ROUTES.CUSTOMER_PAYMENTS,
+            label: t('customer.payments'),
+            icon: CreditCard,
+            active: pathname === ROUTES.CUSTOMER_PAYMENTS,
+          },
+        ]
+      : []),
     {
       to: ROUTES.CUSTOMER_CHAT,
       label: t('customer.chat'),

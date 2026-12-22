@@ -25,7 +25,7 @@ export const lightPalette = {
   // High contrast Rich Warm Charcoal text
   text: '#1C1917',
   textSecondary: '#57534E',
-  textMuted: '#8C827A',
+  textMuted: '#78716C',
   textOnPrimary: '#FFFFFF',
   // Semantics
   success: success500,

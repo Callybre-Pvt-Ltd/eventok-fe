@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
+import type { WithdrawTarget } from '@/components/vendor/booking-withdraw-modal/helper';
 import { useMyVendor } from '@/hooks/vendor/use-my-vendor';
 import { bookingService } from '@/services';
 import type { Booking, BookingStatus, ServiceResponse } from '@/types';
@@ -18,12 +19,13 @@ const AFFECTED_QUERIES = [
 
 type BookingDecision =
   | { kind: 'accept' | 'start'; bookingId: string }
-  | { kind: 'reject'; bookingId: string; reason: string };
+  | { kind: 'reject' | 'cancel'; bookingId: string; reason: string };
 
 const DECISION_SUCCESS_KEYS: Record<BookingDecision['kind'], string> = {
   accept: 'vendor.approveSuccess',
   start: 'vendor.startSuccess',
   reject: 'vendor.rejectSuccess',
+  cancel: 'vendor.cancelSuccess',
 };
 
 const sendDecision = (
@@ -36,6 +38,8 @@ const sendDecision = (
       return bookingService.updateStatus(decision.bookingId, 'in_progress');
     case 'reject':
       return bookingService.vendorReject(decision.bookingId, decision.reason);
+    case 'cancel':
+      return bookingService.vendorCancel(decision.bookingId, decision.reason);
   }
 };
 
@@ -61,7 +65,9 @@ export function useVendorBookings() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [rejectTarget, setRejectTarget] = useState<Booking | null>(null);
+  const [withdrawTarget, setWithdrawTarget] = useState<WithdrawTarget | null>(
+    null,
+  );
 
   const bookings = useMemo(() => query.data ?? [], [query.data]);
 
@@ -89,7 +95,7 @@ export function useVendorBookings() {
     },
     onSuccess: (_, decision) => {
       message.success(t(DECISION_SUCCESS_KEYS[decision.kind]));
-      setRejectTarget(null);
+      setWithdrawTarget(null);
       setSelectedId(null);
     },
     onError: (error: Error) => message.error(error.message),
@@ -139,13 +145,20 @@ export function useVendorBookings() {
         decide.mutate({ kind: 'accept', bookingId: booking.id }),
       start: (booking: Booking) =>
         decide.mutate({ kind: 'start', bookingId: booking.id }),
-      reject: setRejectTarget,
+      reject: (booking: Booking) =>
+        setWithdrawTarget({ kind: 'reject', booking }),
+      cancel: (booking: Booking) =>
+        setWithdrawTarget({ kind: 'cancel', booking }),
     },
-    rejectTarget,
-    closeReject: () => setRejectTarget(null),
-    confirmReject: (reason: string) => {
-      if (rejectTarget) {
-        decide.mutate({ kind: 'reject', bookingId: rejectTarget.id, reason });
+    withdrawTarget,
+    closeWithdraw: () => setWithdrawTarget(null),
+    confirmWithdraw: (reason: string) => {
+      if (withdrawTarget) {
+        decide.mutate({
+          kind: withdrawTarget.kind,
+          bookingId: withdrawTarget.booking.id,
+          reason,
+        });
       }
     },
   };

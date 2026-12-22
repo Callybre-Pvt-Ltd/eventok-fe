@@ -73,12 +73,12 @@ export function BookingCard({ booking }: BookingCardProps) {
             {t('customer.bookingPricingLabel')}:{' '}
             <strong>{formatPrice(Number(booking.totalAmount) || 0)}</strong>
           </span>
-          {booking.advanceAmount ? (
+          {view.advance > 0 && (
             <span>
               {t('customer.advanceDueLabel')}:{' '}
-              <strong>{formatPrice(Number(booking.advanceAmount) || 0)}</strong>
+              <strong>{formatPrice(view.advance)}</strong>
             </span>
-          ) : null}
+          )}
         </PricingMetaBar>
       )}
 

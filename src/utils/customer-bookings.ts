@@ -1,3 +1,4 @@
+import { ENV } from '@/config/env';
 import type { Booking } from '@/types';
 import type { BookingTone } from '@/utils/booking-status';
 
@@ -20,7 +21,7 @@ export const isAdvancePaid = (paymentStatus?: string | null): boolean =>
   normalize(paymentStatus) === 'SUCCESS';
 
 export function canPay(booking: Booking): boolean {
-  if (!isPlacedBooking(booking)) return false;
+  if (!ENV.paymentsEnabled || !isPlacedBooking(booking)) return false;
   if (SETTLED_PAYMENTS.has(normalize(booking.paymentStatus))) return false;
   if (booking.status === 'payment_pending') return true;
   return (
@@ -36,6 +37,13 @@ export const canChange = (booking: Booking): boolean =>
 
 export const canReview = (booking: Booking): boolean =>
   isPlacedBooking(booking) && booking.status === 'completed';
+
+/** A vendor who cancels always leaves a reason; a customer who cancels does not. */
+export const isVendorCancelled = (booking: Booking): boolean =>
+  booking.status === 'cancelled' && Boolean(booking.rejectionReason);
+
+export const needsAnotherVendor = (booking: Booking): boolean =>
+  booking.status === 'rejected' || isVendorCancelled(booking);
 
 /** Direct bookings ask for the advance; quotation bookings are paid in full. */
 export const amountDue = (booking: Booking): number =>
@@ -87,6 +95,9 @@ export function rawStatusTone(rawStatus: string): BookingTone {
 export function paymentTag(
   paymentStatus?: string | null,
 ): { labelKey: string; color: string } | null {
+  if (!ENV.paymentsEnabled && !SETTLED_PAYMENTS.has(normalize(paymentStatus))) {
+    return null;
+  }
   switch (normalize(paymentStatus)) {
     case 'SUCCESS':
       return { labelKey: 'customer.paymentStatusPaid', color: 'green' };

@@ -9,16 +9,13 @@ import {
 } from '@/utils/storefront/pricing';
 
 export function useProductCard(service: CatalogService) {
-  const { cart, addToCart, toggleWishlist, isWishlisted } = useBasket();
+  const { addToCart, toggleWishlist, isWishlisted } = useBasket();
   const goToCheckout = useBookingGate();
 
   const book = useCallback(() => {
-    // Adding again would raise the quantity of a service already in the cart.
-    if (!cart.some(line => line.serviceSlug === service.slug)) {
-      addToCart(service.slug);
-    }
+    addToCart(service.slug);
     goToCheckout();
-  }, [addToCart, cart, goToCheckout, service.slug]);
+  }, [addToCart, goToCheckout, service.slug]);
 
   return {
     to: `/product/${service.slug}`,

@@ -72,6 +72,16 @@ export function VendorBookingActions({
           </Button>
         </Popconfirm>
       )}
+      {view.canCancel && (
+        <Button
+          danger
+          loading={view.busyKind === 'cancel'}
+          disabled={view.disabled && view.busyKind !== 'cancel'}
+          onClick={() => handlers.cancel(booking)}
+        >
+          {t('vendor.cancelBooking')}
+        </Button>
+      )}
     </ActionRow>
   );
 }

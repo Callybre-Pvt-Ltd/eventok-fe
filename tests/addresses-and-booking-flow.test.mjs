@@ -380,7 +380,7 @@ test('checkout supports default, alternate, and newly added saved addresses for 
 
 test('checkout prevents duplicate submissions, shows inline error on failure, and redirects on success', () => {
   assert.match(checkoutHelperSrc, /placingLockRef/);
-  assert.match(checkoutHelperSrc, /setFailureMessage\(errMsg\)/);
+  assert.match(checkoutHelperSrc, /setFailureMessage\(res\.error/);
   assert.match(
     checkoutHelperSrc,
     /navigate\(\s*`\$\{ROUTES\.CUSTOMER_BOOKINGS\}\?confirmed=/,

@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { useEmptyState } from './helper';
-import { EmptyDesc, EmptyIcon, EmptyTitle, EmptyWrap } from './styled';
+import {
+  EmptyActionSlot,
+  EmptyDesc,
+  EmptyIcon,
+  EmptyTitle,
+  EmptyWrap,
+} from './styled';
 import type { LucideIcon } from 'lucide-react';
 
 interface EmptyStateProps {
@@ -29,7 +35,7 @@ export function EmptyState({
       </EmptyIcon>
       <EmptyTitle $palette={palette}>{title ?? t('common.empty')}</EmptyTitle>
       {description && <EmptyDesc $palette={palette}>{description}</EmptyDesc>}
-      {action ? <div style={{ marginTop: '0.9rem' }}>{action}</div> : null}
+      {action ? <EmptyActionSlot>{action}</EmptyActionSlot> : null}
     </EmptyWrap>
   );
 }

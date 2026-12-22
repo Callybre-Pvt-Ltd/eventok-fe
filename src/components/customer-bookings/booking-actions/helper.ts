@@ -11,6 +11,7 @@ import {
   canPay,
   canReview,
   isAdvancePaid,
+  needsAnotherVendor,
 } from '@/utils/customer-bookings';
 
 export type BookingDialog = 'cancel' | 'reschedule' | 'review';
@@ -128,7 +129,7 @@ export function useBookingActions(booking: Booking) {
     showPay: canPay(booking),
     showChange: canChange(booking),
     showReview: canReview(booking) && !reviewed,
-    showFindAnother: booking.status === 'rejected',
+    showFindAnother: needsAnotherVendor(booking),
     advancePaid: isAdvancePaid(booking.paymentStatus),
     dialog,
     openDialog,

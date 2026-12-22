@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
+import { usePageSeo } from '@/hooks/seo/use-page-seo';
+import { breadcrumbSchema, offerSchema } from '@/utils/seo';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { bookingService, catalogService } from '@/services';
@@ -35,6 +38,7 @@ export interface PackageDetail {
 }
 
 export function usePackageDetailPage() {
+  const { t } = useTranslation();
   const { packageId = '' } = useParams<{ packageId: string }>();
   const { session } = useAuth();
   const qc = useQueryClient();
@@ -88,14 +92,30 @@ export function usePackageDetailPage() {
     enabled: pkgServiceIds.length > 0,
   });
 
-  useEffect(() => {
-    if (!data) return;
-    const previous = document.title;
-    document.title = data.name;
-    return () => {
-      document.title = previous;
-    };
-  }, [data]);
+  const packageImages = (data?.services ?? []).flatMap(item =>
+    item.images.slice(0, 1),
+  );
+  usePageSeo(
+    data
+      ? {
+          title: data.name,
+          description: data.description,
+          image: packageImages[0],
+          schema: [
+            offerSchema({
+              name: data.name,
+              description: data.description,
+              images: packageImages,
+              price: data.customerPrice,
+            }),
+            breadcrumbSchema([
+              { name: t('seo.packagesTitle'), path: ROUTES.PACKAGES },
+              { name: data.name, path: `${ROUTES.PACKAGES}/${data.id}` },
+            ]),
+          ],
+        }
+      : null,
+  );
 
   const bookMutation = useMutation({
     mutationFn: async () => {

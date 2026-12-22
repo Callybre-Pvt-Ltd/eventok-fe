@@ -1,6 +1,13 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  iconButton,
+  media,
+  primaryButton,
+  radii,
+} from '@/theme';
 
 export const HeaderRoot = styled.header`
   position: sticky;
@@ -230,34 +237,7 @@ export const DesktopOnly = styled.div`
 `;
 
 export const MenuButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  border: 1px solid #e8e1d5;
-  border-radius: 10px;
-  background: #faf7f2;
-  color: #1c1917;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease,
-    border-color 0.15s ease, color 0.15s ease;
-
-  ${media.belowSm} {
-    min-width: 34px;
-    min-height: 34px;
-    border-radius: 8px;
-  }
-
-  &:hover {
-    background: #ea580c;
-    border-color: #ea580c;
-    color: #ffffff;
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
+  ${iconButton}
 `;
 
 export const IconLink = styled(Link)`
@@ -315,25 +295,8 @@ export const Badge = styled.span`
 `;
 
 export const LoginButton = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.525rem 1.15rem;
-  border-radius: ${radii.full};
-  background: #ea580c;
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
-  transition: transform 0.2s ease, background 0.2s ease;
-
-  &:hover {
-    background: #c2410c;
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
+  ${primaryButton}
+  min-height: 40px;
 `;
 
 export const LoginLabel = styled.span`

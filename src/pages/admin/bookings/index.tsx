@@ -4,7 +4,7 @@ import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BookingDrawer } from '@/components/admin/booking-drawer';
 import { AdminDataTable } from '@/components/admin/data-table';
-import { FilterSelect } from '@/components/admin/filter-select';
+import { FilterSelect } from '@/components/global/filter-select';
 import { AdminPageHeader } from '@/components/admin/page-header';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
 import {

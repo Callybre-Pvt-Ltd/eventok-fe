@@ -1,6 +1,13 @@
 import styled from 'styled-components';
 import type { ThemePalette } from '@/theme';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  radii,
+  segmentButton,
+  segmentGroup,
+} from '@/theme';
 
 export const OverviewWrap = styled.section<{ $dimmed: boolean }>`
   opacity: ${({ $dimmed }) => ($dimmed ? 0.7 : 1)};
@@ -58,32 +65,11 @@ export const ControlsRow = styled.div`
 `;
 
 export const SegmentedGroup = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: ${radii.md};
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  ${segmentGroup}
 `;
 
 export const SegmentBtn = styled.button<{ $active: boolean }>`
-  padding: 0.35rem 0.65rem;
-  border: none;
-  border-radius: ${radii.sm};
-  background: ${({ $active }) =>
-    $active ? 'var(--color-primary)' : 'transparent'};
-  color: ${({ $active }) =>
-    $active ? '#ffffff' : 'var(--color-text-secondary)'};
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-
-  &:hover {
-    color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-primary)')};
-  }
+  ${segmentButton}
 `;
 
 export const ChartCard = styled.div<{ $palette: ThemePalette }>`

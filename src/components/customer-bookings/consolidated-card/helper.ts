@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { ENV } from '@/config/env';
 import { normalizeAddressSnapshot } from '@/services/addressService';
 import type { Booking, ConsolidatedBooking } from '@/types';
 import { paymentTag } from '@/utils/customer-bookings';
@@ -10,6 +11,7 @@ export function describeGroup(
 ) {
   const snapshot = normalizeAddressSnapshot(group.address_snapshot);
   return {
+    advance: ENV.paymentsEnabled ? Number(group.advance_amount) || 0 : 0,
     address:
       snapshot?.formattedAddress ||
       [group.venue_address, group.location, group.pincode]

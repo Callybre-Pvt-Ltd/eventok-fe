@@ -1,34 +1,31 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, radii } from '@/theme';
+import {
+  cardHover,
+  cardSurface,
+  fontFamily,
+  fontSizes,
+  primaryButton,
+  radii,
+  smallButton,
+} from '@/theme';
 
 export const Card = styled.article<{ $width?: string }>`
+  ${cardSurface}
+  ${cardHover}
   display: flex;
   flex-direction: column;
   width: ${({ $width }) => $width ?? '100%'};
   height: 100%;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid #e8e1d5;
-  background: #ffffff;
-  padding: 0.5rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    border-color: #ea580c;
-    box-shadow: 0 8px 24px -6px rgba(28, 25, 23, 0.08);
-    transform: translateY(-2px);
-  }
 `;
 
 export const Media = styled(Link)`
   position: relative;
   display: block;
-  margin: 0;
-  border-radius: 12px;
-  aspect-ratio: 1 / 0.9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #f3ece2;
+  background: var(--color-bg-alt);
 `;
 
 export const Image = styled.img`
@@ -48,32 +45,11 @@ export const EmptyMedia = styled.div`
   place-items: center;
   width: 100%;
   height: 100%;
-  background: #f3ece2;
+  background: var(--color-bg-alt);
   color: var(--color-text-secondary);
   font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
-  font-weight: 650;
-`;
-
-export const Ribbon = styled.span`
-  display: none;
-`;
-
-export const NewChip = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  flex-shrink: 0;
-  padding: 0.175rem 0.45rem;
-  border-radius: 6px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #16a34a;
-  font-family: ${fontFamily.body};
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
+  font-weight: 500;
 `;
 
 export const WishButton = styled.button<{ $active: boolean }>`
@@ -89,15 +65,15 @@ export const WishButton = styled.button<{ $active: boolean }>`
   min-height: 36px;
   border: none;
   border-radius: ${radii.full};
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
-  color: ${({ $active }) => ($active ? '#ea580c' : '#57534e')};
+  background: var(--color-glass);
+  color: ${({ $active }) =>
+    $active ? 'var(--color-primary)' : 'var(--color-text-secondary)'};
   cursor: pointer;
   opacity: ${({ $active }) => ($active ? 1 : 0.86)};
   transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 
   &:hover {
-    color: #ea580c;
+    color: var(--color-primary);
     opacity: 1;
     transform: scale(1.08);
   }
@@ -111,7 +87,7 @@ export const Body = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.65rem 0.25rem 0.25rem;
+  padding: 0.875rem;
   flex: 1 1 auto;
   min-width: 0;
 `;
@@ -128,17 +104,18 @@ export const TitleLink = styled(Link)`
   flex: 1 1 auto;
   min-width: 0;
   font-family: ${fontFamily.display};
-  font-size: 0.875rem;
+  font-size: ${fontSizes.md};
   font-weight: 700;
   line-height: 1.35;
-  color: #1c1917;
+  color: var(--color-text);
   text-decoration: none;
-  white-space: nowrap;
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 
   &:hover {
-    color: #ea580c;
+    color: var(--color-primary);
   }
 `;
 
@@ -162,91 +139,32 @@ export const PriceGroup = styled.div`
 
 export const Price = styled.span`
   font-family: ${fontFamily.display};
-  font-size: 0.95rem;
+  font-size: ${fontSizes.md};
   font-weight: 800;
-  color: #ea580c;
+  color: var(--color-text);
+`;
+
+export const Rating = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  font-size: ${fontSizes.caption};
+  font-weight: 600;
+  color: var(--color-text);
+
+  svg {
+    color: var(--color-gold);
+  }
 `;
 
 export const OnwardsLabel = styled.span`
-  font-size: 0.6875rem;
+  font-size: ${fontSizes.xs};
   font-weight: 500;
-  color: #57534e;
-`;
-
-export const RatingText = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  color: #16a34a;
-`;
-
-export const InclusionHint = styled.span`
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #57534e;
-`;
-
-export const Strike = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-decoration: line-through;
-`;
-
-export const MetaRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-`;
-
-export const SaveText = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
   color: var(--color-text-secondary);
 `;
 
-export const OffChip = styled.span`
-  padding: 0.1875rem 0.5rem;
-  border-radius: ${radii.full};
-  background: #f0fdf4;
-  color: #16a34a;
-  font-size: ${fontSizes.xs};
-  font-weight: 800;
-`;
-
 export const BookButton = styled.button`
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: auto;
-  padding: 0.425rem 0.85rem;
-  min-height: 36px;
-  border-radius: ${radii.full};
-  background: #ea580c;
-  color: #ffffff;
-  font-family: ${fontFamily.body};
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
-  transition: background 0.15s ease, transform 0.15s ease;
-
-  @media (max-width: 420px) {
-    padding: 0.375rem 0.725rem;
-    font-size: 0.72rem;
-  }
-
-  &:hover {
-    background: #c2410c;
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
+  ${primaryButton}
+  ${smallButton}
 `;

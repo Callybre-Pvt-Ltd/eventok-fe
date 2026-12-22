@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AddressSelector } from '@/components/addresses';
+import { ENV } from '@/config/env';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { StoreLayout } from '@/components/storefront/store-layout';
@@ -158,7 +159,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventDate')}</PriceLabel>
             <DatePicker
-              size="large"
               value={eventDate ? dayjs(eventDate) : null}
               onChange={value =>
                 setEventDate(value ? value.format('YYYY-MM-DD') : '')
@@ -170,7 +170,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventType')}</PriceLabel>
             <Input
-              size="large"
               value={eventType}
               onChange={e => setEventType(e.target.value)}
               placeholder="Wedding, Reception, Birthday..."
@@ -178,7 +177,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventTime')}</PriceLabel>
             <TimePicker
-              size="large"
               format="h:mm A"
               use12Hours
               minuteStep={15}
@@ -211,18 +209,18 @@ export default function PackageDetailPage() {
                 ? t('storefront.packageBook')
                 : t('storefront.checkoutSignInToBook')}
             </BookButton>
-            <Note>{t('storefront.packageBookNote')}</Note>
+            <Note>
+              {ENV.paymentsEnabled
+                ? t('storefront.checkoutPayLater')
+                : t('storefront.noPaymentNow')}
+            </Note>
           </Aside>
         </Layout>
 
-        {recommendations.length > 0 ? (
-          <RecommendationStrip
-            title="Pair Extras With This Package"
-            subtitle="Customers booking bundles often add these complementary services"
-            items={recommendations}
-            showFilters
-          />
-        ) : null}
+        <RecommendationStrip
+          title={t('storefront.pdpRelated')}
+          items={recommendations}
+        />
       </Page>
     </StoreLayout>
   );

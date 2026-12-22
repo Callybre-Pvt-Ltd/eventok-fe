@@ -94,10 +94,12 @@ export function ConsolidatedCard({
           {t('customer.bookingPricingLabel')}:{' '}
           <strong>{formatPrice(Number(group.total_amount) || 0)}</strong>
         </span>
-        <span>
-          {t('customer.advanceDueLabel')}:{' '}
-          <strong>{formatPrice(Number(group.advance_amount) || 0)}</strong>
-        </span>
+        {view.advance > 0 && (
+          <span>
+            {t('customer.advanceDueLabel')}:{' '}
+            <strong>{formatPrice(view.advance)}</strong>
+          </span>
+        )}
       </PricingMetaBar>
 
       {group.requirements && (

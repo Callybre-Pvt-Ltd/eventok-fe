@@ -1,12 +1,11 @@
-import styled from 'styled-components';
-import { fontSizes, media, radii } from '@/theme';
+import styled, { css } from 'styled-components';
+import { fontSizes, media, radii, segmentButton, segmentGroup } from '@/theme';
+import { brandColors } from '@/theme/brand';
 
 export const AdminTableCard = styled.div`
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: ${radii.lg};
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04),
-    0 2px 8px -2px rgba(0, 0, 0, 0.05) !important;
   overflow: hidden;
   margin-top: 0.5rem;
 
@@ -22,12 +21,10 @@ export const AdminTableCard = styled.div`
 
   /* Table Header */
   .ant-table-thead > tr > th {
-    background: #f8fafc !important;
-    color: #475569 !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.06em !important;
+    background: var(--color-bg) !important;
+    color: var(--color-text-secondary) !important;
+    font-size: ${fontSizes.caption} !important;
+    font-weight: 600 !important;
     border-bottom: 1px solid var(--color-border) !important;
     padding: 12px 18px !important;
     white-space: nowrap;
@@ -51,7 +48,7 @@ export const AdminTableCard = styled.div`
   }
 
   .ant-table-tbody > tr:hover > td {
-    background: #f8fafc !important;
+    background: var(--color-bg) !important;
   }
 
   /* Pagination Bar */
@@ -135,132 +132,56 @@ export const AdminToolbarRight = styled.div`
 `;
 
 export const FilterGroup = styled.div`
-  display: inline-flex;
-  align-items: center;
-  background: #f1f5f9;
-  padding: 3px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  ${media.belowSm} {
-    width: 100%;
-    padding: 4px;
-    box-sizing: border-box;
-  }
+  ${segmentGroup}
 `;
 
 export const FilterButton = styled.button<{ $active: boolean }>`
-  background: ${({ $active }) => ($active ? '#ffffff' : 'transparent')};
-  color: ${({ $active }) =>
-    $active ? 'var(--color-primary)' : 'var(--color-text-secondary)'};
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
-  box-shadow: ${({ $active }) =>
-    $active ? '0 1px 3px rgba(0, 0, 0, 0.08)' : 'none'};
-  border: none;
-  padding: 0.4rem 0.85rem;
-  border-radius: 6px;
-  font-size: ${fontSizes.xs};
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--color-primary);
-  }
+  ${segmentButton}
 `;
 
+const PILL_COLORS = {
+  success: css`
+    background: ${brandColors.success50};
+    color: ${brandColors.success700};
+  `,
+  warning: css`
+    background: ${brandColors.warning50};
+    color: ${brandColors.warning700};
+  `,
+  error: css`
+    background: ${brandColors.danger50};
+    color: ${brandColors.danger700};
+  `,
+  info: css`
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  `,
+  neutral: css`
+    background: var(--color-bg-alt);
+    color: var(--color-text-secondary);
+  `,
+};
+
 export const StatusPill = styled.span<{
-  $variant: 'success' | 'warning' | 'error' | 'neutral' | 'info';
+  $variant: keyof typeof PILL_COLORS;
 }>`
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: ${radii.sm};
+  font-size: ${fontSizes.xs};
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.25rem 0.65rem;
-  border-radius: 9999px;
   white-space: nowrap;
+  ${({ $variant }) => PILL_COLORS[$variant] ?? PILL_COLORS.neutral}
 
-  ${({ $variant }) => {
-    switch ($variant) {
-      case 'success':
-        return `
-          background: #ecfdf5;
-          color: #059669;
-          border: 1px solid #a7f3d0;
-          &::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #10b981;
-          }
-        `;
-      case 'warning':
-        return `
-          background: #fffbeb;
-          color: #d97706;
-          border: 1px solid #fde68a;
-          &::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #f59e0b;
-          }
-        `;
-      case 'error':
-        return `
-          background: #fef2f2;
-          color: #dc2626;
-          border: 1px solid #fecaca;
-          &::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #ef4444;
-          }
-        `;
-      case 'info':
-        return `
-          background: #eff6ff;
-          color: #2563eb;
-          border: 1px solid #bfdbfe;
-          &::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #3b82f6;
-          }
-        `;
-      case 'neutral':
-      default:
-        return `
-          background: #f1f5f9;
-          color: #64748b;
-          border: 1px solid #cbd5e1;
-          &::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #94a3b8;
-          }
-        `;
-    }
-  }}
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
 `;
 
 export const CellStack = styled.div`
@@ -286,7 +207,8 @@ export const PriceCellText = styled.span<{ $accent?: boolean }>`
   font-weight: 700;
   font-size: ${fontSizes.sm};
   font-variant-numeric: tabular-nums;
-  color: ${({ $accent }) => ($accent ? '#059669' : 'var(--color-text)')};
+  color: ${({ $accent }) =>
+    $accent ? brandColors.success700 : 'var(--color-text)'};
   text-align: right;
   display: block;
 `;

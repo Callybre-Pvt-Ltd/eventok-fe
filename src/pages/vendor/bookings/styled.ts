@@ -50,16 +50,3 @@ export const SearchInputWrap = styled.div`
     max-width: 100%;
   }
 `;
-
-export const StatusFilterWrap = styled.div`
-  width: 240px;
-  flex-shrink: 0;
-
-  .ant-select {
-    width: 100%;
-  }
-
-  ${media.belowMd} {
-    width: 100%;
-  }
-`;

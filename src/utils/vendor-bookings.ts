@@ -18,6 +18,14 @@ export const REJECT_REASON_KEYS = [
   'vendor.rejectReasonOther',
 ];
 
+export const CANCEL_REASON_KEYS = [
+  'vendor.cancelReasonEmergency',
+  'vendor.cancelReasonStaff',
+  'vendor.cancelReasonDate',
+  'vendor.cancelReasonVenue',
+  'vendor.rejectReasonOther',
+];
+
 export const BOOKING_STATUS_COLOR: Record<string, string> = {
   pending_vendor_acceptance: 'gold',
   payment_pending: 'orange',

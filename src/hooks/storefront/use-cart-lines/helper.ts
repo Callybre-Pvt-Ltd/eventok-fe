@@ -8,7 +8,7 @@ export function useCartLines() {
   const basket = useBasket();
   const slugs = basket.cart.map(line => line.serviceSlug);
 
-  const { data } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['storefront', 'cart-services', slugs],
     queryFn: () => catalogService.getManyBySlug(slugs),
     enabled: slugs.length > 0,
@@ -23,5 +23,12 @@ export function useCartLines() {
     })
     .filter((line): line is NonNullable<typeof line> => Boolean(line));
 
-  return { lines, totals: cartTotals(lines), basket };
+  return {
+    lines,
+    totals: cartTotals(lines),
+    basket,
+    isLoading,
+    isError: isError && !data,
+    retry: () => void refetch(),
+  };
 }

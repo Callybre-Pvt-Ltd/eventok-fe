@@ -159,7 +159,6 @@ export interface CatalogFilters {
 
 export interface CartLine {
   serviceSlug: string;
-  quantity: number;
   eventDate?: string;
   addons?: CartAddonSelection[];
   customization?: ImageCustomizationSelection;

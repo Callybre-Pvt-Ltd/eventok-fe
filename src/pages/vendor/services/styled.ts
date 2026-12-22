@@ -1,5 +1,11 @@
 import styled, { keyframes } from 'styled-components';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  segmentButton,
+  segmentGroup,
+} from '@/theme';
 
 const fadeUp = keyframes`
   from { opacity: 0; transform: translateY(8px); }
@@ -88,40 +94,11 @@ export const FilterLeft = styled.div`
 `;
 
 export const StatusPillGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  background: var(--color-bg-alt);
-  padding: 0.25rem;
-  border-radius: ${radii.sm};
-  max-width: 100%;
-  overflow-x: auto;
+  ${segmentGroup}
 `;
 
 export const StatusFilterBtn = styled.button<{ $active: boolean }>`
-  background: ${({ $active }) =>
-    $active ? 'var(--color-surface)' : 'transparent'};
-  color: ${({ $active }) =>
-    $active ? 'var(--color-text)' : 'var(--color-text-secondary)'};
-  box-shadow: ${({ $active }) =>
-    $active ? '0 1px 3px var(--color-shadow-subtle)' : 'none'};
-  border: none;
-  padding: 0.35rem 0.75rem;
-  border-radius: ${radii.sm};
-  font-size: ${fontSizes.xs};
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--color-text);
-  }
-
-  ${media.belowMd} {
-    padding: 0.3rem 0.5rem;
-    font-size: ${fontSizes.xs};
-  }
+  ${segmentButton}
 `;
 
 export const CountText = styled.span`

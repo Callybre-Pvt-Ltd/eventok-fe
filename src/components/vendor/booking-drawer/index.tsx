@@ -151,33 +151,41 @@ function BookingDetails({
       )}
 
       <DrawerSection>
-        <DrawerLabel>{t('vendor.pricingSummary')}</DrawerLabel>
+        <DrawerLabel>
+          {t(
+            view.showPayment ? 'vendor.pricingSummary' : 'vendor.priceSummary',
+          )}
+        </DrawerLabel>
         <PricingCardBox>
-          <PricingRow>
-            <span>{t('vendor.paymentStatus')}</span>
-            <Tag color={view.payment.color}>{t(view.payment.labelKey)}</Tag>
-          </PricingRow>
           <PricingRow>
             <span>{t('vendor.amount')}</span>
             <StrongText>{formatPrice(view.total)}</StrongText>
           </PricingRow>
-          {view.paid > 0 ? (
-            <PricingRow>
-              <span>{t('vendor.advancePaid')}</span>
-              <StrongText>{formatPrice(view.paid)}</StrongText>
-            </PricingRow>
-          ) : (
-            view.advance > 0 && (
+          {view.showPayment && (
+            <>
               <PricingRow>
-                <span>{t('vendor.advanceNotPaid')}</span>
-                <span>{formatPrice(view.advance)}</span>
+                <span>{t('vendor.paymentStatus')}</span>
+                <Tag color={view.payment.color}>{t(view.payment.labelKey)}</Tag>
               </PricingRow>
-            )
+              {view.paid > 0 ? (
+                <PricingRow>
+                  <span>{t('vendor.advancePaid')}</span>
+                  <StrongText>{formatPrice(view.paid)}</StrongText>
+                </PricingRow>
+              ) : (
+                view.advance > 0 && (
+                  <PricingRow>
+                    <span>{t('vendor.advanceNotPaid')}</span>
+                    <span>{formatPrice(view.advance)}</span>
+                  </PricingRow>
+                )
+              )}
+              <PricingRowDivider>
+                <span>{t('vendor.remaining')}</span>
+                <span>{formatPrice(view.remaining)}</span>
+              </PricingRowDivider>
+            </>
           )}
-          <PricingRowDivider>
-            <span>{t('vendor.remaining')}</span>
-            <span>{formatPrice(view.remaining)}</span>
-          </PricingRowDivider>
         </PricingCardBox>
       </DrawerSection>
 
@@ -228,26 +236,25 @@ function BookingDetails({
         </DrawerSection>
       )}
 
-      {booking.status === 'rejected' &&
-        (booking.rejectionReason || view.refundKey) && (
-          <DrawerSection>
-            <RefundNotice>
-              {booking.rejectionReason && (
-                <div>
-                  <StrongText>{t('vendor.yourReason')}:</StrongText>{' '}
-                  {booking.rejectionReason}
-                </div>
-              )}
-              {view.refundKey && (
-                <div>
-                  {t(view.refundKey, {
-                    amount: formatPrice(view.paid || view.advance),
-                  })}
-                </div>
-              )}
-            </RefundNotice>
-          </DrawerSection>
-        )}
+      {view.isClosed && (booking.rejectionReason || view.refundKey) && (
+        <DrawerSection>
+          <RefundNotice>
+            {booking.rejectionReason && (
+              <div>
+                <StrongText>{t('vendor.yourReason')}:</StrongText>{' '}
+                {booking.rejectionReason}
+              </div>
+            )}
+            {view.refundKey && (
+              <div>
+                {t(view.refundKey, {
+                  amount: formatPrice(view.paid || view.advance),
+                })}
+              </div>
+            )}
+          </RefundNotice>
+        </DrawerSection>
+      )}
 
       {booking.status === 'in_progress' && (
         <DrawerSection>

@@ -5,6 +5,18 @@ export { fontWeight } from './fontWeight';
 export { fontSizes } from './fontSizes';
 export { breakpoints, media } from './breakpoints';
 export { spacing, radii, shadows } from './spacing';
+export {
+  cardHover,
+  cardSurface,
+  chip,
+  iconButton,
+  primaryButton,
+  secondaryButton,
+  segmentButton,
+  segmentGroup,
+  smallButton,
+  textButton,
+} from './controls';
 export { ThemeProvider } from './ThemeProvider';
 export { useTheme } from './useTheme';
 export {

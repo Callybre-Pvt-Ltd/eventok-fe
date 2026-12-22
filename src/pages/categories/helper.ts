@@ -1,6 +1,6 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
-import { categoryService } from '@/services';
+import { catalogService } from '@/services';
 
 const IMG = (file: string) => `/images/events/${file}`;
 
@@ -105,41 +105,6 @@ const CATEGORY_PHOTOS: Record<string, string> = {
   'catering-food-counters': IMG('indian-banquet-catering.webp'),
 };
 
-const CATEGORY_COUNTS: Record<string, number> = {
-  'mandap-decoration': 42,
-  'stage-decoration': 38,
-  'engagement-decor': 27,
-  'haldi-decoration': 19,
-  'venue-decoration': 33,
-  'mehendi-decoration': 22,
-  'lighting-and-sound': 18,
-  'bride-makeup': 15,
-  'birthday-decoration': 48,
-  'first-birthday': 29,
-  'balloon-decoration': 54,
-  'kids-theme-party': 24,
-  'anniversary-decoration': 31,
-  'silver-anniversary': 14,
-  'romantic-room-decor': 26,
-  'candle-light-dinner': 21,
-  'baby-shower-decoration': 28,
-  'naming-ceremony': 16,
-  'welcome-baby-decor': 17,
-  'corporate-stage-setup': 25,
-  'conference-decor': 19,
-  'office-party-decor': 23,
-  'house-drapes-decoration': 18,
-  'home-floral-decor': 22,
-  'festival-decoration': 35,
-  photographer: 32,
-  catering: 29,
-  anchor: 12,
-  'pandit-ji': 16,
-  'tattoo-artist': 9,
-  'cafe-booking': 14,
-  'return-gifts': 27,
-};
-
 export function getCategoryPhoto(slug: string): string {
   if (CATEGORY_PHOTOS[slug]) return CATEGORY_PHOTOS[slug];
   const s = slug.toLowerCase();
@@ -196,37 +161,25 @@ export function getCategoryPhoto(slug: string): string {
   );
 }
 
-export function getCategoryCount(slug: string): number {
-  if (CATEGORY_COUNTS[slug]) return CATEGORY_COUNTS[slug];
-  const s = slug.toLowerCase();
-  if (s.includes('wedding')) return 42;
-  if (s.includes('birthday')) return 36;
-  if (s.includes('balloon')) return 48;
-  if (s.includes('anniversary')) return 28;
-  if (s.includes('baby')) return 24;
-  if (s.includes('corporate')) return 19;
-  if (s.includes('haldi')) return 22;
-  if (s.includes('light')) return 16;
-  if (s.includes('photo')) return 31;
-  return 18;
-}
-
 export function useCategoriesPage() {
-  const [searchParams] = useSearchParams();
-  const activeSlug = searchParams.get('type');
+  const [search, setSearch] = useState('');
 
   const query = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => categoryService.getAll(),
+    queryKey: ['storefront', 'categories'],
+    queryFn: async () => (await catalogService.getCategories()).data ?? [],
+    staleTime: 5 * 60_000,
   });
 
-  const categories = query.data?.data ?? [];
+  const term = search.trim().toLowerCase();
 
   return {
-    categories,
-    activeSlug,
+    categories: (query.data ?? []).filter(category =>
+      category.name.toLowerCase().includes(term),
+    ),
+    search,
+    setSearch,
     isLoading: query.isLoading,
-    error: query.error,
-    refetch: query.refetch,
+    isError: query.isError,
+    retry: () => void query.refetch(),
   };
 }

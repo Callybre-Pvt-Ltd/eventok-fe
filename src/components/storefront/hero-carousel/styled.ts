@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, media, radii } from '@/theme';
+import { fontFamily, iconButton, media, primaryButton, radii } from '@/theme';
 
 export const HeroSection = styled.section`
   width: 100%;
@@ -168,28 +168,8 @@ export const Buttons = styled.div`
 `;
 
 export const PrimaryCta = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.675rem 1.45rem;
-  border-radius: ${radii.full};
-  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 8px 20px -4px rgba(234, 88, 12, 0.35);
-  transition: transform 0.2s ease, filter 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.05);
-    color: #ffffff;
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
+  ${primaryButton}
+  min-height: 48px;
 `;
 
 export const Dots = styled.div`
@@ -230,26 +210,7 @@ export const Arrows = styled.div`
 `;
 
 export const Arrow = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: ${radii.full};
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #fed7aa;
-  color: #ea580c;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.08);
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease,
-    transform 0.15s ease;
-
-  &:hover {
-    background: #ea580c;
-    border-color: #ea580c;
-    color: #ffffff;
-    transform: scale(1.06);
-  }
+  ${iconButton}
 `;
 
 export const PromoStack = styled.div`

@@ -19,7 +19,6 @@ import type {
   PreviousWorkItem,
   RecommendationItem,
   ServiceImageMedia,
-  VenueListing,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
@@ -408,27 +407,13 @@ export const catalogService = {
           ctaHref: '/shop?event=wedding',
         },
         {
-          id: 'hero-2',
-          eyebrow: 'Curated venues & banquet halls',
-          titleLead: 'Grand Venues,',
-          titleAccent: 'Unforgettable',
-          titleTrail: 'Evenings',
-          subtitle:
-            'Explore luxury farmhouses, ballrooms, and open lawns with transparent pricing and verified host reviews.',
-          image: photography.hero.venue,
-          imageLight: photography.hero.venueLight,
-          imageDark: photography.hero.venueDark,
-          objectPosition: 'center 40%',
-          ctaHref: '/shop?category=venues',
-        },
-        {
           id: 'hero-3',
           eyebrow: 'Birthdays & milestones',
           titleLead: 'Magical Birthdays,',
           titleAccent: 'Crafted With',
           titleTrail: 'Joy',
           subtitle:
-            'Custom theme decorations, balloon styling, and complete birthday setups starting from ₹2,999.',
+            'Theme decorations, balloon styling and complete birthday setups.',
           image: photography.hero.birthday,
           imageLight: photography.hero.birthdayLight,
           imageDark: photography.hero.birthdayDark,
@@ -442,7 +427,7 @@ export const catalogService = {
           titleAccent: 'Professional',
           titleTrail: 'Staging',
           subtitle:
-            'Seamless AV equipment, executive backdrops, and corporate gala staging managed by certified event professionals.',
+            'Stages, backdrops and sound for office parties, launches and conferences.',
           image: photography.hero.corporate,
           imageLight: photography.hero.corporateLight,
           imageDark: photography.hero.corporateDark,
@@ -479,10 +464,6 @@ export const catalogService = {
         savings: Number(pkg.savings) || 0,
       }));
     });
-  },
-
-  async getVenues(): Promise<ServiceResponse<VenueListing[]>> {
-    return { data: [], error: null };
   },
 
   async getPreviousWork(): Promise<ServiceResponse<PreviousWorkItem[]>> {

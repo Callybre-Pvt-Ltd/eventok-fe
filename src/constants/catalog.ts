@@ -209,25 +209,40 @@ export const CATALOG_MAX_PRICE = 150000;
 
 export const BUDGET_PRESETS: {
   id: string;
-  label: string;
+  labelKey: string;
   min: number;
   max: number;
 }[] = [
-  { id: 'any', label: 'Any budget', min: 0, max: CATALOG_MAX_PRICE },
-  { id: 'under-5k', label: 'Under ₹5,000', min: 0, max: 5000 },
-  { id: '5k-15k', label: '₹5,000 – ₹15,000', min: 5000, max: 15000 },
-  { id: '15k-35k', label: '₹15,000 – ₹35,000', min: 15000, max: 35000 },
-  { id: '35k-plus', label: '₹35,000+', min: 35000, max: CATALOG_MAX_PRICE },
+  {
+    id: 'any',
+    labelKey: 'storefront.budgetAny',
+    min: 0,
+    max: CATALOG_MAX_PRICE,
+  },
+  { id: 'under-5k', labelKey: 'storefront.budgetUnder5k', min: 0, max: 5000 },
+  { id: '5k-15k', labelKey: 'storefront.budget5kTo15k', min: 5000, max: 15000 },
+  {
+    id: '15k-35k',
+    labelKey: 'storefront.budget15kTo35k',
+    min: 15000,
+    max: 35000,
+  },
+  {
+    id: '35k-plus',
+    labelKey: 'storefront.budget35kPlus',
+    min: 35000,
+    max: CATALOG_MAX_PRICE,
+  },
 ];
 
 export const SORT_OPTIONS: {
   value: CatalogSortOption;
-  label: string;
+  labelKey: string;
 }[] = [
-  { value: 'recommended', label: 'Recommended' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'newest', label: 'Newest First' },
+  { value: 'recommended', labelKey: 'storefront.sortRecommended' },
+  { value: 'price_asc', labelKey: 'storefront.sortPriceAsc' },
+  { value: 'price_desc', labelKey: 'storefront.sortPriceDesc' },
+  { value: 'newest', labelKey: 'storefront.sortNewest' },
 ];
 
 export const CART_STORAGE_KEY = 'eventok.cart.v1';
@@ -235,15 +250,15 @@ export const WISHLIST_STORAGE_KEY = 'eventok.wishlist.v1';
 
 export const EVENT_TYPE_FILTERS: {
   value: CatalogEventType | 'all';
-  label: string;
+  labelKey: string;
 }[] = [
-  { value: 'all', label: 'All Categories' },
-  { value: 'wedding', label: 'Wedding' },
-  { value: 'birthday', label: 'Birthday' },
-  { value: 'anniversary', label: 'Anniversary' },
-  { value: 'baby-shower', label: 'Baby Shower' },
-  { value: 'corporate', label: 'Corporate' },
-  { value: 'home-decoration', label: 'Home Decor' },
+  { value: 'all', labelKey: 'storefront.eventAll' },
+  { value: 'wedding', labelKey: 'storefront.navWedding' },
+  { value: 'birthday', labelKey: 'storefront.navBirthday' },
+  { value: 'anniversary', labelKey: 'storefront.navAnniversary' },
+  { value: 'baby-shower', labelKey: 'storefront.navBabyShower' },
+  { value: 'corporate', labelKey: 'storefront.eventCorporate' },
+  { value: 'home-decoration', labelKey: 'storefront.eventHomeDecor' },
 ];
 
 export const PDP_TABS = [

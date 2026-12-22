@@ -31,7 +31,6 @@ interface BasketContextValue {
     eventDateOrOpts?: string | AddToCartOptions,
   ) => void;
   removeFromCart: (serviceSlug: string) => void;
-  setQuantity: (serviceSlug: string, quantity: number) => void;
   setEventDate: (serviceSlug: string, eventDate: string) => void;
   setServiceAddons: (serviceSlug: string, addons: CartAddonSelection[]) => void;
   setServiceCustomization: (
@@ -75,7 +74,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
             ...prev,
             {
               serviceSlug,
-              quantity: 1,
               eventDate: opts.eventDate,
               addons: opts.addons?.length ? opts.addons : undefined,
               customization: opts.customization,
@@ -86,10 +84,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           line.serviceSlug === serviceSlug
             ? {
                 ...line,
-                quantity:
-                  opts.addons !== undefined || opts.customization !== undefined
-                    ? line.quantity
-                    : line.quantity + 1,
                 eventDate: opts.eventDate ?? line.eventDate,
                 addons:
                   opts.addons !== undefined
@@ -108,16 +102,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback((serviceSlug: string) => {
     setCart(prev => prev.filter(line => line.serviceSlug !== serviceSlug));
-  }, []);
-
-  const setQuantity = useCallback((serviceSlug: string, quantity: number) => {
-    setCart(prev =>
-      quantity <= 0
-        ? prev.filter(line => line.serviceSlug !== serviceSlug)
-        : prev.map(line =>
-            line.serviceSlug === serviceSlug ? { ...line, quantity } : line,
-          ),
-    );
   }, []);
 
   const setEventDate = useCallback((serviceSlug: string, eventDate: string) => {
@@ -166,10 +150,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     () => ({
       cart,
       wishlist,
-      cartCount: cart.reduce((sum, line) => sum + line.quantity, 0),
+      cartCount: cart.length,
       addToCart,
       removeFromCart,
-      setQuantity,
       setEventDate,
       setServiceAddons,
       setServiceCustomization,
@@ -182,7 +165,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       wishlist,
       addToCart,
       removeFromCart,
-      setQuantity,
       setEventDate,
       setServiceAddons,
       setServiceCustomization,

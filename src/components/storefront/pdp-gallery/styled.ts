@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { brandColors, brandRgb } from '@/theme/brand';
-import { fontSizes, radii } from '@/theme';
+import { fontSizes, radii, secondaryButton, smallButton } from '@/theme';
 
 export const Frame = styled.div`
   position: relative;
@@ -80,34 +80,11 @@ export const RatingBadge = styled(Badge)`
 `;
 
 export const CustomizeButton = styled.button`
+  ${secondaryButton}
+  ${smallButton}
   position: absolute;
-  top: 0.875rem;
-  right: 0.875rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.85rem;
-
-  @media (max-width: 575px) {
-    top: 0.625rem;
-    right: 0.625rem;
-    padding: 0.375rem 0.625rem;
-    font-size: 0.75rem;
-  }
-  border: none;
-  border-radius: ${radii.full};
-  background: ${brandColors.pink500};
-  color: #ffffff;
-  font-size: ${fontSizes.xs};
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  transition: transform 0.16s ease, background 0.16s ease;
-
-  &:hover {
-    background: var(--color-primary-hover);
-    transform: translateY(-1px);
-  }
+  top: 0.75rem;
+  right: 0.75rem;
 `;
 
 export const ActivePreviewBar = styled.div`
@@ -136,19 +113,8 @@ export const PreviewBarActions = styled.div`
 `;
 
 export const MiniBtn = styled.button`
-  padding: 0.25rem 0.6rem;
-  border-radius: ${radii.full};
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-  }
+  ${secondaryButton}
+  ${smallButton}
 `;
 
 export const Thumbs = styled.div`

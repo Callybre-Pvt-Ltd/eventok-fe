@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ENV } from '@/config/env';
 import {
   ADVANCE_PERCENT,
   COMMISSION_PERCENT,
@@ -39,16 +40,20 @@ export function PriceBreakdown({ pricing, note }: PriceBreakdownProps) {
           {formatPrice(pricing.customerTotal)}
         </PriceRowValue>
       </PriceRow>
-      <PriceRow>
-        <PriceRowLabel>
-          {t('vendor.wizard_advance', { percent: ADVANCE_PERCENT })}
-        </PriceRowLabel>
-        <PriceRowValue>{formatPrice(pricing.advance)}</PriceRowValue>
-      </PriceRow>
-      <PriceRow>
-        <PriceRowLabel>{t('vendor.wizard_remaining')}</PriceRowLabel>
-        <PriceRowValue>{formatPrice(pricing.remaining)}</PriceRowValue>
-      </PriceRow>
+      {ENV.paymentsEnabled && (
+        <>
+          <PriceRow>
+            <PriceRowLabel>
+              {t('vendor.wizard_advance', { percent: ADVANCE_PERCENT })}
+            </PriceRowLabel>
+            <PriceRowValue>{formatPrice(pricing.advance)}</PriceRowValue>
+          </PriceRow>
+          <PriceRow>
+            <PriceRowLabel>{t('vendor.wizard_remaining')}</PriceRowLabel>
+            <PriceRowValue>{formatPrice(pricing.remaining)}</PriceRowValue>
+          </PriceRow>
+        </>
+      )}
       {note && <EstimateNote>{note}</EstimateNote>}
     </PricePanel>
   );
