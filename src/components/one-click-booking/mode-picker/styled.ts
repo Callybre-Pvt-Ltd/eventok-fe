@@ -4,7 +4,7 @@ import { fontFamily, fontSizes, media, radii } from '@/theme';
 export const Grid = styled.div`
   display: grid;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
 
   ${media.md} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14,7 +14,7 @@ export const Grid = styled.div`
 
 export const Mode = styled.button<{ $active: boolean }>`
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.875rem;
   width: 100%;
   padding: 1rem;
@@ -29,6 +29,11 @@ export const Mode = styled.button<{ $active: boolean }>`
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease;
+
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
 
   svg {
     flex-shrink: 0;
@@ -48,6 +53,13 @@ export const ModeTitle = styled.span`
 
 export const ModeText = styled.span`
   display: block;
-  font-size: ${fontSizes.caption};
+  margin-top: 0.125rem;
+  font-size: ${fontSizes.sm};
+  line-height: 1.5;
   color: var(--color-text-secondary);
+`;
+
+export const ModeExample = styled(ModeText)`
+  margin-top: 0.375rem;
+  font-size: ${fontSizes.caption};
 `;

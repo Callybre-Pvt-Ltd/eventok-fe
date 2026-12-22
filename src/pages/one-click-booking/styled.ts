@@ -30,3 +30,10 @@ export const Lead = styled.p`
   line-height: 1.55;
   color: var(--color-text-secondary);
 `;
+
+export const Question = styled.h2`
+  margin: 0 0 0.875rem;
+  font-size: ${fontSizes.lg};
+  font-weight: 700;
+  color: var(--color-text);
+`;

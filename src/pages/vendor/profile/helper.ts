@@ -67,6 +67,9 @@ export function useVendorProfile() {
 
   return {
     form,
+    fillState: (state?: string) => {
+      if (state) form.setFieldValue('state', state);
+    },
     vendor,
     email: user?.email,
     initialValues: {

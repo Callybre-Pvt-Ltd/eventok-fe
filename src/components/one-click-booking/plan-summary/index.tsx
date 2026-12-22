@@ -1,7 +1,6 @@
-import { Button, Input, Progress } from 'antd';
+import { Button, Progress } from 'antd';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/components/checkout/form-field';
 import {
   Line,
   LineText,
@@ -12,10 +11,7 @@ import {
   TotalBlock,
 } from '@/components/one-click-booking/shared/styled';
 import { ENV } from '@/config/env';
-import {
-  parseAmount,
-  selectionLineTotal,
-} from '@/utils/one-click-booking/plan';
+import { selectionLineTotal } from '@/utils/one-click-booking/plan';
 import { formatPrice } from '@/utils/storefront/pricing';
 import { budgetProgress, type PlanSummaryProps } from './helper';
 import { Items, PriceCell, RemoveButton } from './styled';
@@ -25,7 +21,6 @@ export function PlanSummary({
   total,
   advance,
   budget,
-  onUpdateDetail,
   onRemove,
   onContinue,
 }: PlanSummaryProps) {
@@ -67,22 +62,11 @@ export function PlanSummary({
         </Items>
       )}
 
-      <FormField
-        label={t('planner.budget')}
-        optionalLabel={t('storefront.optional')}
-        htmlFor="planner-budget"
-      >
-        <Input
-          id="planner-budget"
-          type="number"
-          min={0}
-          step={5000}
-          prefix="₹"
-          value={budget ?? ''}
-          onChange={event =>
-            onUpdateDetail('budget', parseAmount(event.target.value, 0))
-          }
-        />
+      <TotalBlock>
+        <Line>
+          <span>{t('storefront.cartTotal')}</span>
+          <Total>{formatPrice(total)}</Total>
+        </Line>
         {progress && (
           <>
             <Progress
@@ -97,13 +81,6 @@ export function PlanSummary({
             </Muted>
           </>
         )}
-      </FormField>
-
-      <TotalBlock>
-        <Line>
-          <span>{t('storefront.cartTotal')}</span>
-          <Total>{formatPrice(total)}</Total>
-        </Line>
         {ENV.paymentsEnabled && (
           <Line>
             <span>{t('planner.bookingAmount')}</span>
@@ -119,7 +96,7 @@ export function PlanSummary({
         disabled={selections.length === 0}
         onClick={onContinue}
       >
-        {t('planner.continue')}
+        {t('planner.toReview')}
       </Button>
     </SidePanel>
   );

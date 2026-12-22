@@ -17,10 +17,10 @@ export const storefront = {
   about: 'About Us',
   contact: 'Contact Us',
   faq: 'FAQs',
-  packageBuilderNav: 'Build a Package',
+  packageBuilderNav: 'Choose Services Myself',
 
   navAllServices: 'All Services',
-  navOneClickBooking: 'One-Click Booking',
+  navOneClickBooking: 'Plan My Event',
   navPackages: 'Packages',
   navWedding: 'Wedding',
   navBirthday: 'Birthday',
@@ -32,7 +32,7 @@ export const storefront = {
 
   heroPrev: 'Previous slide',
   heroNext: 'Next slide',
-  heroExplore: 'Explore All Events',
+  heroExplore: 'Browse all services',
   heroHowItWorks: 'How It Works',
   heroSlideLabel: 'Go to slide {{index}}',
 
@@ -48,7 +48,7 @@ export const storefront = {
   scrollRight: 'Scroll right',
 
   recentCelebrations: 'HANDPICKED FOR YOUR OCCASIONS',
-  trendingTitle: 'Trendiest Decorations',
+  trendingTitle: 'Popular decorations',
   trendingSubtitle: 'Loved by customers across every celebration this month',
 
   weddingEyebrow: 'Wedding Specials & Inspiration',
@@ -75,7 +75,7 @@ export const storefront = {
 
   packagesTitle: 'Packages',
   packagesSubtitle:
-    'Several services from one vendor, booked together for less.',
+    'A package is a set of services from one vendor, sold together at one price. Open one to see exactly what you get.',
   packagesSearch: 'Search packages or vendors',
   packagesByVendor: 'Filter by vendor',
   packagesAnyVendor: 'All vendors',
@@ -112,7 +112,7 @@ export const storefront = {
   previousWorkPlay: 'Play clip',
 
   footerTagline:
-    'EventOK brings verified event partners, transparent pricing and on-ground supervision to every celebration.',
+    'Compare event services, see the price first and book everything for your celebration in one place.',
   footerCompany: 'Company',
   footerServices: 'Services',
   footerCategories: 'Categories',
@@ -249,5 +249,13 @@ export const storefront = {
   packageNotes: 'Notes for the setup team (optional)',
   packageBookingSignInNote:
     'Sign in to choose a saved address or book this package.',
-  ocCtaTitle: 'Need several services for one event?',
+  ocCtaTitle: 'Want to choose each service yourself?',
+  ocCtaText:
+    'Make your own list for your event and send it to all the vendors in one request.',
+  planCardTitle: 'Book everything for your event together',
+  planCardText:
+    'Tell us the occasion, city and date. Choose what you need and send one request.',
+  planCardCta: 'Plan my event',
+  occasionTitle: 'Shop by occasion',
+  occasionText: 'See what is on offer for your celebration.',
 };

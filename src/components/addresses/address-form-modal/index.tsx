@@ -1,5 +1,7 @@
 import { Checkbox, Form, Input, Radio } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { CitySelect } from '@/components/global/city-select';
+import { StateSelect } from '@/components/global/state-select';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import type { CustomerAddress, CustomerAddressPayload } from '@/types';
 import {
@@ -145,21 +147,26 @@ export function AddressFormModal({
         </Form.Item>
 
         <FormTwoColumn>
-          <Form.Item
-            name="city"
-            label={t('customer.addressCity')}
-            rules={[
-              {
-                required: true,
-                whitespace: true,
-                message: t('customer.addressFieldRequired'),
-              },
-            ]}
-          >
-            <Input
-              placeholder={t('customer.addressCityPlaceholder')}
-              maxLength={120}
-            />
+          <Form.Item noStyle dependencies={['city']}>
+            {({ setFieldValue }) => (
+              <Form.Item
+                name="city"
+                label={t('customer.addressCity')}
+                rules={[
+                  {
+                    required: true,
+                    whitespace: true,
+                    message: t('customer.addressFieldRequired'),
+                  },
+                ]}
+              >
+                <CitySelect
+                  onChange={(_city, state) => {
+                    if (state) setFieldValue('state', state);
+                  }}
+                />
+              </Form.Item>
+            )}
           </Form.Item>
 
           <Form.Item
@@ -173,10 +180,7 @@ export function AddressFormModal({
               },
             ]}
           >
-            <Input
-              placeholder={t('customer.addressStatePlaceholder')}
-              maxLength={120}
-            />
+            <StateSelect />
           </Form.Item>
         </FormTwoColumn>
 

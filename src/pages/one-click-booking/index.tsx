@@ -1,18 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { LoadingState } from '@/components/global/loading-state';
-import { DetailsPanel } from '@/components/one-click-booking/details-panel';
-import { DetailsSummary } from '@/components/one-click-booking/details-summary';
+import { EventBar } from '@/components/one-click-booking/event-bar';
+import { EventStep } from '@/components/one-click-booking/event-step';
 import { ModePicker } from '@/components/one-click-booking/mode-picker';
 import { PackagesPanel } from '@/components/one-click-booking/packages-panel';
 import { Receipt } from '@/components/one-click-booking/receipt';
 import { ReviewPanel } from '@/components/one-click-booking/review-panel';
 import { ServicesPanel } from '@/components/one-click-booking/services-panel';
-import { TwoColumns } from '@/components/one-click-booking/shared/styled';
 import { StepBar } from '@/components/one-click-booking/step-bar';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import type { BookingMode } from '@/types/one-click-booking';
 import { useOneClickBooking } from './helper';
-import { Head, Lead, Page, Title } from './styled';
+import { Head, Lead, Page, Question, Title } from './styled';
 
 interface OneClickBookingPageProps {
   defaultMode?: BookingMode;
@@ -49,54 +47,53 @@ export default function OneClickBookingPage({
         </Head>
 
         {step === 1 && (
-          <ModePicker value={planner.mode} onChange={planner.setMode} />
+          <EventStep
+            details={details}
+            errors={planner.errors}
+            onUpdate={planner.updateDetail}
+            onContinue={planner.saveEvent}
+          />
         )}
-        {step === 1 && planner.mode === 'smart' && (
+
+        {step > 1 && (
+          <EventBar details={details} onEdit={() => planner.setStep(1)} />
+        )}
+
+        {step === 2 && (
+          <>
+            <Question>{t('planner.modeQuestion')}</Question>
+            <ModePicker value={planner.mode} onChange={planner.setMode} />
+          </>
+        )}
+        {step === 2 && planner.mode === 'smart' && (
           <PackagesPanel
             catalog={catalog.packages}
+            selectedKey={plan.smartPackageKey}
             onSelect={planner.selectPackage}
             onPickServices={() => planner.setMode('custom')}
           />
         )}
-        {step === 1 && planner.mode === 'custom' && (
+        {step === 2 && planner.mode === 'custom' && (
           <ServicesPanel
             catalog={catalog.services}
             plan={plan}
             budget={details.budget}
-            onUpdateDetail={planner.updateDetail}
-            onContinue={() => planner.setStep(2)}
+            onContinue={() => planner.setStep(3)}
           />
         )}
 
-        {step === 2 && (
-          <TwoColumns>
-            <DetailsPanel
-              details={details}
-              selectedAddressId={planner.savedAddress?.id ?? null}
-              onSelectAddress={planner.selectSavedAddress}
-              onClearAddress={planner.clearSavedAddress}
-              onUpdate={planner.updateDetail}
-            />
-            <DetailsSummary
-              selections={plan.selections}
-              packageName={plan.smartPackageName}
-              total={plan.total}
-              advance={plan.advance}
-              checking={review.isChecking}
-              onBack={() => planner.setStep(1)}
-              onCheck={planner.checkAvailability}
-            />
-          </TwoColumns>
-        )}
-
-        {step === 3 && !review.previewData && <LoadingState />}
-        {step === 3 && review.previewData && (
+        {step === 3 && (
           <ReviewPanel
-            preview={review.previewData}
+            review={review}
             selections={plan.selections}
+            total={plan.total}
             details={details}
+            errors={planner.errors}
             isSignedIn={planner.isSignedIn}
-            submitting={review.isSubmitting}
+            selectedAddressId={planner.savedAddress?.id ?? null}
+            onSelectAddress={planner.selectSavedAddress}
+            onClearAddress={planner.clearSavedAddress}
+            onUpdate={planner.updateDetail}
             onRemoveItem={planner.removeItem}
             onBack={() => planner.setStep(2)}
             onSubmit={planner.submit}

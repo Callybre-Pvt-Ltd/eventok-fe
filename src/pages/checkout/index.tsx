@@ -4,6 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AddressSelector } from '@/components/addresses';
 import { FormField } from '@/components/checkout/form-field';
+import { CitySelect } from '@/components/global/city-select';
 import { OrderSummary } from '@/components/checkout/order-summary';
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
@@ -189,12 +190,11 @@ export default function CheckoutPage() {
                   htmlFor="checkout-city"
                   error={errorText(fieldErrors.city)}
                 >
-                  <Input
+                  <CitySelect
                     id="checkout-city"
                     status={statusOf(fieldErrors.city)}
                     value={form.city}
-                    onChange={event => setField('city', event.target.value)}
-                    autoComplete="address-level2"
+                    onChange={city => setField('city', city)}
                   />
                 </FormField>
                 <FormField

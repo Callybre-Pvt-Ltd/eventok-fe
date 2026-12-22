@@ -17,16 +17,12 @@ import {
   HeroSection,
   HeroWrap,
   OfferCard,
-  OfferChip,
   OfferCtaPill,
   OfferHeadline,
-  OfferRibbon,
   OfferSub,
   PrimaryCta,
   PromoStack,
-  QuickBadge,
   QuickGrid,
-  QuickHead,
   QuickPlannerCard,
   QuickSub,
   QuickTile,
@@ -40,22 +36,22 @@ import {
 
 const QUICK_EVENTS = [
   {
-    label: 'Birthday',
+    labelKey: 'storefront.navBirthday',
     img: photography.birthdays[0],
     to: `${ROUTES.SHOP}?event=birthday`,
   },
   {
-    label: 'Anniversary',
+    labelKey: 'storefront.navAnniversary',
     img: photography.anniversary[0],
     to: `${ROUTES.SHOP}?event=anniversary`,
   },
   {
-    label: 'Baby Shower',
+    labelKey: 'storefront.navBabyShower',
     img: photography.birthdays[2],
     to: `${ROUTES.SHOP}?event=baby-shower`,
   },
   {
-    label: 'Wedding',
+    labelKey: 'storefront.navWedding',
     img: photography.weddings[0],
     to: `${ROUTES.SHOP}?event=wedding`,
   },
@@ -152,31 +148,23 @@ export function HeroCarousel() {
 
         <PromoStack>
           <OfferCard to={ROUTES.ONE_CLICK_BOOKING}>
-            <OfferChip>One-Click Wedding Booking</OfferChip>
-            <OfferRibbon>
-              <OfferHeadline>Quick Smart Packages</OfferHeadline>
-              <OfferSub>Or Customize Your Entire Event in 1 Request</OfferSub>
-            </OfferRibbon>
+            <OfferHeadline>{t('storefront.planCardTitle')}</OfferHeadline>
+            <OfferSub>{t('storefront.planCardText')}</OfferSub>
             <OfferCtaPill>
-              Start One-Click Booking <ArrowRight size={13} />
+              {t('storefront.planCardCta')} <ArrowRight size={15} />
             </OfferCtaPill>
           </OfferCard>
 
           <QuickPlannerCard>
-            <QuickHead>
-              <QuickTitle>
-                <span>Plan Your</span>
-                <QuickBadge>Event Now</QuickBadge>
-              </QuickTitle>
-              <QuickSub>
-                Book Verified Decorators for Your Special Occasions
-              </QuickSub>
-            </QuickHead>
+            <div>
+              <QuickTitle>{t('storefront.occasionTitle')}</QuickTitle>
+              <QuickSub>{t('storefront.occasionText')}</QuickSub>
+            </div>
             <QuickGrid>
               {QUICK_EVENTS.map(item => (
-                <QuickTile key={item.label} to={item.to}>
-                  <img src={item.img} alt={item.label} loading="lazy" />
-                  <span>{item.label}</span>
+                <QuickTile key={item.labelKey} to={item.to}>
+                  <img src={item.img} alt="" loading="lazy" />
+                  <span>{t(item.labelKey)}</span>
                 </QuickTile>
               ))}
             </QuickGrid>

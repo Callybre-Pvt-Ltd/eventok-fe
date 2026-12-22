@@ -4,8 +4,8 @@ import type { WizardStep } from '@/types/one-click-booking';
 import { StepButton, StepNumber, Steps } from './styled';
 
 const STEPS = [
-  { step: 1, labelKey: 'planner.stepServices' },
-  { step: 2, labelKey: 'planner.stepDetails' },
+  { step: 1, labelKey: 'planner.stepEvent' },
+  { step: 2, labelKey: 'planner.stepServices' },
   { step: 3, labelKey: 'planner.stepReview' },
 ] as const;
 

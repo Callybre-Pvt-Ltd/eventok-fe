@@ -9,10 +9,10 @@ export function PackageBuilderCta() {
     <Section>
       <div>
         <Title>{t('storefront.ocCtaTitle')}</Title>
-        <Text>{t('planner.lead')}</Text>
+        <Text>{t('storefront.ocCtaText')}</Text>
       </div>
-      <PrimaryLink to={ROUTES.ONE_CLICK_BOOKING}>
-        {t('planner.title')}
+      <PrimaryLink to={ROUTES.PACKAGE_BUILDER}>
+        {t('planner.modeServices')}
       </PrimaryLink>
     </Section>
   );

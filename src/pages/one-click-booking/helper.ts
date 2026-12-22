@@ -17,15 +17,34 @@ import type {
   WizardStep,
 } from '@/types/one-click-booking';
 import { withNextPath } from '@/utils/auth/auth-return';
-import { emptyEventDetails } from '@/utils/one-click-booking/plan';
+import {
+  contactErrors,
+  emptyEventDetails,
+  eventErrors,
+  isClean,
+  rememberCity,
+  type EventErrors,
+} from '@/utils/one-click-booking/event-details';
 import {
   clearOneClickDraft,
   readOneClickDraft,
   saveOneClickDraft,
 } from '@/utils/storefront/checkout-draft';
 
-const startingStep = (draft: Partial<OneClickDraft> | null): WizardStep =>
-  draft?.selections?.length && draft.step && draft.step < 4 ? draft.step : 1;
+/** Never lands on a step whose earlier answers are missing or out of date. */
+const startingStep = (draft: Partial<OneClickDraft> | null): WizardStep => {
+  const details = { ...emptyEventDetails(), ...draft?.details };
+  if (!draft?.step || !isClean(eventErrors(details))) return 1;
+  if (draft.step >= 3) return draft.selections?.length ? 3 : 2;
+  return draft.step;
+};
+
+const scrollToFirstError = () =>
+  window.requestAnimationFrame(() =>
+    document
+      .querySelector('[data-field-error="true"]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+  );
 
 export function useOneClickBooking(defaultMode: BookingMode) {
   const { t } = useTranslation();
@@ -37,9 +56,12 @@ export function useOneClickBooking(defaultMode: BookingMode) {
   const urlMode = searchParams.get('mode');
 
   const [step, setStep] = useState<WizardStep>(() => startingStep(draft));
+  // A link that names a way of choosing wins over what was open last time.
   const [mode, setMode] = useState<BookingMode>(
     urlMode === 'custom' || urlMode === 'smart'
       ? urlMode
+      : defaultMode === 'custom'
+      ? 'custom'
       : draft?.mode ?? defaultMode,
   );
   const [details, setDetails] = useState<OneClickEventDetails>(() => ({
@@ -50,8 +72,10 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     null,
   );
 
-  const catalog = usePlanCatalog(searchParams.get('track') || 'all');
-  const plan = usePlanSelections(draft, catalog.allServices);
+  const [errors, setErrors] = useState<EventErrors>({});
+
+  const catalog = usePlanCatalog(details, searchParams.get('track') || 'all');
+  const plan = usePlanSelections(draft);
   const { selections, smartPackageKey, smartPackageName } = plan;
 
   const snapshot = useMemo<OneClickDraft>(
@@ -90,22 +114,49 @@ export function useOneClickBooking(defaultMode: BookingMode) {
 
   const updateDetail = useCallback<UpdateEventDetail>((field, value) => {
     setDetails(prev => ({ ...prev, [field]: value }));
+    setErrors(prev => ({ ...prev, [field]: undefined }));
+    // A saved address belongs to its own city.
+    if (field === 'location') setSavedAddress(null);
   }, []);
+
+  /** Shows what is missing and says whether the customer may go on. */
+  const passes = (found: EventErrors): boolean => {
+    setErrors(found);
+    if (isClean(found)) return true;
+    scrollToFirstError();
+    return false;
+  };
+
+  const saveEvent = () => {
+    if (!passes(eventErrors(details))) return;
+    rememberCity(details.location);
+    setStep(2);
+  };
 
   const selectPackage = (pkg: SmartPackage, customize: boolean) => {
     plan.applyPackage(pkg, customize);
-    updateDetail('eventType', pkg.event_type || details.eventType);
     if (customize) {
       setMode('custom');
-      message.success(t('planner.packageOpened', { name: pkg.name }));
+      message.info(
+        t(
+          Number(pkg.savings) > 0
+            ? 'planner.packageOpenedFullPrice'
+            : 'planner.packageOpened',
+          { name: pkg.name },
+        ),
+      );
     } else {
       setMode('smart');
-      setStep(2);
+      setStep(3);
     }
   };
 
-  const selectSavedAddress = useCallback((address: CustomerAddress) => {
+  const selectSavedAddress = (address: CustomerAddress) => {
+    if (address.city !== details.location) {
+      message.info(t('planner.cityFromAddress', { city: address.city }));
+    }
     setSavedAddress(address);
+    setErrors({});
     setDetails(prev => ({
       ...prev,
       location: address.city,
@@ -114,34 +165,15 @@ export function useOneClickBooking(defaultMode: BookingMode) {
       contactName: address.fullName || prev.contactName,
       contactPhone: address.mobileNumber || prev.contactPhone,
     }));
-  }, []);
+  };
 
   const clearSavedAddress = useCallback(() => setSavedAddress(null), []);
-
-  const checkAvailability = () => {
-    if (selections.length === 0) {
-      message.warning(t('planner.needService'));
-      setStep(1);
-    } else if (!details.eventDate) {
-      message.warning(t('planner.needDate'));
-    } else if (!details.location.trim()) {
-      message.warning(t('planner.needCity'));
-    } else {
-      review.check(selections);
-    }
-  };
 
   const submit = () => {
     if (!session) {
       // The draft is already saved, so login can come straight back here.
       navigate(withNextPath(ROUTES.LOGIN, `${pathname}${search}`));
-    } else if (
-      !details.contactName.trim() ||
-      details.contactPhone.trim().length < 8
-    ) {
-      message.warning(t('planner.needContact'));
-      setStep(2);
-    } else {
+    } else if (passes(contactErrors(details))) {
       review.submit();
     }
   };
@@ -149,12 +181,7 @@ export function useOneClickBooking(defaultMode: BookingMode) {
   const removeItem = (itemId: string) => {
     const next = selections.filter(item => item.id !== itemId);
     plan.setSelections(next);
-    if (next.length === 0) {
-      review.reset();
-      setStep(1);
-    } else {
-      review.check(next);
-    }
+    if (next.length === 0) setStep(2);
   };
 
   const startOver = () => {
@@ -163,13 +190,13 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     plan.clear();
     setDetails(emptyEventDetails());
     setSavedAddress(null);
+    setErrors({});
     setStep(1);
   };
 
   const canOpenStep = (target: WizardStep): boolean =>
     target === 1 ||
-    (target === 2 && selections.length > 0) ||
-    (target === 3 && Boolean(review.previewData));
+    (isClean(eventErrors(details)) && (target === 2 || selections.length > 0));
 
   return {
     step,
@@ -181,12 +208,13 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     plan,
     review,
     details,
+    errors,
     updateDetail,
+    saveEvent,
     selectPackage,
     savedAddress,
     selectSavedAddress,
     clearSavedAddress,
-    checkAvailability,
     submit,
     removeItem,
     startOver,

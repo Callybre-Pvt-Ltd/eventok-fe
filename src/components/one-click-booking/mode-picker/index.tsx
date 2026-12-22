@@ -1,21 +1,11 @@
-import { PackageCheck, SlidersHorizontal } from 'lucide-react';
+import { CircleCheck, ListChecks, PackageCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { BookingMode } from '@/types/one-click-booking';
-import { Grid, Mode, ModeText, ModeTitle } from './styled';
+import { Grid, Mode, ModeExample, ModeText, ModeTitle } from './styled';
 
 const MODES = [
-  {
-    mode: 'smart',
-    Icon: PackageCheck,
-    titleKey: 'planner.modePackages',
-    textKey: 'planner.modePackagesText',
-  },
-  {
-    mode: 'custom',
-    Icon: SlidersHorizontal,
-    titleKey: 'planner.modeServices',
-    textKey: 'planner.modeServicesText',
-  },
+  { mode: 'smart', Icon: PackageCheck, key: 'planner.modePackages' },
+  { mode: 'custom', Icon: ListChecks, key: 'planner.modeServices' },
 ] as const;
 
 interface ModePickerProps {
@@ -27,8 +17,8 @@ export function ModePicker({ value, onChange }: ModePickerProps) {
   const { t } = useTranslation();
 
   return (
-    <Grid>
-      {MODES.map(({ mode, Icon, titleKey, textKey }) => (
+    <Grid role="group" aria-label={t('planner.modeQuestion')}>
+      {MODES.map(({ mode, Icon, key }) => (
         <Mode
           key={mode}
           type="button"
@@ -36,11 +26,13 @@ export function ModePicker({ value, onChange }: ModePickerProps) {
           aria-pressed={value === mode}
           onClick={() => onChange(mode)}
         >
-          <Icon size={22} aria-hidden="true" />
+          <Icon size={24} aria-hidden="true" />
           <span>
-            <ModeTitle>{t(titleKey)}</ModeTitle>
-            <ModeText>{t(textKey)}</ModeText>
+            <ModeTitle>{t(key)}</ModeTitle>
+            <ModeText>{t(`${key}Text`)}</ModeText>
+            <ModeExample>{t(`${key}Example`)}</ModeExample>
           </span>
+          {value === mode && <CircleCheck size={20} aria-hidden="true" />}
         </Mode>
       ))}
     </Grid>

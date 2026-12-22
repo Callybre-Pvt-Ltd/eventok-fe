@@ -14,7 +14,6 @@ export interface OneClickSelection {
   id: string;
   title: string;
   categoryName: string;
-  trackId: string;
   price: number;
   advanceAmount: number;
   imageUrl: string | null;

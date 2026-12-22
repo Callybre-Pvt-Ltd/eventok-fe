@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { EVENT_TYPE_OPTIONS } from '@/constants/event-types';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useCartLines } from '@/hooks/storefront/use-cart-lines';
@@ -39,21 +40,6 @@ export const NOTES_LIMIT = 2000;
 
 export const isPastDay = (date: Dayjs): boolean =>
   date.isBefore(dayjs(), 'day');
-
-const EVENT_TYPES = [
-  'Wedding',
-  'Reception',
-  'Engagement',
-  'Haldi',
-  'Mehndi',
-  'Sangeet',
-  'Birthday',
-  'Anniversary',
-  'Baby Shower',
-  'Corporate Event',
-  'Housewarming',
-  'Other',
-];
 
 /** What the first service in the cart is usually booked for. */
 const SUGGESTED_EVENT_TYPE: Record<CatalogEventType, string> = {
@@ -350,7 +336,10 @@ export function useCheckoutPage() {
     form,
     setField,
     eventType,
-    eventTypeOptions: EVENT_TYPES.map(value => ({ value, label: value })),
+    eventTypeOptions: EVENT_TYPE_OPTIONS.map(({ value, labelKey }) => ({
+      value: value as string,
+      label: t(labelKey),
+    })),
     selectedAddressId,
     selectSavedAddress,
     clearSavedAddress,

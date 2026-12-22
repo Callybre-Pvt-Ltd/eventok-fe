@@ -6,18 +6,21 @@ export const SearchSlot = styled.div`
   min-width: 0;
 `;
 
-export const Tracks = styled.div`
-  margin-bottom: 1rem;
+export const Filters = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  ${media.belowSm} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
 `;
 
-export const Grid = styled.div`
+export const Groups = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-
-  ${media.md} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: 2rem;
 `;
 
 export const ContinueBar = styled.div`

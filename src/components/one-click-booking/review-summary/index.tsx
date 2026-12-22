@@ -15,7 +15,10 @@ import { formatPrice } from '@/utils/storefront/pricing';
 import { Note } from './styled';
 
 interface ReviewSummaryProps {
-  preview: ConsolidatedPreviewResponse;
+  /** Null until the vendors' calendars have been checked. */
+  preview: ConsolidatedPreviewResponse | null;
+  serviceCount: number;
+  total: number;
   blocked: boolean;
   submitting: boolean;
   isSignedIn: boolean;
@@ -25,6 +28,8 @@ interface ReviewSummaryProps {
 
 export function ReviewSummary({
   preview,
+  serviceCount,
+  total,
   blocked,
   submitting,
   isSignedIn,
@@ -37,19 +42,23 @@ export function ReviewSummary({
     <SidePanel>
       <PanelTitle>{t('storefront.cartSummary')}</PanelTitle>
       <Line>
-        <span>{t('planner.stepServices')}</span>
-        <span>{preview.items.length}</span>
+        <span>{t('planner.yourServices')}</span>
+        <span>{serviceCount}</span>
       </Line>
-      <Line>
-        <span>{t('planner.vendors')}</span>
-        <span>{preview.vendor_partner_count}</span>
-      </Line>
+      {preview && (
+        <Line>
+          <span>{t('planner.vendors')}</span>
+          <span>{preview.vendor_partner_count}</span>
+        </Line>
+      )}
       <TotalBlock>
         <Line>
           <span>{t('storefront.cartTotal')}</span>
-          <Total>{formatPrice(Number(preview.estimated_total) || 0)}</Total>
+          <Total>
+            {formatPrice(Number(preview?.estimated_total ?? total) || 0)}
+          </Total>
         </Line>
-        {ENV.paymentsEnabled && (
+        {ENV.paymentsEnabled && preview && (
           <>
             <Line>
               <span>{t('planner.bookingAmount')}</span>
@@ -71,14 +80,10 @@ export function ReviewSummary({
           loading={submitting}
           onClick={onSubmit}
         >
-          {t(
-            isSignedIn
-              ? 'storefront.checkoutSend'
-              : 'storefront.checkoutSignInToBook',
-          )}
+          {t(isSignedIn ? 'planner.send' : 'planner.signInToSend')}
         </Button>
         <Button size="large" block onClick={onBack}>
-          {t('planner.editDetails')}
+          {t('planner.backToServices')}
         </Button>
       </Actions>
       <Note>

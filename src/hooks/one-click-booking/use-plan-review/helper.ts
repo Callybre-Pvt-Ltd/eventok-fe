@@ -1,19 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { bookingService } from '@/services';
 import { buildBookingAddressPayload } from '@/services/addressService';
-import type {
-  ConsolidatedBooking,
-  ConsolidatedPreviewResponse,
-  CustomerAddress,
-} from '@/types';
-import type {
-  OneClickDraft,
-  OneClickSelection,
-  WizardStep,
-} from '@/types/one-click-booking';
+import type { ConsolidatedBooking, CustomerAddress } from '@/types';
+import type { OneClickDraft, WizardStep } from '@/types/one-click-booking';
 import { planKey, toBookingItems } from '@/utils/one-click-booking/plan';
 import { clearOneClickDraft } from '@/utils/storefront/checkout-draft';
 
@@ -32,52 +24,27 @@ export function usePlanReview({
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { details, selections, step } = plan;
-  const [preview, setPreview] = useState<{
-    key: string;
-    data: ConsolidatedPreviewResponse;
-  } | null>(null);
   const [receipt, setReceipt] = useState<ConsolidatedBooking | null>(null);
 
-  // An availability answer only counts for the exact plan it was asked about.
-  const previewData =
-    preview?.key === planKey(selections, details) ? preview.data : null;
-
-  const previewMutation = useMutation({
-    mutationFn: async (items: OneClickSelection[]) => {
+  // The answer only counts for the exact plan it was asked about, so the plan is the key.
+  const previewQuery = useQuery({
+    queryKey: ['one-click', 'preview', planKey(selections, details)],
+    enabled: step === 3 && selections.length > 0,
+    retry: false,
+    queryFn: async () => {
       const res = await bookingService.previewConsolidatedBooking({
         event_date: details.eventDate || null,
-        event_type: details.eventType || 'Wedding',
+        event_type: details.eventType,
         location: details.location.trim() || null,
         guest_count: details.guestCount,
-        items: toBookingItems(items),
+        items: toBookingItems(selections),
       });
       if (res.error || !res.data) {
         throw new Error(res.error ?? t('planner.checkFailed'));
       }
-      return { key: planKey(items, details), data: res.data };
-    },
-    onSuccess: result => {
-      setPreview(result);
-      setStep(3);
-    },
-    onError: (err: Error) => {
-      // Back to the details, where the check can be started again.
-      setStep(2);
-      message.error(err.message);
+      return res.data;
     },
   });
-
-  // Coming back from login lands on the review, which needs a fresh answer.
-  useEffect(() => {
-    if (
-      step === 3 &&
-      !previewData &&
-      !previewMutation.isPending &&
-      selections.length > 0
-    ) {
-      previewMutation.mutate(selections);
-    }
-  }, [previewData, previewMutation, selections, step]);
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -89,10 +56,10 @@ export function usePlanReview({
         pincode: details.pincode,
       });
       const res = await bookingService.createConsolidatedBooking({
-        source_mode: plan.mode === 'smart' ? 'smart_package' : 'custom_event',
+        source_mode: plan.smartPackageKey ? 'smart_package' : 'custom_event',
         smart_package_key: plan.smartPackageKey,
         smart_package_name: plan.smartPackageName,
-        event_type: details.eventType || 'Wedding',
+        event_type: details.eventType,
         event_date: details.eventDate,
         event_time: details.eventTime || null,
         address_id: address.address_id,
@@ -128,18 +95,14 @@ export function usePlanReview({
     },
   });
 
-  const reset = useCallback(() => {
-    setPreview(null);
-    setReceipt(null);
-  }, []);
-
   return {
-    previewData,
-    check: previewMutation.mutate,
-    isChecking: previewMutation.isPending,
+    preview: previewQuery.data ?? null,
+    isChecking: previewQuery.isFetching,
+    checkError: previewQuery.error?.message ?? null,
+    checkAgain: () => void previewQuery.refetch(),
     submit: () => submitMutation.mutate(),
     isSubmitting: submitMutation.isPending,
     receipt,
-    reset,
+    reset: () => setReceipt(null),
   };
 }

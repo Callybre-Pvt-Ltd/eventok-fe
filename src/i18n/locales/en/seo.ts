@@ -12,9 +12,9 @@ export const seo = {
   packagesTitle: 'Event packages at one price',
   packagesDescription:
     'Ready-made event packages that combine several services at one price. See everything included before you book.',
-  oneClickTitle: 'Plan your event in one click',
+  oneClickTitle: 'Plan your event and book every service together',
   oneClickDescription:
-    'Tell us the occasion, budget and guest count and get a complete plan of services you can book together.',
+    'Tell us the occasion, city and date, choose a ready-made package or your own services, and send one booking request to every vendor.',
   becomeVendorTitle: 'Become a vendor',
   becomeVendorDescription:
     'List your event services on EventOK, receive booking requests and manage them from one place.',

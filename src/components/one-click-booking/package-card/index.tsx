@@ -1,4 +1,4 @@
-import { Button, Tag } from 'antd';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/customer-bookings/booking-card/styled';
 import { ItemThumb } from '@/components/one-click-booking/item-thumb';
@@ -16,56 +16,67 @@ import {
   Foot,
   Item,
   Items,
+  ItemsTitle,
   ItemText,
   Name,
-  TopRow,
 } from './styled';
 
 interface PackageCardProps {
   pkg: SmartPackage;
+  /** Null when the customer gave no budget. */
+  inBudget: boolean | null;
+  selected: boolean;
   onSelect: (pkg: SmartPackage, customize: boolean) => void;
 }
 
-export function PackageCard({ pkg, onSelect }: PackageCardProps) {
+export function PackageCard({
+  pkg,
+  inBudget,
+  selected,
+  onSelect,
+}: PackageCardProps) {
   const { t } = useTranslation();
   const savings = Number(pkg.savings) || 0;
 
   return (
-    <Card>
+    <Card $selected={selected}>
       <div>
-        <TopRow>
-          <Tag color="orange">{pkg.badge}</Tag>
-          <Muted>{pkg.recommended_guests}</Muted>
-        </TopRow>
         <Name>{pkg.name}</Name>
         <Muted>{pkg.description}</Muted>
       </div>
 
-      <Items>
-        {pkg.services.map(service => (
-          <Item key={service.service_id}>
-            <ItemThumb
-              imageUrl={service.image_url}
-              title={service.slot_label}
-            />
-            <ItemText>
-              {service.title}
-              <Muted>{service.slot_label}</Muted>
-            </ItemText>
-            <span>{formatPrice(Number(service.customer_price) || 0)}</span>
-          </Item>
-        ))}
-      </Items>
+      <div>
+        <ItemsTitle>
+          {t('planner.packageIncludes', { count: pkg.services.length })}
+        </ItemsTitle>
+        <Items>
+          {pkg.services.map(service => (
+            <Item key={service.service_id}>
+              <ItemThumb
+                imageUrl={service.image_url}
+                title={service.slot_label}
+              />
+              <ItemText>
+                {service.title}
+                <Muted>{service.slot_label}</Muted>
+              </ItemText>
+              <span>{formatPrice(Number(service.customer_price) || 0)}</span>
+            </Item>
+          ))}
+        </Items>
+      </div>
 
       <Foot>
         <Line>
           <div>
+            <Muted>{t('planner.packageTotal')}</Muted>
             <Total>{formatPrice(Number(pkg.estimated_total) || 0)}</Total>
-            <Muted>
-              {t('planner.serviceCount', { count: pkg.services.length })}
-              {' · '}
-              {t('planner.vendorCount', { count: pkg.vendor_partner_count })}
-            </Muted>
+            {ENV.paymentsEnabled && (
+              <Muted>
+                {t('planner.bookingAmount')}:{' '}
+                {formatPrice(Number(pkg.advance_amount) || 0)}
+              </Muted>
+            )}
           </div>
           <div>
             {savings > 0 && (
@@ -73,10 +84,9 @@ export function PackageCard({ pkg, onSelect }: PackageCardProps) {
                 {t('planner.save', { amount: formatPrice(savings) })}
               </StatusBadge>
             )}
-            {ENV.paymentsEnabled && (
+            {inBudget !== null && (
               <Muted>
-                {t('planner.bookingAmount')}:{' '}
-                {formatPrice(Number(pkg.advance_amount) || 0)}
+                {t(inBudget ? 'planner.inBudget' : 'planner.aboveBudget')}
               </Muted>
             )}
           </div>
@@ -90,7 +100,7 @@ export function PackageCard({ pkg, onSelect }: PackageCardProps) {
             size="large"
             onClick={() => onSelect(pkg, false)}
           >
-            {t('planner.choosePackage')}
+            {t(selected ? 'planner.keepPackage' : 'planner.choosePackage')}
           </Button>
         </Buttons>
       </Foot>

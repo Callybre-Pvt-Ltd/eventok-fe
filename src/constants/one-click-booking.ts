@@ -3,6 +3,8 @@ import type { CatalogService } from '@/types/catalog';
 export interface CustomizeTrack {
   id: string;
   labelKey: string;
+  /** One line on what this kind of service covers. */
+  hintKey?: string;
   slugs: readonly string[];
   keywords: readonly string[];
 }
@@ -17,6 +19,7 @@ export const WEDDING_CUSTOMIZE_TRACKS: readonly CustomizeTrack[] = [
   {
     id: 'venue',
     labelKey: 'planner.trackVenue',
+    hintKey: 'planner.trackVenueHint',
     slugs: [
       'venues-banquet',
       'tent-outdoor',
@@ -28,12 +31,14 @@ export const WEDDING_CUSTOMIZE_TRACKS: readonly CustomizeTrack[] = [
   {
     id: 'stage',
     labelKey: 'planner.trackStage',
+    hintKey: 'planner.trackStageHint',
     slugs: ['stage-backdrop'],
     keywords: ['stage', 'backdrop', 'varmala', 'mandap'],
   },
   {
     id: 'decoration',
     labelKey: 'planner.trackDecoration',
+    hintKey: 'planner.trackDecorationHint',
     slugs: [
       'wedding-decorations',
       'floral-decor',
@@ -56,12 +61,14 @@ export const WEDDING_CUSTOMIZE_TRACKS: readonly CustomizeTrack[] = [
   {
     id: 'catering',
     labelKey: 'planner.trackCatering',
+    hintKey: 'planner.trackCateringHint',
     slugs: ['catering-food-counters', 'cakes-desserts'],
     keywords: ['catering', 'food', 'buffet', 'chaat', 'menu', 'dinner', 'cake'],
   },
   {
     id: 'photography',
     labelKey: 'planner.trackPhotography',
+    hintKey: 'planner.trackPhotographyHint',
     slugs: [
       'photography-videography',
       'photography-setup',
@@ -80,12 +87,14 @@ export const WEDDING_CUSTOMIZE_TRACKS: readonly CustomizeTrack[] = [
   {
     id: 'dj',
     labelKey: 'planner.trackDj',
+    hintKey: 'planner.trackDjHint',
     slugs: ['dj-sound', 'entertainment-artists', 'lighting-ambiance'],
     keywords: ['dj', 'sound', 'music', 'band', 'artist', 'anchor', 'truss'],
   },
   {
     id: 'entry',
     labelKey: 'planner.trackEntry',
+    hintKey: 'planner.trackEntryHint',
     slugs: [
       'entrance-welcome',
       'entrance-welcome-gate',
@@ -125,20 +134,6 @@ export function matchesCustomizeTrack(
   return track.keywords.some(kw => text.includes(kw));
 }
 
-/** `value` is what the API stores, so it stays in English whatever the page language. */
-export const EVENT_TYPE_OPTIONS = [
-  { value: 'Wedding', labelKey: 'planner.eventWedding' },
-  { value: 'Reception', labelKey: 'planner.eventReception' },
-  { value: 'Haldi & Mehndi', labelKey: 'planner.eventHaldi' },
-  { value: 'Sangeet', labelKey: 'planner.eventSangeet' },
-  { value: 'Engagement & Roka', labelKey: 'planner.eventEngagement' },
-  { value: 'Anniversary', labelKey: 'planner.eventAnniversary' },
-  { value: 'Birthday', labelKey: 'planner.eventBirthday' },
-  { value: 'Corporate Event', labelKey: 'planner.eventCorporate' },
-] as const;
-
-export const GUEST_COUNT_PRESETS = [100, 250, 500, 800, 1200] as const;
-
 export const BUDGET_PRESETS = [
   { id: 'all', max: null },
   { id: '50k', max: 50000 },
@@ -146,21 +141,8 @@ export const BUDGET_PRESETS = [
   { id: '2l5', max: 250000 },
 ] as const;
 
-export const PACKAGE_TIERS = [
-  { id: 'all', labelKey: 'planner.tierAll' },
-  { id: 'essential', labelKey: 'planner.tierEssential' },
-  { id: 'classic', labelKey: 'planner.tierClassic' },
-  { id: 'royal', labelKey: 'planner.tierRoyal' },
-  { id: 'vendor_bundle', labelKey: 'planner.tierVendorBundle' },
-] as const;
-
-export const QUICK_CITIES = [
-  'Jaipur',
-  'Udaipur',
-  'Indore',
-  'Delhi NCR',
-  'Mumbai',
-  'Bengaluru',
-  'Pune',
-  'Bhopal',
-] as const;
+/** Which events each built-in package is made for. A vendor's own package fits any event. */
+export const PACKAGE_EVENTS: Record<string, readonly string[]> = {
+  Wedding: ['Wedding', 'Reception'],
+  'Haldi & Sangeet': ['Haldi & Mehndi', 'Sangeet', 'Engagement'],
+};

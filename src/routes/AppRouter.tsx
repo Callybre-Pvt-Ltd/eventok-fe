@@ -72,11 +72,11 @@ export function AppRouter() {
           <Route path={ROUTES.PACKAGES} element={<PackagesPage />} />
           <Route
             path={ROUTES.ONE_CLICK_BOOKING}
-            element={<OneClickBookingPage defaultMode="smart" />}
+            element={<OneClickBookingPage key="smart" defaultMode="smart" />}
           />
           <Route
             path={ROUTES.PACKAGE_BUILDER}
-            element={<OneClickBookingPage defaultMode="custom" />}
+            element={<OneClickBookingPage key="custom" defaultMode="custom" />}
           />
           <Route path={ROUTES.PACKAGE_DETAIL} element={<PackageDetailPage />} />
           <Route path={ROUTES.CART} element={<CartPage />} />

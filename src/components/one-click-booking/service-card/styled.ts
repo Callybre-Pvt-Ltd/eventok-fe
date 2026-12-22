@@ -1,11 +1,18 @@
 import styled from 'styled-components';
-import { cardSurface, fontSizes, textButton } from '@/theme';
+import { cardSurface, fontSizes, media, textButton } from '@/theme';
 
 export const Card = styled.article<{ $selected: boolean }>`
   ${cardSurface}
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
+  ${media.belowMd} {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: start;
+  }
+
   border-color: ${({ $selected }) =>
     $selected ? 'var(--color-primary)' : 'var(--color-border)'};
 `;
@@ -15,6 +22,12 @@ export const Photo = styled.img`
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--color-bg-alt);
+
+  ${media.belowMd} {
+    height: 100%;
+    max-height: 10rem;
+    aspect-ratio: auto;
+  }
 `;
 
 export const NoPhoto = styled.div`
@@ -24,6 +37,13 @@ export const NoPhoto = styled.div`
   background: var(--color-bg-alt);
   font-size: ${fontSizes.sm};
   color: var(--color-text-secondary);
+
+  ${media.belowMd} {
+    height: 100%;
+    max-height: 10rem;
+    aspect-ratio: auto;
+    font-size: ${fontSizes.xs};
+  }
 `;
 
 export const Body = styled.div`

@@ -22,10 +22,7 @@ const isService = (item: OneClickSelection, serviceId: string): boolean =>
   item.itemType === 'service' && item.id === serviceId;
 
 /** What the customer has picked so far, and the extras on each pick. */
-export function usePlanSelections(
-  draft: Partial<OneClickDraft> | null,
-  allServices: CatalogService[],
-) {
+export function usePlanSelections(draft: Partial<OneClickDraft> | null) {
   const { t } = useTranslation();
   const [selections, setSelections] = useState<OneClickSelection[]>(
     () => draft?.selections ?? [],
@@ -94,10 +91,10 @@ export function usePlanSelections(
                 t('planner.packageCategory'),
               ),
             ]
-          : selectionsFromPackageServices(pkg, allServices),
+          : selectionsFromPackageServices(pkg),
       );
     },
-    [allServices, t],
+    [t],
   );
 
   const removeSelection = useCallback((key: string) => {
@@ -141,15 +138,6 @@ export function usePlanSelections(
     setSmartPackage(null);
   }, []);
 
-  const trackCounts = useMemo(
-    () =>
-      selections.reduce<Record<string, number>>((counts, item) => {
-        counts[item.trackId] = (counts[item.trackId] ?? 0) + 1;
-        return counts;
-      }, {}),
-    [selections],
-  );
-
   const total = useMemo(
     () => selections.reduce((sum, item) => sum + selectionLineTotal(item), 0),
     [selections],
@@ -169,7 +157,6 @@ export function usePlanSelections(
     toggleAddon,
     setNotes,
     clear,
-    trackCounts,
     total,
     advance: advanceOf(total),
   };

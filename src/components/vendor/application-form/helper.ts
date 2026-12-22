@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { getAllStates, getCitiesByState } from '@/constants/indiaLocations';
 import { useApplicationDocuments } from '@/components/vendor/application-documents/helper';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { vendorService } from '@/services/vendorService';
@@ -109,17 +108,9 @@ export function useApplicationForm(
     [session?.user, vendor],
   );
 
-  const state = Form.useWatch('state', form);
-  const states = useMemo(
-    () => getAllStates().map(({ name }) => ({ value: name, label: name })),
-    [],
-  );
-  const cities = useMemo(() => {
-    const match = getAllStates().find(item => item.name === state);
-    return match
-      ? getCitiesByState(match.id).map(({ name }) => ({ value: name }))
-      : [];
-  }, [state]);
+  const fillState = (state?: string) => {
+    if (state) form.setFieldValue('state', state);
+  };
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -212,8 +203,7 @@ export function useApplicationForm(
     next,
     submitting,
     error,
-    states,
-    cities,
+    fillState,
     documents,
     showDocumentErrors,
     isEdit: Boolean(vendor),

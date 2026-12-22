@@ -1,13 +1,6 @@
-import {
-  Alert,
-  AutoComplete,
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Steps,
-} from 'antd';
+import { Alert, Button, Form, Input, InputNumber, Steps } from 'antd';
+import { CitySelect } from '@/components/global/city-select';
+import { StateSelect } from '@/components/global/state-select';
 import { ApplicationDocuments } from '@/components/vendor/application-documents';
 import type { VendorPrivate } from '@/types';
 import { useApplicationForm } from './helper';
@@ -88,14 +81,6 @@ export function ApplicationForm({
                   />
                 </Form.Item>
               </WideField>
-              <Form.Item name="state" label={t('vendor.becomeVendorState')}>
-                <Select
-                  showSearch
-                  allowClear
-                  options={app.states}
-                  placeholder={t('onboarding.statePlaceholder')}
-                />
-              </Form.Item>
               <Form.Item
                 name="city"
                 label={t('onboarding.city')}
@@ -108,16 +93,10 @@ export function ApplicationForm({
                   { max: 100, message: t('vendor.becomeVendorCityMax') },
                 ]}
               >
-                <AutoComplete
-                  options={app.cities}
-                  showSearch={{
-                    filterOption: (input, option) =>
-                      String(option?.value ?? '')
-                        .toLowerCase()
-                        .includes(input.toLowerCase()),
-                  }}
-                  placeholder={t('vendor.becomeVendorCityPlaceholder')}
-                />
+                <CitySelect onChange={(_city, state) => app.fillState(state)} />
+              </Form.Item>
+              <Form.Item name="state" label={t('vendor.becomeVendorState')}>
+                <StateSelect />
               </Form.Item>
               <WideField>
                 <Form.Item

@@ -16,5 +16,10 @@ export const common = {
   empty: 'Nothing here yet',
   close: 'Close',
   menu: 'Menu',
+  cityPlaceholder: 'Search your city or town',
+  cityPopular: 'Popular cities',
+  cityAll: 'All cities and towns',
+  cityNotListed: 'Not in the list?',
+  cityUseTyped: 'Use "{{city}}"',
   backToSite: 'Back to public site',
 };

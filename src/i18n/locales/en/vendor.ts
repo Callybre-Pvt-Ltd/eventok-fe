@@ -12,7 +12,6 @@ export const vendor = {
   becomeVendorBusinessNamePlaceholder: 'e.g. Royal Caterers & Decorators',
   becomeVendorOwnerNamePlaceholder: 'Name on Aadhaar / PAN',
   becomeVendorCityMax: 'City cannot exceed 100 characters',
-  becomeVendorCityPlaceholder: 'e.g. Mumbai',
   becomeVendorState: 'State',
   becomeVendorAddress: 'Address',
   becomeVendorAddressPlaceholder: 'Shop or studio address',

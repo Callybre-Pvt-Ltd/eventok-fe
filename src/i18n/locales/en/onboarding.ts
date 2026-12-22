@@ -19,7 +19,7 @@ export const onboarding = {
   businessIntro: 'You can change these later from your vendor profile.',
   statePlaceholder: 'Select a state',
   city: 'City',
-  cityRequired: 'Please enter your city',
+  cityRequired: 'Please select your city',
   aboutPlaceholder: 'What you offer, and what you are known for',
   identityTitle: 'Who owns the business?',
   identityIntro: 'Only the EventOK review team sees these details.',

@@ -2,7 +2,6 @@ import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import type { PublicVendor, VendorPrivate, ServiceResponse } from '@/types';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
 import { compressImage } from '@/utils/compress-image';
-import { getAllStates, getCitiesByState } from '@/constants/indiaLocations';
 
 interface ApiVendor {
   id: string;
@@ -601,6 +600,7 @@ export const vendorService = {
     } catch {
       // Backend does not host static locations; use bundled dataset
     }
+    const { getAllStates } = await import('@/constants/indiaLocations');
     return { data: getAllStates(), error: null };
   },
 
@@ -618,6 +618,7 @@ export const vendorService = {
     } catch {
       // Backend does not host static locations; use bundled dataset
     }
+    const { getCitiesByState } = await import('@/constants/indiaLocations');
     return { data: getCitiesByState(stateId), error: null };
   },
 

@@ -1,6 +1,16 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, iconButton, media, primaryButton, radii } from '@/theme';
+import {
+  cardHover,
+  cardSurface,
+  fontFamily,
+  fontSizes,
+  iconButton,
+  media,
+  primaryButton,
+  radii,
+  smallButton,
+} from '@/theme';
 
 export const HeroSection = styled.section`
   width: 100%;
@@ -228,76 +238,44 @@ export const PromoStack = styled.div`
   }
 `;
 
+export const OfferCtaPill = styled.span`
+  ${primaryButton}
+  ${smallButton}
+  margin-top: 0.5rem;
+`;
+
 export const OfferCard = styled(Link)`
-  position: relative;
-  overflow: hidden;
+  ${cardSurface}
+  ${cardHover}
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 1.125rem;
-  border-radius: 18px;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(135deg, #fffdf9 0%, #fff7ed 100%);
-  text-align: center;
+  gap: 0.375rem;
+  padding: 1.25rem;
+  background: var(--color-primary-light);
+  color: var(--color-text);
   text-decoration: none;
-  box-shadow: 0 4px 16px -4px rgba(234, 88, 12, 0.08);
-  transition: transform 0.2s ease, border-color 0.2s ease;
 
-  &:hover {
-    transform: translateY(-2px);
-    border-color: #ea580c;
+  &:hover ${OfferCtaPill} {
+    background: var(--color-primary-hover);
   }
 `;
 
-export const OfferChip = styled.span`
-  padding: 0.22rem 0.85rem;
-  border-radius: ${radii.full};
-  background: #ffffff;
-  border: 1px solid #fed7aa;
-  color: #c2410c;
-  font-size: 0.72rem;
-  font-weight: 800;
-`;
-
-export const OfferRibbon = styled.div`
-  width: 100%;
-  max-width: 19rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 12px;
-  background: linear-gradient(90deg, #c2410c 0%, #ea580c 100%);
-  border: 2px solid #f59e0b;
-  color: #ffffff;
-  box-shadow: 0 6px 16px -4px rgba(194, 65, 12, 0.28);
-`;
-
-export const OfferHeadline = styled.div`
+export const OfferHeadline = styled.h2`
+  margin: 0;
   font-family: ${fontFamily.display};
-  font-size: clamp(1.15rem, 2vw, 1.4rem);
-  font-weight: 900;
-  line-height: 1.15;
-  color: #fef08a;
-`;
-
-export const OfferSub = styled.div`
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #ffffff;
-  margin-top: 0.1rem;
-`;
-
-export const OfferCtaPill = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 1.05rem;
-  border-radius: ${radii.full};
-  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
-  color: #ffffff;
-  font-size: 0.75rem;
+  font-size: ${fontSizes.lg};
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+  line-height: 1.25;
+  color: var(--color-text);
+`;
+
+export const OfferSub = styled.p`
+  margin: 0;
+  font-size: ${fontSizes.sm};
+  line-height: 1.5;
+  color: var(--color-text-secondary);
 `;
 
 export const QuickPlannerCard = styled.div`
@@ -312,37 +290,18 @@ export const QuickPlannerCard = styled.div`
   box-shadow: 0 4px 16px -4px rgba(28, 25, 23, 0.05);
 `;
 
-export const QuickHead = styled.div`
-  text-align: center;
-`;
-
-export const QuickTitle = styled.div`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+export const QuickTitle = styled.h2`
+  margin: 0;
   font-family: ${fontFamily.display};
-  font-size: 1.02rem;
+  font-size: ${fontSizes.md};
   font-weight: 800;
-  color: #1c1917;
-`;
-
-export const QuickBadge = styled.span`
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 6px;
-  background: #ea580c;
-  color: #ffffff;
-  font-style: italic;
-  font-weight: 800;
+  color: var(--color-text);
 `;
 
 export const QuickSub = styled.p`
-  margin-top: 0.15rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: #57534e;
+  margin: 0.125rem 0 0;
+  font-size: ${fontSizes.caption};
+  color: var(--color-text-secondary);
 `;
 
 export const QuickGrid = styled.div`
