@@ -1,6 +1,6 @@
 import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { STATE_OPTIONS, type StateSelectProps } from './helper';
+import { matchState, STATE_OPTIONS, type StateSelectProps } from './helper';
 
 export function StateSelect({
   id,
@@ -16,7 +16,7 @@ export function StateSelect({
       id={id}
       size={size}
       status={status}
-      value={value || undefined}
+      value={matchState(value)}
       onChange={onChange}
       options={STATE_OPTIONS}
       showSearch={{ optionFilterProp: 'label' }}
