@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AddressCard, AddressFormModal } from '@/components/addresses';
 import { ErrorState } from '@/components/global/error-state';
-import { BecomeVendorModal } from '@/components/vendor/become-vendor-modal';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerProfile } from './helper';
 import {
@@ -58,14 +57,9 @@ export default function CustomerProfilePage() {
             <User size={18} aria-hidden="true" />
             <SectionTitle>{t('customer.personalInfo')}</SectionTitle>
           </SectionTitleRow>
-          {profile.user?.role === 'vendor' || profile.hasVendorAccount ? (
-            <Tag color="orange">VENDOR PARTNER</Tag>
-          ) : profile.user?.role === 'admin' ||
-            profile.user?.role === 'super_admin' ? (
-            <Tag color="red">ADMIN</Tag>
-          ) : (
-            <Tag color="default">CUSTOMER</Tag>
-          )}
+          <Tag color={profile.hasVendorAccount ? 'orange' : 'default'}>
+            {profile.roleLabel}
+          </Tag>
         </SectionHeader>
 
         <FormRow>
@@ -96,10 +90,7 @@ export default function CustomerProfilePage() {
           <InputGroup>
             <InputLabel>{t('customer.accountRole')}</InputLabel>
             <IdentityPill>
-              <span>
-                {profile.user?.role?.replace('_', ' ').toUpperCase() ||
-                  'CUSTOMER'}
-              </span>
+              <span>{profile.roleLabel}</span>
               {profile.user?.createdAt && (
                 <SmallNote>
                   {t('customer.accountSince')}:{' '}
@@ -240,7 +231,7 @@ export default function CustomerProfilePage() {
               type="primary"
               size="large"
               icon={<Store size={16} />}
-              onClick={() => profile.setBecomeVendorOpen(true)}
+              onClick={() => navigate(ROUTES.BECOME_VENDOR)}
             >
               {t('customer.becomeVendor')}
             </Button>
@@ -279,12 +270,6 @@ export default function CustomerProfilePage() {
         }}
         onCancel={profile.closeAddressModal}
         onSubmit={profile.handleSaveAddress}
-      />
-
-      <BecomeVendorModal
-        open={profile.becomeVendorOpen}
-        onClose={() => profile.setBecomeVendorOpen(false)}
-        onSuccess={() => navigate(ROUTES.VENDOR_DASHBOARD)}
       />
     </ProfileWrap>
   );

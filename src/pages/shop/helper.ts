@@ -8,6 +8,8 @@ import { catalogService } from '@/services';
 import type { CatalogEventType, CatalogSortOption } from '@/types/catalog';
 import { formatPrice } from '@/utils/storefront/pricing';
 
+const PAGE_STEP = 24;
+
 export interface ActiveFilterChip {
   key: string;
   label: string;
@@ -50,6 +52,8 @@ export function useShopPage() {
     data: fetched,
     isLoading,
     isFetching,
+    isError,
+    refetch,
   } = useQuery({
     queryKey: [
       'storefront',
@@ -62,16 +66,17 @@ export function useShopPage() {
         sort,
       },
     ],
-    queryFn: async () =>
-      (
-        await catalogService.list({
-          search: debouncedSearch,
-          categorySlug,
-          minPrice: debouncedMinPrice,
-          maxPrice: debouncedMaxPrice,
-          sort,
-        })
-      ).data ?? [],
+    queryFn: async () => {
+      const res = await catalogService.list({
+        search: debouncedSearch,
+        categorySlug,
+        minPrice: debouncedMinPrice,
+        maxPrice: debouncedMaxPrice,
+        sort,
+      });
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
     placeholderData: keepPreviousData,
   });
 
@@ -257,8 +262,18 @@ export function useShopPage() {
 
   const activeFilterCount = activeFilters.length;
 
+  // Remembered per filter combination, so a new search starts from the top again.
+  const listKey = `${categorySlug ?? ''}?${params.toString()}`;
+  const [shown, setShown] = useState({ key: listKey, count: PAGE_STEP });
+  const visibleCount = shown.key === listKey ? shown.count : PAGE_STEP;
+
   return {
     services,
+    visibleServices: services.slice(0, visibleCount),
+    hasMore: services.length > visibleCount,
+    showMore: () => setShown({ key: listKey, count: visibleCount + PAGE_STEP }),
+    isError: isError && !fetched,
+    retry: () => void refetch(),
     isLoading,
     isFetching,
     filtersOpen,

@@ -162,3 +162,7 @@ export const TopBarTrailing = styled.div`
   gap: 0.75rem;
   flex-shrink: 0;
 `;
+
+export const Notice = styled.div`
+  margin-bottom: ${spacing.md};
+`;

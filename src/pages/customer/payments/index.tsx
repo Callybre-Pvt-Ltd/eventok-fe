@@ -1,20 +1,22 @@
+import dayjs from 'dayjs';
 import { Button } from 'antd';
-import {
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AppPagination } from '@/components/global/app-pagination';
 import { EmptyState } from '@/components/global/empty-state';
+import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { AdminStatusBadge } from '@/components/ui/admin-table';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 import { ROUTES } from '@/constants/routes';
-import type { PaymentStatus } from '@/types';
-import { useCustomerPayments } from './helper';
+import { formatPrice } from '@/utils/storefront/pricing';
+import {
+  PAYMENT_TYPE_KEYS,
+  PAYMENT_VIEW,
+  PAYMENTS_PAGE_SIZE,
+  useCustomerPayments,
+} from './helper';
 import {
   BookingRefChip,
   ItemMeta,
@@ -25,6 +27,7 @@ import {
   PageHeader,
   PageLead,
   PageTitle,
+  PaymentAmount,
   PaymentIconBox,
   PaymentLeft,
   PaymentRight,
@@ -35,148 +38,119 @@ import {
   StatsGrid,
 } from './styled';
 
-function toneForPayment(
-  status: PaymentStatus,
-): 'success' | 'warning' | 'info' | 'error' {
-  switch (status) {
-    case 'completed':
-      return 'success';
-    case 'refunded':
-      return 'info';
-    case 'failed':
-      return 'error';
-    default:
-      return 'warning';
-  }
-}
-
-function iconForPayment(status: PaymentStatus) {
-  switch (status) {
-    case 'completed':
-      return CheckCircle2;
-    case 'refunded':
-      return RotateCcw;
-    case 'failed':
-      return XCircle;
-    default:
-      return Clock;
-  }
-}
-
-function labelForPaymentType(type: string): string {
-  switch (type) {
-    case 'advance':
-      return 'Booking Advance';
-    case 'full':
-      return 'Full Settlement';
-    case 'refund':
-      return 'Refund';
-    default:
-      return type;
-  }
-}
-
 export default function CustomerPaymentsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const { payments, summary, isLoading } = useCustomerPayments();
+  const { payments, total, page, setPage, summary, ...query } =
+    useCustomerPayments();
 
-  if (isLoading) return <LoadingState />;
+  if (query.isLoading) return <LoadingState />;
+  if (query.isError) {
+    return (
+      <ErrorState
+        message={t('customer.paymentsLoadError')}
+        onRetry={query.refetch}
+      />
+    );
+  }
 
   return (
     <>
       <PageHeader>
         <div>
-          <PageEyebrow>Payments &amp; Deposits</PageEyebrow>
+          <PageEyebrow>{t('customer.payments')}</PageEyebrow>
           <PageTitle $palette={palette}>
             {t('customer.paymentHistory')}
           </PageTitle>
-          <PageLead $palette={palette}>
-            Track booking advance deposits, online settlements, and refunds
-            across all your EventOK reservations.
-          </PageLead>
+          <PageLead $palette={palette}>{t('customer.paymentsLead')}</PageLead>
         </div>
         <Link to={ROUTES.CUSTOMER_BOOKINGS}>
-          <Button icon={<CreditCard size={15} />}>View Bookings</Button>
+          <Button icon={<CreditCard size={15} />}>
+            {t('customer.viewBookings')}
+          </Button>
         </Link>
       </PageHeader>
 
       <StatsGrid>
         <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Total Paid</StatLabel>
+          <StatLabel $palette={palette}>{t('customer.totalPaid')}</StatLabel>
           <StatValue $palette={palette}>
-            ₹{summary.totalPaid.toLocaleString('en-IN')}
+            {formatPrice(summary.totalPaid)}
           </StatValue>
         </StatCard>
         <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Pending</StatLabel>
+          <StatLabel $palette={palette}>{t('customer.totalPending')}</StatLabel>
           <StatValue $palette={palette}>
-            ₹{summary.totalPending.toLocaleString('en-IN')}
+            {formatPrice(summary.totalPending)}
           </StatValue>
         </StatCard>
         <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Refunded</StatLabel>
+          <StatLabel $palette={palette}>
+            {t('customer.totalRefunded')}
+          </StatLabel>
           <StatValue $palette={palette}>
-            ₹{summary.totalRefunded.toLocaleString('en-IN')}
+            {formatPrice(summary.totalRefunded)}
           </StatValue>
         </StatCard>
       </StatsGrid>
 
-      {payments.length === 0 ? (
+      {total === 0 ? (
         <EmptyState
           description={t('customer.noPayments')}
           action={
             <Link to={ROUTES.CUSTOMER_BOOKINGS}>
-              <Button type="primary">Go to My Bookings</Button>
+              <Button type="primary">{t('customer.viewBookings')}</Button>
             </Link>
           }
         />
       ) : (
-        <List>
-          {payments.map(payment => {
-            const tone = toneForPayment(payment.status);
-            const Icon = iconForPayment(payment.status);
-            const formattedDate = new Date(
-              payment.createdAt,
-            ).toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            });
-            return (
-              <ListItem $palette={palette} key={payment.id}>
-                <PaymentRow>
-                  <PaymentLeft>
-                    <PaymentIconBox $tone={tone}>
-                      <Icon size={18} />
-                    </PaymentIconBox>
-                    <div>
-                      <ItemTitle $palette={palette}>
-                        {labelForPaymentType(payment.type)}
-                      </ItemTitle>
-                      <ItemMeta $palette={palette}>
-                        <BookingRefChip>
-                          Booking #{payment.bookingId.slice(0, 8)}
-                        </BookingRefChip>
-                        {' · '}
-                        {formattedDate}
-                      </ItemMeta>
-                    </div>
-                  </PaymentLeft>
-
-                  <PaymentRight>
-                    <strong
-                      style={{ fontSize: '1.05rem', color: palette.text }}
-                    >
-                      ₹{payment.amount.toLocaleString('en-IN')}
-                    </strong>
-                    <AdminStatusBadge status={payment.status} />
-                  </PaymentRight>
-                </PaymentRow>
-              </ListItem>
-            );
-          })}
-        </List>
+        <>
+          <List>
+            {payments.map(payment => {
+              const view = PAYMENT_VIEW[payment.status];
+              return (
+                <ListItem $palette={palette} key={payment.id}>
+                  <PaymentRow>
+                    <PaymentLeft>
+                      <PaymentIconBox $tone={view.tone}>
+                        <view.icon size={18} />
+                      </PaymentIconBox>
+                      <div>
+                        <ItemTitle $palette={palette}>
+                          {t(PAYMENT_TYPE_KEYS[payment.type])}
+                        </ItemTitle>
+                        <ItemMeta $palette={palette}>
+                          <BookingRefChip>
+                            {t('customer.bookingRef', {
+                              ref: payment.bookingId.slice(0, 8),
+                            })}
+                          </BookingRefChip>
+                          {' · '}
+                          {dayjs(payment.createdAt).format('D MMM YYYY')}
+                        </ItemMeta>
+                      </div>
+                    </PaymentLeft>
+                    <PaymentRight>
+                      <PaymentAmount>
+                        {formatPrice(payment.amount)}
+                      </PaymentAmount>
+                      <AdminStatusBadge
+                        status={payment.status}
+                        label={t(view.labelKey)}
+                      />
+                    </PaymentRight>
+                  </PaymentRow>
+                </ListItem>
+              );
+            })}
+          </List>
+          <AppPagination
+            current={page}
+            total={total}
+            pageSize={PAYMENTS_PAGE_SIZE}
+            onChange={setPage}
+          />
+        </>
       )}
     </>
   );

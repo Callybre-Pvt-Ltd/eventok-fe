@@ -9,6 +9,18 @@ import { withNextPath } from '@/utils/auth/auth-return';
 import { marketplaceService } from '@/services/marketplaceService';
 import type { CustomerAddress } from '@/types';
 import type { CatalogService, RecommendationItem } from '@/types/catalog';
+import {
+  clearPackageDraft,
+  readPackageDraft,
+  savePackageDraft,
+} from '@/utils/storefront/checkout-draft';
+
+interface PackageDraft {
+  eventDate: string;
+  eventType: string;
+  eventTime: string;
+  notes: string;
+}
 
 export interface PackageDetail {
   id: string;
@@ -27,14 +39,16 @@ export function usePackageDetailPage() {
   const { session } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [eventDate, setEventDate] = useState('');
-  const [eventType, setEventType] = useState('Wedding');
-  const [eventTime, setEventTime] = useState('');
-  const [notes, setNotes] = useState('');
+  // What was filled in before signing in is still there afterwards.
+  const [draft] = useState(() => readPackageDraft<PackageDraft>(packageId));
+  const [eventDate, setEventDate] = useState(draft?.eventDate ?? '');
+  const [eventType, setEventType] = useState(draft?.eventType ?? 'Wedding');
+  const [eventTime, setEventTime] = useState(draft?.eventTime ?? '');
+  const [notes, setNotes] = useState(draft?.notes ?? '');
   const [selectedAddress, setSelectedAddress] =
     useState<CustomerAddress | null>(null);
 
-  const { data, isLoading, error } = useQuery<PackageDetail | null>({
+  const { data, isLoading, error, refetch } = useQuery<PackageDetail | null>({
     queryKey: ['storefront', 'package', packageId],
     queryFn: async () => {
       const res = await marketplaceService.getPackage(packageId);
@@ -98,6 +112,7 @@ export function usePackageDetailPage() {
       return res.data;
     },
     onSuccess: () => {
+      clearPackageDraft(packageId);
       void Promise.all([
         qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
         qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
@@ -110,6 +125,12 @@ export function usePackageDetailPage() {
 
   const book = useCallback(() => {
     if (!session) {
+      savePackageDraft(packageId, {
+        eventDate,
+        eventType,
+        eventTime,
+        notes,
+      } satisfies PackageDraft);
       navigate(withNextPath(ROUTES.LOGIN, `${ROUTES.PACKAGES}/${packageId}`));
       return;
     }
@@ -122,12 +143,23 @@ export function usePackageDetailPage() {
       return;
     }
     bookMutation.mutate();
-  }, [bookMutation, eventDate, navigate, packageId, selectedAddress, session]);
+  }, [
+    bookMutation,
+    eventDate,
+    eventTime,
+    eventType,
+    navigate,
+    notes,
+    packageId,
+    selectedAddress,
+    session,
+  ]);
 
   return {
     pkg: data ?? null,
     recommendations: recommendations ?? [],
     isLoading,
+    retry: () => void refetch(),
     error: error instanceof Error ? error.message : null,
     eventDate,
     setEventDate,

@@ -21,9 +21,13 @@ export function usePackagesShowcase() {
   const [budgetId, setBudgetId] = useState<string>('all');
   const [sort, setSort] = useState<PackageSort>('recommended');
 
-  const { data } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['storefront', 'packages'],
-    queryFn: async () => (await catalogService.getPackages()).data ?? [],
+    queryFn: async () => {
+      const res = await catalogService.getPackages();
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
   });
 
   const allPackages = useMemo(() => data ?? [], [data]);
@@ -81,6 +85,9 @@ export function usePackagesShowcase() {
 
   return {
     packages: allPackages,
+    isLoading,
+    isError,
+    retry: () => void refetch(),
     filteredPackages,
     providers,
     query,

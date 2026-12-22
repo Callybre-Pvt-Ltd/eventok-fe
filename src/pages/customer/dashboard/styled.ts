@@ -12,8 +12,10 @@ export const HubWrap = styled.div`
 
 export const HubHeader = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--color-border);
 `;
@@ -76,12 +78,30 @@ export const BlockHeader = styled.div`
 export const BlockTitle = styled.h2`
   margin: 0;
   font-family: ${fontFamily.display};
-  font-size: 1.05rem;
+  font-size: ${fontSizes.md};
   font-weight: 700;
   color: var(--color-text);
 `;
 
+export const BlockTitleGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  svg {
+    color: var(--color-primary);
+  }
+`;
+
+export const BookingList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+`;
+
 export const BookingRow = styled.div`
+  cursor: pointer;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -112,7 +132,7 @@ export const BookingTitle = styled.span`
 `;
 
 export const BookingMeta = styled.span`
-  font-size: 0.78rem;
+  font-size: ${fontSizes.xs};
   color: var(--color-text-secondary);
 `;
 
@@ -122,7 +142,10 @@ export const LauncherList = styled.div`
   gap: 0.75rem;
 `;
 
-export const LauncherCard = styled.div`
+export const LauncherCard = styled.button`
+  width: 100%;
+  text-align: left;
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -131,9 +154,8 @@ export const LauncherCard = styled.div`
   background: var(--color-bg-alt);
   border: 1px solid var(--color-border);
   border-radius: ${radii.sm};
-  text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 
   &:hover {
     background: var(--color-surface);
@@ -172,6 +194,6 @@ export const LauncherTitle = styled.span`
 `;
 
 export const LauncherSub = styled.span`
-  font-size: 0.75rem;
+  font-size: ${fontSizes.xs};
   color: var(--color-text-secondary);
 `;

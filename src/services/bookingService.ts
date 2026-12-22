@@ -2,6 +2,7 @@ import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import { normalizeAddressSnapshot } from '@/services/addressService';
 import type {
   Booking,
+  BookingPage,
   ConsolidatedBooking,
   ConsolidatedBookingCreatePayload,
   ConsolidatedPreviewRequest,
@@ -9,6 +10,7 @@ import type {
   ServiceResponse,
   SmartPackage,
 } from '@/types';
+import { fetchAllPages } from '@/utils/fetch-all-pages';
 
 export interface EnquiryPayload {
   event_type: string;
@@ -57,6 +59,7 @@ export interface ApiBooking {
   address_snapshot?: Record<string, unknown> | null;
   payment_status?: string | null;
   status: string;
+  rejection_reason?: string | null;
   created_at: string;
   /** Server-side enrichment: what was booked, plus the parties where the API reveals them. */
   item_title?: string | null;
@@ -93,6 +96,8 @@ const mapBookingStatus = (status: string): Booking['status'] => {
       return 'in_progress';
     case 'COMPLETED':
       return 'completed';
+    case 'DISPUTED':
+      return 'disputed';
     case 'REJECTED':
       return 'rejected';
     case 'CANCELLED':
@@ -270,6 +275,7 @@ const mapApiBooking = (
       booking.event_location ?? addressSnapshot?.formattedAddress ?? null,
     eventTime: booking.event_time ?? null,
     paymentStatus: booking.payment_status ?? null,
+    rejectionReason: booking.rejection_reason ?? null,
   };
 };
 
@@ -345,12 +351,14 @@ export const bookingService = {
     return wrap(async () => {
       const [enquiriesRes, bookingsRes, servicesRes, categoriesRes] =
         await Promise.allSettled([
-          apiRequestPaginated<ApiEnquiry>('/enquiries', {
-            query: { page: 1, page_size: 50 },
-          }),
-          apiRequestPaginated<ApiBooking>('/bookings', {
-            query: { page: 1, page_size: 50, scope: 'client' },
-          }),
+          fetchAllPages(query =>
+            apiRequestPaginated<ApiEnquiry>('/enquiries', { query }),
+          ),
+          fetchAllPages(query =>
+            apiRequestPaginated<ApiBooking>('/bookings', {
+              query: { ...query, scope: 'client' },
+            }),
+          ),
           apiRequestPaginated<ServiceBasic>('/services', {
             auth: false,
             query: { page: 1, page_size: 100 },
@@ -361,18 +369,14 @@ export const bookingService = {
           }),
         ]);
 
-      // Catalogue lookups are cosmetic, but losing both booking sources must surface as
-      // an error instead of an empty "No bookings" list.
-      if (
-        enquiriesRes.status === 'rejected' &&
-        bookingsRes.status === 'rejected'
-      ) {
+      // Catalogue lookups are cosmetic, but losing the bookings must surface as an error
+      // instead of an empty "No bookings" list.
+      if (bookingsRes.status === 'rejected') {
         throw bookingsRes.reason;
       }
       const enquiries =
-        enquiriesRes.status === 'fulfilled' ? enquiriesRes.value.items : [];
-      const bookings =
-        bookingsRes.status === 'fulfilled' ? bookingsRes.value.items : [];
+        enquiriesRes.status === 'fulfilled' ? enquiriesRes.value : [];
+      const bookings = bookingsRes.value;
       const services =
         servicesRes.status === 'fulfilled' ? servicesRes.value.items : [];
       const categories =
@@ -424,9 +428,11 @@ export const bookingService = {
   ): Promise<ServiceResponse<Booking[]>> {
     return wrap(async () => {
       const [bookingsRes, servicesRes, packagesRes] = await Promise.allSettled([
-        apiRequestPaginated<ApiBooking>('/bookings', {
-          query: { page: 1, page_size: 50, scope: 'vendor' },
-        }),
+        fetchAllPages(query =>
+          apiRequestPaginated<ApiBooking>('/bookings', {
+            query: { ...query, scope: 'vendor' },
+          }),
+        ),
         apiRequestPaginated<ServiceBasic>(`/vendors/${vendorId}/services`, {
           query: { page: 1, page_size: 100 },
         }),
@@ -452,7 +458,7 @@ export const bookingService = {
       }
 
       return Promise.all(
-        bookingsRes.value.items.map(async item => {
+        bookingsRes.value.map(async item => {
           const mapped = mapApiBooking(item);
           const itemId = item.service_id ?? item.package_id ?? null;
           // Fetch customer contact only after confirmation when enriched row lacked it.
@@ -480,88 +486,34 @@ export const bookingService = {
 
   /**
    * Admin booking queue. The API resolves the vendor, customer, and booked item, and does
-   * the `vendor_id` / `q` filtering, so one search box covers vendors and bookings alike.
+   * the filtering, so one search box covers vendors and bookings alike.
    */
   async getAdminBookings(
     filters: {
       q?: string;
       vendorId?: string;
+      status?: string;
+      page?: number;
+      pageSize?: number;
     } = {},
-  ): Promise<ServiceResponse<Booking[]>> {
+  ): Promise<ServiceResponse<BookingPage>> {
     return wrap(async () => {
       const page = await apiRequestPaginated<ApiBooking>('/admin/bookings', {
         query: {
-          page: 1,
-          page_size: 100,
+          page: filters.page ?? 1,
+          page_size: filters.pageSize ?? 10,
           q: filters.q,
           vendor_id: filters.vendorId,
+          status: filters.status,
         },
       });
-      return page.items.map(item => mapApiBooking(item));
-    });
-  },
-
-  async getAllBookings(): Promise<ServiceResponse<Booking[]>> {
-    return wrap(async () => {
-      const [
-        enquiriesRes,
-        bookingsRes,
-        usersRes,
-        vendorsRes,
-        servicesRes,
-        categoriesRes,
-      ] = await Promise.allSettled([
-        apiRequestPaginated<ApiEnquiry>('/admin/enquiries', {
-          query: { page: 1, page_size: 100 },
-        }),
-        apiRequestPaginated<ApiBooking>('/admin/bookings', {
-          query: { page: 1, page_size: 100 },
-        }),
-        apiRequestPaginated<UserBasic>('/admin/users', {
-          query: { page: 1, page_size: 100 },
-        }),
-        apiRequestPaginated<VendorBasic>('/admin/vendors', {
-          query: { page: 1, page_size: 100 },
-        }),
-        apiRequestPaginated<ServiceBasic>('/services', {
-          auth: false,
-          query: { page: 1, page_size: 100 },
-        }),
-        apiRequestPaginated<CategoryBasic>('/categories', {
-          auth: false,
-          query: { page: 1, page_size: 100 },
-        }),
-      ]);
-
-      const enquiries =
-        enquiriesRes.status === 'fulfilled' ? enquiriesRes.value.items : [];
-      const bookings =
-        bookingsRes.status === 'fulfilled' ? bookingsRes.value.items : [];
-      const users = usersRes.status === 'fulfilled' ? usersRes.value.items : [];
-      const vendors =
-        vendorsRes.status === 'fulfilled' ? vendorsRes.value.items : [];
-      const services =
-        servicesRes.status === 'fulfilled' ? servicesRes.value.items : [];
-      const categories =
-        categoriesRes.status === 'fulfilled' ? categoriesRes.value.items : [];
-
-      const usersById = new Map(users.map(u => [u.id, u]));
-      const vendorsById = new Map(vendors.map(v => [v.id, v]));
-      const servicesById = new Map(services.map(s => [s.id, s]));
-      const categoriesById = new Map(categories.map(c => [c.id, c]));
-
-      return [
-        ...bookings.map(b => mapApiBooking(b, usersById, vendorsById)),
-        ...enquiries.map(e =>
-          mapEnquiryToBooking(
-            e,
-            usersById,
-            vendorsById,
-            servicesById,
-            categoriesById,
-          ),
-        ),
-      ];
+      return {
+        items: page.items.map(item => mapApiBooking(item)),
+        total: page.total,
+        page: page.page,
+        pageSize: page.page_size,
+        pages: page.pages,
+      };
     });
   },
 
@@ -607,6 +559,33 @@ export const bookingService = {
         body: { status: backendStatus },
       });
       return mapApiBooking(booking);
+    });
+  },
+
+  /** The buyer moves their booking to another date; the vendor is notified. */
+  async reschedule(
+    bookingId: string,
+    bookingDate: string,
+  ): Promise<ServiceResponse<Booking>> {
+    return wrap(async () => {
+      const booking = await apiRequest<ApiBooking>(`/bookings/${bookingId}`, {
+        method: 'PATCH',
+        body: { booking_date: bookingDate },
+      });
+      return mapApiBooking(booking);
+    });
+  },
+
+  async createReview(
+    bookingId: string,
+    review: { rating: number; comment?: string },
+  ): Promise<ServiceResponse<null>> {
+    return wrap(async () => {
+      await apiRequest(`/bookings/${bookingId}/reviews`, {
+        method: 'POST',
+        body: review,
+      });
+      return null;
     });
   },
 
@@ -735,13 +714,13 @@ export const bookingService = {
   async getConsolidatedBookings(): Promise<
     ServiceResponse<ConsolidatedBooking[]>
   > {
-    return wrap(async () => {
-      const page = await apiRequestPaginated<ConsolidatedBooking>(
-        '/bookings/consolidated',
-        { query: { page: 1, page_size: 50 } },
-      );
-      return page.items;
-    });
+    return wrap(() =>
+      fetchAllPages(query =>
+        apiRequestPaginated<ConsolidatedBooking>('/bookings/consolidated', {
+          query,
+        }),
+      ),
+    );
   },
 
   async getConsolidatedBooking(

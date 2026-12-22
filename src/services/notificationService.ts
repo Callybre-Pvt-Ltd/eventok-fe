@@ -43,12 +43,35 @@ export const notificationService = {
     });
   },
 
+  async listPage(
+    userId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<ServiceResponse<{ items: Notification[]; total: number }>> {
+    return wrap(async () => {
+      const res = await apiRequestPaginated<ApiNotification>('/notifications', {
+        query: { page, page_size: pageSize },
+      });
+      return {
+        items: res.items.map(n => mapNotification(n, userId)),
+        total: res.total,
+      };
+    });
+  },
+
   async markRead(id: string): Promise<ServiceResponse<null>> {
     return wrap(async () => {
       await apiRequest(`/notifications/${id}`, {
         method: 'PATCH',
         body: { is_read: true },
       });
+      return null;
+    });
+  },
+
+  async markAllRead(): Promise<ServiceResponse<null>> {
+    return wrap(async () => {
+      await apiRequest('/notifications/read-all', { method: 'POST' });
       return null;
     });
   },

@@ -39,9 +39,10 @@ const Eyebrow = styled.p`
 
 interface AuthShellProps {
   children: React.ReactNode;
+  mode?: 'login' | 'register';
 }
 
-export function AuthShell({ children }: AuthShellProps) {
+export function AuthShell({ children, mode = 'login' }: AuthShellProps) {
   const { t } = useTranslation();
   const { palette, benefits } = useAuthShell();
 
@@ -72,9 +73,25 @@ export function AuthShell({ children }: AuthShellProps) {
           <BenefitsLogoWrap>
             <BrandLogo size={32} fontSize="1.35rem" to={ROUTES.HOME} />
           </BenefitsLogoWrap>
-          <Eyebrow>Welcome back</Eyebrow>
-          <h2>Login to {t('common.appName')}</h2>
-          <p>{t('auth.loginSubtitle')}</p>
+          <Eyebrow>
+            {t(
+              mode === 'login'
+                ? 'auth.shellLoginEyebrow'
+                : 'auth.shellRegisterEyebrow',
+            )}
+          </Eyebrow>
+          <h2>
+            {t(
+              mode === 'login'
+                ? 'auth.shellLoginTitle'
+                : 'auth.shellRegisterTitle',
+            )}
+          </h2>
+          <p>
+            {t(
+              mode === 'login' ? 'auth.loginSubtitle' : 'auth.registerSubtitle',
+            )}
+          </p>
           <ul>
             {benefits.map(b => (
               <BenefitItem key={b} $palette={palette}>

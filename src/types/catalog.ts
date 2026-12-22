@@ -100,7 +100,7 @@ export interface CatalogPackage {
   description: string;
   startingPrice: number;
   image: string;
-  serviceSlugs: string[];
+  serviceTitles: string[];
   /** Business name of the vendor who curated the bundle. */
   vendorName: string;
   /** Sum of the component services' own prices, for the strike-through comparison. */

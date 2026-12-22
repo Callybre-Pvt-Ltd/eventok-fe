@@ -1,302 +1,221 @@
-import { Button, Input, InputNumber, Upload } from 'antd';
+import { Button, Form, Input, InputNumber, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, UploadCloud } from 'lucide-react';
+import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
+import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import { VerificationDocuments } from '@/components/vendor/verification-documents';
+import {
+  AADHAAR_PATTERN,
+  GSTIN_PATTERN,
+  PAN_PATTERN,
+  PHONE_PATTERN,
+} from '@/utils/vendor-application/rules';
 import { useVendorProfile } from './helper';
 import {
-  Banner,
   Card,
-  FieldLabel,
-  FormField,
-  FormGrid,
-  PageEyebrow,
+  Fields,
   PageHeader,
   PageLead,
   PageTitle,
-  SaveButtonWrap,
-  UploadCard,
-  UploadGrid,
-  UploadLabel,
-  UploadSection,
-  UploadSectionDesc,
-  UploadSectionTitle,
-  UploadStatus,
+  ProfileStack,
+  SaveRow,
+  SectionLead,
+  SectionTitle,
+  WideField,
 } from './styled';
-import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 
-const STATUS_BANNER: Record<string, string> = {
-  pending: 'vendor.verificationPending',
-  under_review: 'vendor.verificationPending',
-  approved: 'vendor.verificationApproved',
-  rejected: 'vendor.verificationRejected',
-};
+const toUpper = (value?: string) => value?.toUpperCase();
 
 export default function VendorProfilePage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const { user, vendor, isLoading, form, saveMutation, uploadDoc } =
+  const { form, vendor, email, initialValues, save, isLoading, refetch } =
     useVendorProfile();
 
   if (isLoading) return <LoadingState />;
+  if (!vendor) {
+    return (
+      <ErrorState message={t('vendor.profileLoadError')} onRetry={refetch} />
+    );
+  }
 
   return (
     <>
       <PageHeader>
         <div>
-          <PageEyebrow>Partner profile</PageEyebrow>
           <PageTitle $palette={palette}>{t('vendor.profile')}</PageTitle>
-          <PageLead $palette={palette}>
-            Changes save to the EventOK backend — not just this browser.
-          </PageLead>
+          <PageLead $palette={palette}>{t('vendor.profileLead')}</PageLead>
         </div>
+        <Tag color={vendor.status === 'approved' ? 'green' : 'orange'}>
+          {t(`onboarding.status_${vendor.status}`)}
+        </Tag>
       </PageHeader>
 
-      {vendor?.status ? (
-        <Banner $palette={palette}>
-          {t(STATUS_BANNER[vendor.status] ?? 'vendor.verificationPending')}
-        </Banner>
-      ) : null}
-
-      <Card $palette={palette}>
-        <FormGrid>
-          <FormField>
-            <FieldLabel>{t('auth.name')}</FieldLabel>
-            <Input
-              value={form.name}
-              onChange={e => form.setName(e.target.value)}
-              placeholder={t('auth.name')}
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>{t('auth.email')}</FieldLabel>
-            <Input value={user?.email} disabled size="large" />
-          </FormField>
-          <FormField>
-            <FieldLabel>Business name</FieldLabel>
-            <Input
-              value={form.businessName}
-              onChange={e => form.setBusinessName(e.target.value)}
-              placeholder="Business name"
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>{t('admin.ownerName')}</FieldLabel>
-            <Input
-              value={form.ownerName}
-              onChange={e => form.setOwnerName(e.target.value)}
-              placeholder={t('admin.ownerName')}
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>{t('admin.mobileNumber')}</FieldLabel>
-            <Input
-              value={form.mobileNumber}
-              onChange={e => form.setMobileNumber(e.target.value)}
-              placeholder="10-digit mobile number"
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>
-              {t('admin.aadhaar')}
-              {vendor?.maskedAadhaar
-                ? ` — current: ${vendor.maskedAadhaar}`
-                : ''}
-            </FieldLabel>
-            <Input
-              value={form.aadhaarNumber}
-              onChange={e => form.setAadhaarNumber(e.target.value)}
-              placeholder={
-                vendor?.maskedAadhaar
-                  ? 'Enter to replace'
-                  : '12-digit Aadhaar number'
-              }
-              size="large"
-              maxLength={12}
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>
-              {t('admin.pan')}
-              {vendor?.maskedPan ? ` — current: ${vendor.maskedPan}` : ''}
-            </FieldLabel>
-            <Input
-              value={form.panNumber}
-              onChange={e => form.setPanNumber(e.target.value.toUpperCase())}
-              placeholder={
-                vendor?.maskedPan ? 'Enter to replace' : 'ABCDE1234F'
-              }
-              size="large"
-              maxLength={10}
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>{t('admin.gstin')} (optional)</FieldLabel>
-            <Input
-              value={form.gstin}
-              onChange={e => form.setGstin(e.target.value.toUpperCase())}
-              placeholder="15-character GSTIN"
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>{t('auth.city')}</FieldLabel>
-            <Input
-              value={form.city}
-              onChange={e => form.setCity(e.target.value)}
-              placeholder={t('auth.city')}
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>State</FieldLabel>
-            <Input
-              value={form.state}
-              onChange={e => form.setState(e.target.value)}
-              placeholder="State"
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>Address</FieldLabel>
-            <Input
-              value={form.address}
-              onChange={e => form.setAddress(e.target.value)}
-              placeholder="Address"
-              size="large"
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>About your business</FieldLabel>
-            <Input.TextArea
-              value={form.description}
-              onChange={e => form.setDescription(e.target.value)}
-              placeholder="About your business"
-              rows={3}
-            />
-          </FormField>
-          <FormField>
-            <FieldLabel>Years of experience</FieldLabel>
-            <InputNumber
-              value={Number(form.experience) || 0}
-              onChange={v => form.setExperience(String(v ?? 0))}
-              min={0}
-              max={80}
-              style={{ width: '100%' }}
-              size="large"
-            />
-          </FormField>
-          <UploadSection>
-            <div>
-              <UploadSectionTitle>Verification Documents</UploadSectionTitle>
-              <UploadSectionDesc>
-                Upload Aadhaar (front & back) and optional GST certificate for
-                partner verification.
-              </UploadSectionDesc>
-            </div>
-            <UploadGrid>
-              <UploadCard>
-                <UploadLabel>Aadhaar (front)</UploadLabel>
-                <UploadStatus $done={Boolean(vendor?.maskedAadhaar)}>
-                  {vendor?.maskedAadhaar ? (
-                    <>
-                      <CheckCircle2 size={13} /> Uploaded (
-                      {vendor.maskedAadhaar})
-                    </>
-                  ) : (
-                    'Not uploaded'
-                  )}
-                </UploadStatus>
-                <Upload
-                  accept="image/*,.pdf"
-                  showUploadList={false}
-                  beforeUpload={file => {
-                    uploadDoc.mutate({ documentType: 'AADHAAR_FRONT', file });
-                    return false;
-                  }}
+      <ProfileStack>
+        <Card $palette={palette}>
+          <Form
+            form={form}
+            layout="vertical"
+            size="large"
+            initialValues={initialValues}
+            onFinish={values => save.mutate(values)}
+            scrollToFirstError
+          >
+            <SectionTitle>{t('onboarding.businessTitle')}</SectionTitle>
+            <SectionLead>{t('vendor.businessLead')}</SectionLead>
+            <Fields>
+              <WideField>
+                <Form.Item
+                  name="business_name"
+                  label={t('vendor.becomeVendorBusinessName')}
+                  rules={[
+                    {
+                      required: true,
+                      whitespace: true,
+                      message: t('vendor.becomeVendorBusinessNameRequired'),
+                    },
+                  ]}
                 >
-                  <Button
-                    icon={<UploadCloud size={15} />}
-                    loading={uploadDoc.isPending}
-                  >
-                    {vendor?.maskedAadhaar ? 'Replace front' : 'Upload front'}
-                  </Button>
-                </Upload>
-              </UploadCard>
-
-              <UploadCard>
-                <UploadLabel>Aadhaar (back)</UploadLabel>
-                <UploadStatus $done={Boolean(vendor?.maskedAadhaar)}>
-                  {vendor?.maskedAadhaar ? (
-                    <>
-                      <CheckCircle2 size={13} /> Uploaded
-                    </>
-                  ) : (
-                    'Not uploaded'
-                  )}
-                </UploadStatus>
-                <Upload
-                  accept="image/*,.pdf"
-                  showUploadList={false}
-                  beforeUpload={file => {
-                    uploadDoc.mutate({ documentType: 'AADHAAR_BACK', file });
-                    return false;
-                  }}
+                  <Input maxLength={200} />
+                </Form.Item>
+              </WideField>
+              <Form.Item name="city" label={t('auth.city')}>
+                <Input maxLength={100} />
+              </Form.Item>
+              <Form.Item name="state" label={t('vendor.becomeVendorState')}>
+                <Input maxLength={100} />
+              </Form.Item>
+              <WideField>
+                <Form.Item
+                  name="address"
+                  label={t('vendor.becomeVendorAddress')}
                 >
-                  <Button
-                    icon={<UploadCloud size={15} />}
-                    loading={uploadDoc.isPending}
-                  >
-                    {vendor?.maskedAadhaar ? 'Replace back' : 'Upload back'}
-                  </Button>
-                </Upload>
-              </UploadCard>
-
-              <UploadCard>
-                <UploadLabel>GST Certificate</UploadLabel>
-                <UploadStatus $done={Boolean(form.gstin)}>
-                  {form.gstin ? (
-                    <>
-                      <CheckCircle2 size={13} /> {form.gstin}
-                    </>
-                  ) : (
-                    'Optional'
-                  )}
-                </UploadStatus>
-                <Upload
-                  accept="image/*,.pdf"
-                  showUploadList={false}
-                  beforeUpload={file => {
-                    uploadDoc.mutate({ documentType: 'GST_CERTIFICATE', file });
-                    return false;
-                  }}
+                  <Input maxLength={500} />
+                </Form.Item>
+              </WideField>
+              <WideField>
+                <Form.Item
+                  name="description"
+                  label={t('vendor.becomeVendorAbout')}
                 >
-                  <Button
-                    icon={<UploadCloud size={15} />}
-                    loading={uploadDoc.isPending}
-                  >
-                    {t('vendor.gstUpload')}
-                  </Button>
-                </Upload>
-              </UploadCard>
-            </UploadGrid>
-          </UploadSection>
+                  <Input.TextArea rows={3} maxLength={2000} />
+                </Form.Item>
+              </WideField>
+              <Form.Item
+                name="experience_years"
+                label={t('vendor.becomeVendorExperience')}
+              >
+                <InputNumber min={0} max={80} precision={0} />
+              </Form.Item>
+            </Fields>
 
-          <SaveButtonWrap>
-            <Button
-              type="primary"
-              size="large"
-              loading={saveMutation.isPending}
-              onClick={() => saveMutation.mutate()}
-            >
-              {t('common.save')}
-            </Button>
-          </SaveButtonWrap>
-        </FormGrid>
-      </Card>
+            <SectionTitle>{t('vendor.contactAndIdentity')}</SectionTitle>
+            <SectionLead>{t('onboarding.identityIntro')}</SectionLead>
+            <Fields>
+              <Form.Item
+                name="name"
+                label={t('auth.name')}
+                rules={[
+                  {
+                    required: true,
+                    whitespace: true,
+                    message: t('vendor.becomeVendorFullNameRequired'),
+                  },
+                ]}
+              >
+                <Input maxLength={100} autoComplete="name" />
+              </Form.Item>
+              <Form.Item label={t('auth.email')}>
+                <Input value={email} disabled />
+              </Form.Item>
+              <Form.Item name="owner_name" label={t('onboarding.ownerName')}>
+                <Input maxLength={100} />
+              </Form.Item>
+              <Form.Item
+                name="mobile_number"
+                label={t('vendor.becomeVendorPhone')}
+                rules={[
+                  {
+                    pattern: PHONE_PATTERN,
+                    message: t('vendor.becomeVendorPhoneInvalid'),
+                  },
+                ]}
+              >
+                <Input type="tel" autoComplete="tel" />
+              </Form.Item>
+              <Form.Item
+                name="aadhaar_number"
+                label={t('vendor.becomeVendorAadhaar')}
+                extra={
+                  vendor.maskedAadhaar &&
+                  t('onboarding.keepCurrent', { value: vendor.maskedAadhaar })
+                }
+                rules={[
+                  {
+                    pattern: AADHAAR_PATTERN,
+                    message: t('vendor.becomeVendorAadhaarInvalid'),
+                  },
+                ]}
+              >
+                <Input
+                  inputMode="numeric"
+                  maxLength={14}
+                  autoComplete="off"
+                  placeholder={t('vendor.becomeVendorAadhaarPlaceholder')}
+                />
+              </Form.Item>
+              <Form.Item
+                name="pan_number"
+                label={t('vendor.becomeVendorPan')}
+                normalize={toUpper}
+                extra={
+                  vendor.maskedPan &&
+                  t('onboarding.keepCurrent', { value: vendor.maskedPan })
+                }
+                rules={[
+                  {
+                    pattern: PAN_PATTERN,
+                    message: t('vendor.becomeVendorPanInvalid'),
+                  },
+                ]}
+              >
+                <Input
+                  maxLength={10}
+                  autoComplete="off"
+                  placeholder={t('onboarding.panPlaceholder')}
+                />
+              </Form.Item>
+              <Form.Item
+                name="gstin"
+                label={t('vendor.becomeVendorGstin')}
+                normalize={toUpper}
+                rules={[
+                  {
+                    pattern: GSTIN_PATTERN,
+                    message: t('vendor.becomeVendorGstinInvalid'),
+                  },
+                ]}
+              >
+                <Input
+                  maxLength={15}
+                  placeholder={t('vendor.becomeVendorGstinPlaceholder')}
+                />
+              </Form.Item>
+            </Fields>
+            <SaveRow>
+              <Button type="primary" htmlType="submit" loading={save.isPending}>
+                {t('vendor.saveProfile')}
+              </Button>
+            </SaveRow>
+          </Form>
+        </Card>
+
+        <Card $palette={palette}>
+          <SectionTitle>{t('vendor.verificationDocuments')}</SectionTitle>
+          <SectionLead>{t('onboarding.documentsIntro')}</SectionLead>
+          <VerificationDocuments vendorId={vendor.id} />
+        </Card>
+      </ProfileStack>
     </>
   );
 }

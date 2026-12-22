@@ -3,6 +3,8 @@ import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AddressSelector } from '@/components/addresses';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { ROUTES } from '@/constants/routes';
@@ -32,7 +34,6 @@ import {
   ServicePrice,
   ServiceThumb,
   ThumbFallback,
-  StateWrap,
   Strike,
   Title,
   VendorName,
@@ -45,6 +46,7 @@ export default function PackageDetailPage() {
     recommendations,
     isLoading,
     error,
+    retry,
     eventDate,
     setEventDate,
     eventType,
@@ -69,9 +71,11 @@ export default function PackageDetailPage() {
             <ArrowLeft size={15} />
             {t('storefront.packagesBack')}
           </BackLink>
-          <StateWrap>
-            {isLoading ? t('common.loading') : error ?? t('common.error')}
-          </StateWrap>
+          {isLoading ? (
+            <LoadingState />
+          ) : (
+            <ErrorState message={error ?? undefined} onRetry={retry} />
+          )}
         </Page>
       </StoreLayout>
     );

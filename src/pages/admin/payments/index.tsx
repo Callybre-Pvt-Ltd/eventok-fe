@@ -1,206 +1,173 @@
-import { useMemo, useState } from 'react';
-import { Button, Popconfirm, Select, Table } from 'antd';
+import { Button, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
-import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
-import { LoadingState } from '@/components/global/loading-state';
+import { AdminDataTable } from '@/components/admin/data-table';
+import { FilterSelect } from '@/components/admin/filter-select';
+import { AdminPageHeader } from '@/components/admin/page-header';
+import { RefundModal } from '@/components/admin/refund-modal';
 import {
   AdminStatusBadge,
-  AdminTableCard,
   AdminToolbar,
   AdminToolbarLeft,
+  CellSecondary,
+  CellStack,
   PriceCellText,
 } from '@/components/ui/admin-table';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
-import type { Payment } from '@/types';
-import { useAdminPayments } from './helper';
-import {
-  PageEyebrow,
-  PageHeader,
-  PageLead,
-  PageTitle,
-  StatCard,
-  StatLabel,
-  StatValue,
-  StatsGrid,
-} from './styled';
+import type { AdminPayment } from '@/services/adminService';
+import { formatDate, formatRupees, shortId } from '@/utils/admin/format';
+import { PAYMENT_STATUS_FILTERS, useAdminPayments } from './helper';
+import { StatCard, StatLabel, StatsGrid, StatValue } from './styled';
 
 export default function AdminPaymentsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const { payments, isLoading, refundMutation } = useAdminPayments();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const {
+    table,
+    summary,
+    summaryFailed,
+    status,
+    setStatus,
+    bookingId,
+    clearBooking,
+    refundsReady,
+    refundState,
+    refundable,
+    refundTarget,
+    setRefundTarget,
+  } = useAdminPayments();
 
-  const stats = useMemo(() => {
-    const collected = payments
-      .filter(p => p.status === 'completed')
-      .reduce((sum, p) => sum + p.amount, 0);
-    const pending = payments
-      .filter(p => p.status === 'pending')
-      .reduce((sum, p) => sum + p.amount, 0);
-    const refunded = payments
-      .filter(p => p.status === 'refunded')
-      .reduce((sum, p) => sum + p.amount, 0);
-    return { collected, pending, refunded };
-  }, [payments]);
+  const stats = [
+    { label: t('admin.paymentsCollected'), value: summary?.gross_revenue },
+    { label: t('admin.paymentsCommission'), value: summary?.total_commissions },
+    { label: t('admin.paymentsRefunded'), value: summary?.total_refunded },
+  ];
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return payments.filter(p => {
-      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        p.id.toLowerCase().includes(q) ||
-        p.bookingId.toLowerCase().includes(q) ||
-        p.status.toLowerCase().includes(q)
-      );
-    });
-  }, [payments, search, statusFilter]);
-
-  if (isLoading) return <LoadingState />;
-
-  const columns: ColumnsType<Payment> = [
+  const columns: ColumnsType<AdminPayment> = [
     {
-      title: 'Payment ID',
+      title: t('admin.paymentId'),
       dataIndex: 'id',
       key: 'id',
-      render: (id: string) => <code>{id.slice(0, 8)}</code>,
+      render: (id: string) => shortId(id),
     },
     {
-      title: 'Booking Ref',
-      dataIndex: 'bookingId',
-      key: 'bookingId',
-      render: (id: string) => <code>{id ? id.slice(0, 8) : '—'}</code>,
+      title: t('admin.bookingId'),
+      dataIndex: 'booking_id',
+      key: 'booking_id',
+      render: (id: string) => shortId(id),
     },
     {
-      title: 'Amount',
+      title: t('admin.createdAt'),
+      dataIndex: 'created_at',
+      key: 'created_at',
+      render: (value: string) => formatDate(value),
+    },
+    {
+      title: t('admin.amount'),
       dataIndex: 'amount',
       key: 'amount',
       align: 'right',
-      render: (amount: number) => (
-        <PriceCellText $accent>₹{amount.toLocaleString('en-IN')}</PriceCellText>
+      render: (amount: string) => (
+        <PriceCellText>{formatRupees(amount)}</PriceCellText>
       ),
     },
     {
-      title: 'Payment Type',
-      dataIndex: 'type',
-      key: 'type',
-      render: (type: string) => (
-        <span style={{ textTransform: 'capitalize', fontWeight: 600 }}>
-          {type}
-        </span>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
+      title: t('admin.status'),
       key: 'status',
-      render: (status: string) => <AdminStatusBadge status={status} />,
+      render: (_, payment) => {
+        const value = payment.status.toLowerCase();
+        const refund = refundState.get(payment.id);
+        return (
+          <CellStack>
+            <div>
+              <AdminStatusBadge
+                status={value}
+                label={t(`admin.statuses.${value}`)}
+              />
+            </div>
+            {refund && payment.status !== 'REFUNDED' && (
+              <CellSecondary>
+                {t(
+                  refund.processing
+                    ? 'admin.refundProcessing'
+                    : 'admin.refundDone',
+                  { amount: formatRupees(refund.reserved) },
+                )}
+              </CellSecondary>
+            )}
+          </CellStack>
+        );
+      },
     },
     {
-      title: 'Date',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (val: string) =>
-        new Date(val).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        }),
-    },
-    {
-      title: 'Actions',
+      title: t('admin.actions'),
       key: 'actions',
       align: 'right',
-      render: (_, record) =>
-        record.status === 'completed' ? (
-          <Popconfirm
-            title="Issue full refund?"
-            description="This will trigger a refund via Razorpay for this payment."
-            okText="Refund"
-            cancelText="Cancel"
-            onConfirm={() => refundMutation.mutate(record.id)}
-          >
-            <Button size="small" danger loading={refundMutation.isPending}>
-              {t('admin.refund')}
-            </Button>
-          </Popconfirm>
+      fixed: 'right',
+      render: (_, payment) =>
+        refundsReady && refundable(payment) > 0 ? (
+          <Button size="small" danger onClick={() => setRefundTarget(payment)}>
+            {t('admin.refund')}
+          </Button>
         ) : (
-          <span style={{ color: 'var(--color-text-muted)' }}>—</span>
+          '—'
         ),
     },
   ];
 
   return (
     <>
-      <PageHeader>
-        <div>
-          <PageEyebrow>Finance &amp; Settlements</PageEyebrow>
-          <PageTitle $palette={palette}>{t('admin.payments')}</PageTitle>
-          <PageLead $palette={palette}>
-            Monitor advance collections, Razorpay transaction statuses, and
-            issue booking refunds.
-          </PageLead>
-        </div>
-      </PageHeader>
+      <AdminPageHeader
+        eyebrow={t('admin.navFinance')}
+        title={t('admin.payments')}
+        lead={t('admin.paymentsLead')}
+      />
 
       <StatsGrid>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Collected Volume</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{stats.collected.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Pending</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{stats.pending.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Refunded</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{stats.refunded.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
+        {stats.map(stat => (
+          <StatCard key={stat.label} $palette={palette}>
+            <StatLabel $palette={palette}>{stat.label}</StatLabel>
+            <StatValue $palette={palette}>
+              {summaryFailed || stat.value === undefined
+                ? '—'
+                : formatRupees(stat.value)}
+            </StatValue>
+          </StatCard>
+        ))}
       </StatsGrid>
 
       <AdminToolbar>
         <AdminToolbarLeft>
-          <div style={{ width: 'min(100%, 280px)' }}>
-            <CustomAntdSearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search payment or booking ID..."
-            />
-          </div>
-          <Select
-            value={statusFilter}
-            onChange={setStatusFilter}
-            size="large"
-            style={{ width: 170 }}
-            options={[
-              { value: 'all', label: 'All statuses' },
-              { value: 'completed', label: 'Completed' },
-              { value: 'pending', label: 'Pending' },
-              { value: 'refunded', label: 'Refunded' },
-              { value: 'failed', label: 'Failed' },
-            ]}
+          <FilterSelect
+            value={status}
+            onChange={setStatus}
+            label={t('admin.status')}
+            options={PAYMENT_STATUS_FILTERS.map(value => ({
+              value,
+              label: t(`admin.statusFilters.${value}`),
+            }))}
           />
+          {bookingId && (
+            <Tag closable onClose={clearBooking}>
+              {t('admin.paymentsForBooking', { id: shortId(bookingId) })}
+            </Tag>
+          )}
         </AdminToolbarLeft>
       </AdminToolbar>
 
-      <AdminTableCard>
-        <Table
-          dataSource={filtered}
-          columns={columns}
-          rowKey="id"
-          scroll={{ x: 'max-content' }}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          locale={{ emptyText: 'No payments found' }}
+      <AdminDataTable
+        {...table}
+        columns={columns}
+        emptyText={t('admin.paymentsEmpty')}
+      />
+
+      {refundTarget && (
+        <RefundModal
+          payment={refundTarget}
+          refundable={refundable(refundTarget)}
+          onClose={() => setRefundTarget(null)}
         />
-      </AdminTableCard>
+      )}
     </>
   );
 }

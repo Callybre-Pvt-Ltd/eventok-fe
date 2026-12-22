@@ -1,7 +1,6 @@
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { fontFamily, fontSizes, media, radii } from '@/theme';
-
-export * from '@/components/ui/portal-primitives/styled';
 
 export const CockpitWrap = styled.div`
   display: flex;
@@ -19,7 +18,7 @@ export const CockpitHeader = styled.div`
 `;
 
 export const CockpitEyebrow = styled.span`
-  font-size: 0.72rem;
+  font-size: ${fontSizes.xs};
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -28,7 +27,7 @@ export const CockpitEyebrow = styled.span`
 
 export const CockpitTitle = styled.h1`
   margin: 0;
-  font-family: ${fontFamily.display};
+  font-family: ${fontFamily.body};
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 800;
   color: var(--color-text);
@@ -81,14 +80,14 @@ export const MetricTile = styled.div<{ $accent?: boolean }>`
 `;
 
 export const MetricLabel = styled.span`
-  font-size: 0.78rem;
+  font-size: ${fontSizes.xs};
   font-weight: 600;
   color: var(--color-text-secondary);
   letter-spacing: 0.02em;
 `;
 
 export const MetricNumber = styled.span<{ $accent?: boolean }>`
-  font-family: ${fontFamily.display};
+  font-family: ${fontFamily.body};
   font-size: clamp(1.5rem, 2.5vw, 1.85rem);
   font-weight: 800;
   color: ${({ $accent }) =>
@@ -98,7 +97,7 @@ export const MetricNumber = styled.span<{ $accent?: boolean }>`
 `;
 
 export const MetricSubtext = styled.span`
-  font-size: 0.72rem;
+  font-size: ${fontSizes.xs};
   color: var(--color-text-secondary);
 `;
 
@@ -127,6 +126,12 @@ export const SectionBlock = styled.section`
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 `;
 
+export const SideColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+`;
+
 export const BlockHeader = styled.div`
   display: flex;
   align-items: center;
@@ -138,8 +143,8 @@ export const BlockHeader = styled.div`
 
 export const BlockTitle = styled.h2`
   margin: 0;
-  font-family: ${fontFamily.display};
-  font-size: 1.05rem;
+  font-family: ${fontFamily.body};
+  font-size: ${fontSizes.md};
   font-weight: 700;
   color: var(--color-text);
 `;
@@ -154,7 +159,13 @@ export const ActionTileGrid = styled.div`
   }
 `;
 
-export const ActionTile = styled.button`
+export const ActionCount = styled.span`
+  margin-left: auto;
+  color: var(--color-primary);
+  font-weight: 700;
+`;
+
+export const ActionTile = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -165,13 +176,17 @@ export const ActionTile = styled.button`
   color: var(--color-text);
   font-size: ${fontSizes.sm};
   font-weight: 600;
-  cursor: pointer;
-  text-align: left;
+  text-decoration: none;
   transition: all 0.15s ease;
 
   &:hover {
     background: var(--color-surface);
     border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  svg {
+    flex-shrink: 0;
     color: var(--color-primary);
   }
 `;
@@ -198,6 +213,18 @@ export const FeedRow = styled.div`
   }
 `;
 
+export const TextLink = styled(Link)`
+  flex-shrink: 0;
+  font-size: ${fontSizes.sm};
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
 export const FeedInfo = styled.div`
   display: flex;
   flex-direction: column;
@@ -215,6 +242,6 @@ export const FeedTitle = styled.span`
 `;
 
 export const FeedMeta = styled.span`
-  font-size: 0.75rem;
+  font-size: ${fontSizes.xs};
   color: var(--color-text-secondary);
 `;

@@ -1,126 +1,102 @@
+import dayjs from 'dayjs';
 import { Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AppPagination } from '@/components/global/app-pagination';
 import { EmptyState } from '@/components/global/empty-state';
+import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { AdminStatusBadge } from '@/components/ui/admin-table';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
-import { useVendorEarnings } from './helper';
+import { formatPrice } from '@/utils/storefront/pricing';
+import { PAYOUTS_PAGE_SIZE, payoutAmount, useVendorEarnings } from './helper';
 import {
   ItemMeta,
   ItemTitle,
   List,
   ListItem,
-  PageEyebrow,
   PageHeader,
   PageLead,
   PageTitle,
+  PayoutIcon,
+  PayoutRow,
+  PayoutSummary,
   StatCard,
   StatLabel,
-  StatValue,
   StatsGrid,
+  StatValue,
 } from './styled';
 
 export default function VendorEarningsPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const { total, pending, items, isLoading } = useVendorEarnings();
+  const earnings = useVendorEarnings();
 
-  if (isLoading) return <LoadingState />;
-
-  const settled = Math.max(0, total - pending);
+  if (earnings.isLoading) return <LoadingState />;
+  if (earnings.isError) {
+    return (
+      <ErrorState
+        message={t('vendor.earningsLoadError')}
+        onRetry={earnings.refetch}
+      />
+    );
+  }
 
   return (
     <>
       <PageHeader>
         <div>
-          <PageEyebrow>Partner Finance</PageEyebrow>
           <PageTitle $palette={palette}>{t('vendor.earningsTitle')}</PageTitle>
-          <PageLead $palette={palette}>
-            Track your net payout settlements, pending disbursements, and
-            completed event earnings.
-          </PageLead>
+          <PageLead $palette={palette}>{t('vendor.earningsLead')}</PageLead>
         </div>
       </PageHeader>
 
       <StatsGrid>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>{t('vendor.totalEarnings')}</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{total.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Settled Payouts</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{settled.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
-        <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>Pending</StatLabel>
-          <StatValue $palette={palette}>
-            ₹{pending.toLocaleString('en-IN')}
-          </StatValue>
-        </StatCard>
+        {earnings.stats.map(stat => (
+          <StatCard $palette={palette} key={stat.labelKey}>
+            <StatLabel $palette={palette}>{t(stat.labelKey)}</StatLabel>
+            <StatValue $palette={palette}>{formatPrice(stat.value)}</StatValue>
+          </StatCard>
+        ))}
       </StatsGrid>
 
-      {items.length === 0 ? (
-        <EmptyState description="No payout settlements recorded yet. Completed bookings appear here once eligible for payout." />
+      {earnings.count === 0 ? (
+        <EmptyState
+          title={t('vendor.noPayoutsTitle')}
+          description={t('vendor.noPayouts')}
+        />
       ) : (
-        <List>
-          {items.map(payout => {
-            const amount = Number(payout.vendor_amount ?? payout.amount ?? 0);
-            const dateText = new Date(payout.created_at).toLocaleDateString(
-              'en-IN',
-              { day: 'numeric', month: 'short', year: 'numeric' },
-            );
-            return (
+        <>
+          <List>
+            {earnings.items.map(payout => (
               <ListItem $palette={palette} key={payout.id}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.75rem',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 38,
-                        height: 38,
-                        borderRadius: '0.65rem',
-                        background: 'var(--color-primary-light)',
-                        color: 'var(--color-primary)',
-                      }}
-                    >
+                <PayoutRow>
+                  <PayoutSummary>
+                    <PayoutIcon>
                       <Wallet size={17} />
-                    </div>
+                    </PayoutIcon>
                     <div>
                       <ItemTitle $palette={palette}>
-                        ₹{amount.toLocaleString('en-IN')}
+                        {formatPrice(payoutAmount(payout))}
                       </ItemTitle>
                       <ItemMeta $palette={palette}>
-                        Payout #{String(payout.id).slice(0, 8)} · {dateText}
+                        {t('vendor.payoutRef', { ref: payout.id.slice(0, 8) })}
+                        {' · '}
+                        {dayjs(payout.created_at).format('D MMM YYYY')}
                       </ItemMeta>
                     </div>
-                  </div>
-
+                  </PayoutSummary>
                   <AdminStatusBadge status={payout.status} />
-                </div>
+                </PayoutRow>
               </ListItem>
-            );
-          })}
-        </List>
+            ))}
+          </List>
+          <AppPagination
+            current={earnings.page}
+            total={earnings.count}
+            pageSize={PAYOUTS_PAGE_SIZE}
+            onChange={earnings.setPage}
+          />
+        </>
       )}
     </>
   );

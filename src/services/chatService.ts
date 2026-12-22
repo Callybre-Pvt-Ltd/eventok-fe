@@ -70,38 +70,24 @@ export const chatService = {
     });
   },
 
-  async getOrCreateAdminThread(
-    userId: string,
-    _userName: string,
-    _role: UserRole,
-  ): Promise<ServiceResponse<ChatThread>> {
+  /** The customer's support conversation, or null while no room has been opened yet. */
+  async getSupportThread(): Promise<ServiceResponse<ChatThread | null>> {
     return wrap(async () => {
       const page = await apiRequestPaginated<ApiChatRoom>('/chat/rooms', {
         query: { page: 1, page_size: 1 },
       });
-      if (page.items.length > 0) {
-        return mapRoom(page.items[0]);
-      }
-      return {
-        id: `room-${userId}`,
-        participantId: 'support',
-        participantRole: 'admin',
-        participantName: 'EventOK Support',
-        lastMessage: '',
-        updatedAt: new Date().toISOString(),
-        unread: 0,
-      };
+      return page.items.length > 0 ? mapRoom(page.items[0]) : null;
     });
   },
 
   async getMessages(threadId: string): Promise<ServiceResponse<Message[]>> {
     return wrap(async () => {
-      if (!threadId || threadId.startsWith('room-')) return [];
       const page = await apiRequestPaginated<ApiChatMessage>(
         `/chat/rooms/${threadId}/messages`,
         { query: { page: 1, page_size: 100 } },
       );
-      return page.items.map(m => mapMessage(m));
+      // The API returns newest first; a conversation reads top to bottom.
+      return page.items.map(m => mapMessage(m)).reverse();
     });
   },
 
@@ -112,9 +98,6 @@ export const chatService = {
     content: string;
   }): Promise<ServiceResponse<Message>> {
     return wrap(async () => {
-      if (!payload.threadId || payload.threadId.startsWith('room-')) {
-        throw new ApiError('No active chat room found', 'NOT_FOUND', 404);
-      }
       const created = await apiRequest<ApiChatMessage>(
         `/chat/rooms/${payload.threadId}/messages`,
         {

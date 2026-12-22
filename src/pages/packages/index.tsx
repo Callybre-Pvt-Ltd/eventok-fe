@@ -6,8 +6,8 @@ import { StoreLayout } from '@/components/storefront/store-layout';
 export default function PackagesPage() {
   return (
     <StoreLayout>
-      <PackageBuilderCta />
       <PackagesShowcase showEmptyState />
+      <PackageBuilderCta />
       <CategoryTiles />
     </StoreLayout>
   );

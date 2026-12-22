@@ -1,1 +1,6 @@
-export * from '@/components/ui/portal-primitives/styled';
+export {
+  StatCard,
+  StatLabel,
+  StatsGrid,
+  StatValue,
+} from '@/components/ui/portal-primitives/styled';

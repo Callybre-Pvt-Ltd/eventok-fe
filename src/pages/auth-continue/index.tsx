@@ -3,17 +3,16 @@ import { Navigate } from 'react-router-dom';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { Button } from '@/components/ui/button';
-import { ROUTES } from '@/constants/routes';
 import { useAuthContinuePage } from './helper';
 import { PageWrap } from './styled';
 
 export default function AuthContinuePage() {
   const { t } = useTranslation();
-  const { redirectTo, toLogin, failed, sessionError, retry, signOut } =
+  const { redirectTo, loginPath, failed, sessionError, retry, signOut } =
     useAuthContinuePage();
 
   if (redirectTo) return <Navigate to={redirectTo} replace />;
-  if (toLogin) return <Navigate to={ROUTES.LOGIN} replace />;
+  if (loginPath) return <Navigate to={loginPath} replace />;
 
   return (
     <PageWrap>

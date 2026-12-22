@@ -138,9 +138,8 @@ export const StepName = styled.div`
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 
   ${media.md} {
     font-size: 0.875rem;

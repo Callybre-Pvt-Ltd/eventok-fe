@@ -1,3 +1,4 @@
+import { Alert } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/theme';
@@ -18,7 +19,7 @@ import {
 export function ContactForm() {
   const { t } = useTranslation();
   const { palette } = useTheme();
-  const { submitted, loading, onSubmit } = useContactForm();
+  const { submitted, loading, error, onSubmit } = useContactForm();
 
   if (submitted) {
     return (
@@ -56,6 +57,7 @@ export function ContactForm() {
           <Input
             $palette={palette}
             name="name"
+            maxLength={100}
             placeholder={t('landing.contactName')}
             required
           />
@@ -75,10 +77,12 @@ export function ContactForm() {
           <TextArea
             $palette={palette}
             name="message"
+            maxLength={2000}
             placeholder={t('landing.contactMessage')}
             required
           />
         </Field>
+        {error && <Alert type="error" showIcon title={error} />}
         <Button
           type="submit"
           variant="primary"

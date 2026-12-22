@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { useBasket } from '@/hooks/storefront/use-basket';
+import { withNextPath } from '@/utils/auth/auth-return';
 
 const PLACEHOLDER_KEYS = [
   'Birthday decoration',
@@ -13,6 +14,7 @@ const PLACEHOLDER_KEYS = [
 
 export function useStoreHeader() {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const { cartCount, wishlist } = useBasket();
   const [term, setTerm] = useState('');
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -41,6 +43,8 @@ export function useStoreHeader() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return {
+    // Signing in from any page returns to that page.
+    loginPath: withNextPath(ROUTES.LOGIN, `${pathname}${search}`),
     term,
     setTerm,
     submit,

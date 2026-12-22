@@ -1,9 +1,5 @@
-import {
-  clearAuthStorage,
-  consumePendingVendorDraft,
-  peekAuthIntent,
-} from '@/utils/auth/post-auth';
-import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
+import { clearAuthStorage, peekAuthIntent } from '@/utils/auth/post-auth';
+import { apiRequest, ApiError } from '@/api/client';
 import type { ServiceResponse, Session, User, UserRole } from '@/types';
 
 type BackendRole = 'CLIENT' | 'VENDOR' | 'ADMIN' | 'SUPER_ADMIN';
@@ -25,13 +21,6 @@ const toFeRole = (role: BackendRole): UserRole => {
   if (role === 'ADMIN') return 'admin';
   if (role === 'VENDOR') return 'vendor';
   return 'customer';
-};
-
-const toBeRole = (role: UserRole): BackendRole => {
-  if (role === 'super_admin') return 'SUPER_ADMIN';
-  if (role === 'admin') return 'ADMIN';
-  if (role === 'vendor') return 'VENDOR';
-  return 'CLIENT';
 };
 
 const mapUser = (raw: BackendUser, extras?: Partial<User>): User => ({
@@ -83,30 +72,6 @@ const mapVendorStatus = (status: string): User['vendorStatus'] => {
   return 'pending';
 };
 
-const ensureVendorProfile = async (input: {
-  businessName: string;
-  city?: string;
-}): Promise<{ id: string; status: string }> => {
-  try {
-    return await apiRequest<{ id: string; status: string }>('/vendors/me');
-  } catch (error) {
-    // Only a missing profile may be created; a timeout must not POST a duplicate.
-    if (!(error instanceof ApiError && error.status === 404)) throw error;
-    const pendingDraft = consumePendingVendorDraft();
-    return apiRequest<{ id: string; status: string }>('/vendors', {
-      method: 'POST',
-      body: {
-        business_name:
-          pendingDraft?.businessName || input.businessName || 'EventOK Vendor',
-        city: pendingDraft?.city || input.city || null,
-        mobile_number: pendingDraft?.phone || null,
-        owner_name: input.businessName || null,
-        description: null,
-      },
-    });
-  }
-};
-
 const fetchMe = async (): Promise<User> => {
   // `/auth/me` creates the profile on first access, so the sign-up intent has to ride
   // along — otherwise a brand-new vendor would be provisioned as a CLIENT.
@@ -121,19 +86,6 @@ const fetchMe = async (): Promise<User> => {
     vendorId = raw.vendor_id;
     vendorStatus = mapVendorStatus(raw.vendor_status ?? 'PENDING');
     saveMeta(raw.id, { ...meta, vendorStatus, vendorId, city: meta.city });
-  } else if (raw.role === 'VENDOR') {
-    try {
-      const vendor = await ensureVendorProfile({
-        businessName: raw.full_name,
-        city: meta.city,
-      });
-      vendorId = vendor.id;
-      vendorStatus = mapVendorStatus(vendor.status);
-      saveMeta(raw.id, { ...meta, vendorStatus, vendorId, city: meta.city });
-    } catch {
-      vendorStatus = meta.vendorStatus ?? 'pending';
-      vendorId = meta.vendorId;
-    }
   } else if (
     (raw.role === 'ADMIN' || raw.role === 'SUPER_ADMIN') &&
     meta.vendorId
@@ -184,13 +136,6 @@ export const authService = {
     if (raw.vendor_id) {
       vendorId = raw.vendor_id;
       vendorStatus = mapVendorStatus(raw.vendor_status ?? 'PENDING');
-    } else if (raw.role === 'VENDOR') {
-      const vendor = await ensureVendorProfile({
-        businessName: raw.full_name,
-        city: payload.city,
-      });
-      vendorId = vendor.id;
-      vendorStatus = mapVendorStatus(vendor.status);
     }
 
     const nextMeta: Partial<User> = {
@@ -224,66 +169,5 @@ export const authService = {
       });
       return mapUser(raw, loadMeta(raw.id));
     });
-  },
-
-  async listUsers(role?: UserRole): Promise<ServiceResponse<User[]>> {
-    return wrap(async () => {
-      const page = await apiRequestPaginated<BackendUser>('/admin/users', {
-        query: {
-          page: 1,
-          page_size: 100,
-          ...(role ? { role: toBeRole(role) } : null),
-        },
-      });
-      return page.items.map(user => mapUser(user));
-    });
-  },
-
-  async listSuperAdmins(): Promise<ServiceResponse<User[]>> {
-    return wrap(async () => {
-      const items = await apiRequest<BackendUser[]>('/admin/super-admins');
-      return items.map(user => mapUser(user));
-    });
-  },
-
-  async promoteToSuperAdmin(userId: string): Promise<ServiceResponse<User>> {
-    return wrap(async () => {
-      const raw = await apiRequest<BackendUser>(
-        `/admin/super-admins/${userId}/promote`,
-        {
-          method: 'POST',
-        },
-      );
-      return mapUser(raw);
-    });
-  },
-
-  async demoteSuperAdmin(userId: string): Promise<ServiceResponse<User>> {
-    return wrap(async () => {
-      const raw = await apiRequest<BackendUser>(
-        `/admin/super-admins/${userId}/demote`,
-        {
-          method: 'POST',
-        },
-      );
-      return mapUser(raw);
-    });
-  },
-
-  async updateUserRole(
-    userId: string,
-    role: UserRole,
-  ): Promise<ServiceResponse<User>> {
-    return wrap(async () => {
-      const raw = await apiRequest<BackendUser>(`/admin/users/${userId}`, {
-        method: 'PATCH',
-        body: { role: toBeRole(role) },
-      });
-      return mapUser(raw);
-    });
-  },
-
-  getUsers(): User[] {
-    return [];
   },
 };

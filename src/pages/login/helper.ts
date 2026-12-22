@@ -44,19 +44,17 @@ export function useLoginPage() {
 
   const redirectForSession = useCallback(
     (activeSession: Session) => {
-      const from =
-        nextPath ??
-        (location.state as { from?: { pathname: string } })?.from?.pathname;
       navigate(
         getSafeReturnPath(
-          from,
+          nextPath ?? undefined,
           activeSession.user.role,
           activeSession.user.vendorStatus,
+          activeSession.user.vendorId,
         ),
         { replace: true },
       );
     },
-    [location.state, navigate, nextPath],
+    [navigate, nextPath],
   );
 
   useEffect(() => {

@@ -141,6 +141,7 @@ export function EventDetailsPanel({
           <div style={{ marginTop: '1rem' }}>
             <AddressSelector
               selectedAddressId={selectedAddressId}
+              hasTypedAddress={Boolean(details.venueAddress.trim())}
               prefillDefaults={{
                 fullName: details.contactName,
                 mobileNumber: details.contactPhone,

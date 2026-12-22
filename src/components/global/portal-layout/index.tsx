@@ -1,9 +1,11 @@
+import { Alert, Button } from 'antd';
 import { Menu, X } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import type { UserRole } from '@/types';
 import { AccountAvatar } from '@/components/auth/account-avatar';
 import { NotificationBell } from '@/components/global/notification-bell';
 import { PortalSidebar } from '@/components/global/portal-sidebar';
+import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { getRoleLabel } from '@/utils/auth/roles';
 import { getEffectivePortalRole, usePortalLayout } from './helper';
@@ -12,6 +14,7 @@ import {
   Layout,
   Main,
   MenuBtn,
+  Notice,
   RolePill,
   TopBar,
   TopBarCopy,
@@ -28,6 +31,8 @@ export function PortalLayout({ role }: PortalLayoutProps) {
   const { session } = useAuth();
   const effectiveRole = getEffectivePortalRole(role, session?.user.role);
   const {
+    t,
+    applicationNotice,
     palette,
     portalLabel,
     portalEyebrow,
@@ -74,6 +79,22 @@ export function PortalLayout({ role }: PortalLayoutProps) {
           </TopBarTrailing>
         </TopBar>
         <Content>
+          {applicationNotice && (
+            <Notice>
+              <Alert
+                type={applicationNotice === 'rejected' ? 'error' : 'info'}
+                showIcon
+                title={t(`onboarding.banner_${applicationNotice}`)}
+                action={
+                  <Link to={ROUTES.BECOME_VENDOR}>
+                    <Button size="small">
+                      {t(`onboarding.bannerAction_${applicationNotice}`)}
+                    </Button>
+                  </Link>
+                }
+              />
+            </Notice>
+          )}
           <Outlet />
         </Content>
       </Main>

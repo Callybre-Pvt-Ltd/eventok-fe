@@ -1,128 +1,127 @@
-import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
-import { useAuth } from '@/hooks/auth/use-auth';
+import { useTranslation } from 'react-i18next';
+import type { PackageFormValues } from '@/components/vendor/package-form-modal/helper';
+import { vendorPackagesQueryKey } from '@/constants/vendor-services';
+import { useMyPackages, useMyServices } from '@/hooks/vendor/use-my-catalog';
+import { useMyVendor } from '@/hooks/vendor/use-my-vendor';
 import { vendorService } from '@/services';
+import type { ApiPackage } from '@/services/vendorService';
+
+const isSameSet = (a: string[], b: string[]) =>
+  a.length === b.length && a.every(id => b.includes(id));
 
 export function useVendorPackages() {
-  const { session } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const userId = session?.user.id ?? '';
+  const vendorState = useMyVendor();
+  const { vendorId, isApproved } = vendorState;
+  const packagesQuery = useMyPackages(vendorId);
+  const servicesQuery = useMyServices(vendorId);
 
-  const vendorQuery = useQuery({
-    queryKey: ['vendor-profile', userId],
-    queryFn: () => vendorService.getVendorByUserId(userId),
-    enabled: !!userId,
-  });
-  const vendorId = vendorQuery.data?.data?.id ?? '';
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<ApiPackage | null>(null);
 
-  const packagesQuery = useQuery({
-    queryKey: ['vendor-packages', vendorId],
-    queryFn: () => vendorService.listPackages(vendorId),
-    enabled: !!vendorId,
-  });
-
-  const servicesQuery = useQuery({
-    queryKey: ['vendor-services', vendorId],
-    queryFn: () => vendorService.listMyServices(vendorId),
-    enabled: !!vendorId,
-  });
-
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [serviceIds, setServiceIds] = useState<string[]>([]);
-
-  const resetForm = () => {
-    setName('');
-    setDescription('');
-    setPrice('');
-    setServiceIds([]);
-  };
-
-  const invalidatePackages = () => {
-    queryClient.invalidateQueries({ queryKey: ['vendor-packages', vendorId] });
-    queryClient.invalidateQueries({ queryKey: ['storefront', 'packages'] });
-  };
-
-  const createMutation = useMutation({
-    mutationFn: () =>
-      vendorService.createPackage(vendorId, {
-        name: name.trim(),
-        description: description.trim() || undefined,
-        price: Number(price),
-        service_ids: serviceIds,
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: vendorPackagesQueryKey(vendorId),
       }),
-    onSuccess: res => {
-      if (res.error) {
-        message.error(res.error);
-        return;
-      }
-      message.success('Package created and live on the storefront');
-      resetForm();
-      setOpen(false);
-      invalidatePackages();
-    },
-  });
+      queryClient.invalidateQueries({ queryKey: ['storefront'] }),
+    ]);
 
-  /** Vendors control whether a bundle is listed publicly; the storefront only shows
-   *  active packages, so flipping this is what takes it on or off the site. */
-  const toggleActiveMutation = useMutation({
-    mutationFn: async (pkg: { id: string; is_active: boolean }) => {
-      const res = await vendorService.updatePackage(vendorId, pkg.id, {
-        is_active: !pkg.is_active,
-      });
+  const save = useMutation({
+    mutationFn: async ({
+      name,
+      description,
+      price,
+      serviceIds,
+    }: PackageFormValues) => {
+      const details = { name, description, price };
+      const res = editing
+        ? await vendorService.updatePackage(vendorId, editing.id, {
+            ...details,
+            // Replaced as a whole by the API, so only sent when it changed.
+            ...(isSameSet(serviceIds, editing.service_ids)
+              ? {}
+              : { service_ids: serviceIds }),
+          })
+        : await vendorService.createPackage(vendorId, {
+            ...details,
+            service_ids: serviceIds,
+          });
       if (res.error) throw new Error(res.error);
-      return !pkg.is_active;
     },
-    onSuccess: isActive => {
+    onSuccess: () => {
       message.success(
-        isActive ? 'Package is live on the storefront' : 'Package hidden',
+        editing
+          ? t('vendor.packageSaved')
+          : isApproved
+          ? t('vendor.packageCreatedLive')
+          : t('vendor.packageCreatedPending'),
       );
-      invalidatePackages();
+      setFormOpen(false);
+      return refresh();
     },
     onError: (error: Error) => message.error(error.message),
   });
 
-  const publishedServices = (servicesQuery.data?.data ?? []).filter(
-    s => s.status === 'PUBLISHED',
-  );
+  const toggle = useMutation({
+    mutationFn: async (pkg: ApiPackage) => {
+      const res = await vendorService.updatePackage(vendorId, pkg.id, {
+        is_active: !pkg.is_active,
+      });
+      if (res.error) throw new Error(res.error);
+    },
+    onSuccess: (_, pkg) => {
+      message.success(
+        pkg.is_active
+          ? t('vendor.packageNowHidden')
+          : isApproved
+          ? t('vendor.packageNowLive')
+          : t('vendor.packageLiveOnApproval'),
+      );
+      return refresh();
+    },
+    onError: (error: Error) => message.error(error.message),
+  });
 
-  const canSubmit =
-    name.trim().length > 0 && Number(price) > 0 && serviceIds.length > 0;
+  const openForm = (pkg: ApiPackage | null) => {
+    setEditing(pkg);
+    setFormOpen(true);
+  };
 
-  const ESTIMATED_COMMISSION_PERCENT = 3;
-  const preview = useMemo(() => {
-    const individualTotal = publishedServices
-      .filter(s => serviceIds.includes(s.id))
-      .reduce((sum, s) => sum + Number(s.starting_price), 0);
-    const packagePrice = Number(price) || 0;
-    const savings = individualTotal - packagePrice;
-    const commission = Math.round(
-      (packagePrice * ESTIMATED_COMMISSION_PERCENT) / 100,
-    );
-    const customerPrice = packagePrice + commission;
-    return { individualTotal, savings, commission, customerPrice };
-  }, [publishedServices, serviceIds, price]);
+  const services = servicesQuery.data ?? [];
 
   return {
-    packages: packagesQuery.data?.data ?? [],
-    isLoading: packagesQuery.isLoading || vendorQuery.isLoading,
-    publishedServices,
-    open,
-    setOpen,
-    name,
-    setName,
-    description,
-    setDescription,
-    price,
-    setPrice,
-    serviceIds,
-    setServiceIds,
-    createMutation,
-    toggleActiveMutation,
-    canSubmit,
-    preview,
+    packages: packagesQuery.data ?? [],
+    services,
+    hasPublishedServices: services.some(s => s.status === 'PUBLISHED'),
+    activeLabel: isApproved
+      ? t('vendor.packageLive')
+      : t('vendor.liveOnApproval'),
+    formOpen,
+    formKey: `${formOpen}-${editing?.id ?? 'new'}`,
+    editing,
+    openForm,
+    closeForm: () => setFormOpen(false),
+    save,
+    toggle,
+    togglingId: toggle.isPending ? toggle.variables.id : null,
+    isLoading:
+      vendorState.isLoading ||
+      packagesQuery.isLoading ||
+      servicesQuery.isLoading,
+    isError:
+      packagesQuery.isError ||
+      servicesQuery.isError ||
+      (vendorState.isError && !vendorId),
+    refetch: () => {
+      vendorState.refetch();
+      if (!vendorId) return;
+      void packagesQuery.refetch();
+      void servicesQuery.refetch();
+    },
   };
 }

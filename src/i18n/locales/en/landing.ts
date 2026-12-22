@@ -27,7 +27,7 @@ export const landing = {
     'Stories from weddings, birthdays, and corporate events',
   faqTitle: 'Questions answered',
   contactTitle: 'Let us help you plan',
-  contactSubtitle: 'Our concierge team responds within 24 hours.',
+  contactSubtitle: 'Send us a message and our team will reply by email.',
   contactName: 'Your name',
   contactEmail: 'Your email',
   contactMessage: 'Tell us about your event',

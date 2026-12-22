@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { analyticsService } from '@/services';
 
 export type VendorRangeDays = 7 | 30 | 90 | 365;
@@ -34,13 +34,13 @@ export function useVendorAnalytics(initialDays: VendorRangeDays = 30) {
       if (res.error) throw new Error(res.error);
       return res.data;
     },
+    placeholderData: keepPreviousData,
   });
 
   return {
     data: query.data ?? null,
     rangeDays,
     setRangeDays,
-    isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
     refetch: () => void query.refetch(),

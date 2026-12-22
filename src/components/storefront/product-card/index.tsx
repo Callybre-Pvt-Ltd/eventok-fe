@@ -65,7 +65,9 @@ export function ProductCard({ service, width }: ProductCardProps) {
             <Price>{card.price}</Price>
             <OnwardsLabel>Onwards</OnwardsLabel>
           </PriceGroup>
-          <BookButton to={card.to}>{t('storefront.bookNow')}</BookButton>
+          <BookButton type="button" onClick={card.book}>
+            {t('storefront.bookNow')}
+          </BookButton>
         </PriceRow>
       </Body>
     </Card>

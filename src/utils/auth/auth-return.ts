@@ -14,23 +14,41 @@ import { ROUTES } from '@/constants/routes';
 
 export const NEXT_PARAM = 'next';
 
-/** Paths a visitor may be returned to after auth. Anything else is ignored. */
-const ALLOWED_PREFIXES = ['/admin', '/vendor', '/customer'];
-const ALLOWED_EXACT: string[] = [ROUTES.CHECKOUT, ROUTES.CART];
+/** Pages that make no sense as a destination: returning to them would loop. */
+const AUTH_PATHS: string[] = [
+  ROUTES.LOGIN,
+  ROUTES.REGISTER,
+  ROUTES.VENDOR_LOGIN,
+  ROUTES.FORGOT_PASSWORD,
+  ROUTES.SSO_CALLBACK,
+  ROUTES.AUTH_CONTINUE,
+];
+
+const PLACEHOLDER_ORIGIN = 'https://app.invalid';
+
+/** True for the section root itself and anything below it, but not look-alikes. */
+export const isWithin = (pathname: string, section: string) =>
+  pathname === section || pathname.startsWith(`${section}/`);
 
 /**
- * Only same-site app paths are honoured, so a crafted `?next=` cannot bounce someone
- * to another origin after they sign in.
+ * Any page of this site may be returned to, so shoppers land exactly where they were.
+ * The value is resolved the way a browser would resolve it, so a crafted `?next=`
+ * ("//evil.com", "/\\evil.com") cannot bounce someone to another origin.
  */
 export function isSafeNextPath(
   path: string | null | undefined,
 ): path is string {
-  if (!path) return false;
-  // Reject protocol-relative ("//evil.com") and absolute URLs outright.
-  if (!path.startsWith('/') || path.startsWith('//')) return false;
-  const [pathname] = path.split('?');
-  if (ALLOWED_EXACT.includes(pathname)) return true;
-  return ALLOWED_PREFIXES.some(prefix => pathname.startsWith(prefix));
+  if (!path || !path.startsWith('/')) return false;
+  try {
+    const url = new URL(path, PLACEHOLDER_ORIGIN);
+    return (
+      url.origin === PLACEHOLDER_ORIGIN &&
+      !url.pathname.startsWith('//') &&
+      !AUTH_PATHS.some(authPath => isWithin(url.pathname, authPath))
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Reads a validated `next` destination out of a location search string. */

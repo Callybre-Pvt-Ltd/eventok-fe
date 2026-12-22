@@ -1,9 +1,13 @@
 import { Button, Input } from 'antd';
+import { MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { LoadingState } from '@/components/global/loading-state';
+import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/global/empty-state';
-import { useCustomerChat } from './helper';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import { ROUTES } from '@/constants/routes';
+import { useCustomerChat } from './helper';
 import {
   ChatInput,
   ChatWrap,
@@ -15,39 +19,68 @@ import {
 export default function CustomerChatPage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const { messages, message, setMessage, send, isLoading, userId } =
-    useCustomerChat();
-  if (isLoading) return <LoadingState />;
+  const chat = useCustomerChat();
+
+  if (chat.isLoading) return <LoadingState />;
+  if (chat.isError) {
+    return (
+      <ErrorState
+        message={t('customer.chatLoadError')}
+        onRetry={chat.refetch}
+      />
+    );
+  }
+
   return (
     <>
       <PageTitle $palette={palette}>{t('customer.chatWithAdmin')}</PageTitle>
-      <ChatWrap>
-        <Messages $palette={palette}>
-          {messages.length === 0 && (
-            <EmptyState description={t('customer.noMessages')} />
-          )}
-          {messages.map(m => (
-            <MessageBubble
-              key={m.id}
-              $palette={palette}
-              $own={m.senderId === userId}
+      {chat.hasThread ? (
+        <ChatWrap>
+          <Messages $palette={palette}>
+            {chat.messages.length === 0 && (
+              <EmptyState description={t('customer.noMessages')} />
+            )}
+            {chat.messages.map(message => (
+              <MessageBubble
+                key={message.id}
+                $palette={palette}
+                $own={message.senderId === chat.userId}
+              >
+                {message.content}
+              </MessageBubble>
+            ))}
+          </Messages>
+          <ChatInput>
+            <Input
+              value={chat.draft}
+              onChange={event => chat.setDraft(event.target.value)}
+              onPressEnter={chat.send}
+              placeholder={t('customer.chatPlaceholder')}
+              size="large"
+            />
+            <Button
+              type="primary"
+              size="large"
+              loading={chat.isSending}
+              disabled={!chat.canSend}
+              onClick={chat.send}
             >
-              {m.content}
-            </MessageBubble>
-          ))}
-        </Messages>
-        <ChatInput>
-          <Input
-            value={message}
-            onChange={e => setMessage(e.target.value)}
-            onPressEnter={send}
-            placeholder={t('customer.chat')}
-          />
-          <Button type="primary" onClick={send}>
-            {t('common.submit')}
-          </Button>
-        </ChatInput>
-      </ChatWrap>
+              {t('customer.chatSend')}
+            </Button>
+          </ChatInput>
+        </ChatWrap>
+      ) : (
+        <EmptyState
+          icon={MessageSquare}
+          title={t('customer.chatNoRoomTitle')}
+          description={t('customer.chatNoRoomBody')}
+          action={
+            <Link to={ROUTES.CUSTOMER_BOOKINGS}>
+              <Button type="primary">{t('customer.viewBookings')}</Button>
+            </Link>
+          }
+        />
+      )}
     </>
   );
 }

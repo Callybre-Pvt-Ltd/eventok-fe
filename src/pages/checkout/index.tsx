@@ -130,6 +130,7 @@ export default function CheckoutPage() {
               <CardTitle>{t('storefront.checkoutEventDetails')}</CardTitle>
               <AddressSelector
                 selectedAddressId={checkout.selectedAddressId}
+                hasTypedAddress={checkout.hasTypedAddress}
                 prefillDefaults={{
                   fullName: checkout.form.name,
                   mobileNumber: checkout.form.phone,

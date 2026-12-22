@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import { fontFamily, fontSizes, media } from '@/theme';
 
 export const FooterRoot = styled.footer`
   width: 100%;
@@ -51,33 +51,6 @@ export const Tagline = styled.p`
   line-height: 1.55;
   font-weight: 500;
   color: #57534e;
-`;
-
-export const Socials = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-`;
-
-export const SocialButton = styled.a`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: ${radii.full};
-  background: #ffffff;
-  color: #57534e;
-  border: 1px solid #e8e1d5;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
-    transform 0.2s ease;
-
-  &:hover {
-    background: #ea580c;
-    color: #ffffff;
-    border-color: #ea580c;
-    transform: translateY(-2px);
-  }
 `;
 
 export const Column = styled.div`

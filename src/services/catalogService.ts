@@ -1,7 +1,6 @@
 import { CATALOG_MAX_PRICE, DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { photography } from '@/design-system/tokens/photography';
 import {
-  DEFAULT_PAGE_SIZE,
   marketplaceService,
   type ApiCategory,
   type ApiIncludedItem,
@@ -23,6 +22,7 @@ import type {
   VenueListing,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
+import { fetchAllPages } from '@/utils/fetch-all-pages';
 
 const EVENT_FROM_SLUG: Record<string, CatalogEventType> = {
   'wedding-decorations': 'wedding',
@@ -184,28 +184,6 @@ const toRecommendationItem = (
   };
 };
 
-/**
- * First available cover image across a package's component services ('' when none).
- * Lookups run in parallel and are shared through `cache`, since packages often reuse
- * the same services.
- */
-const firstServiceImage = async (
-  serviceIds: string[],
-  cache: Map<string, Promise<string[]>>,
-): Promise<string> => {
-  const lists = await Promise.all(
-    serviceIds.map(serviceId => {
-      let images = cache.get(serviceId);
-      if (!images) {
-        images = marketplaceService.listServiceImages(serviceId);
-        cache.set(serviceId, images);
-      }
-      return images;
-    }),
-  );
-  return lists.find(images => images.length)?.[0] ?? '';
-};
-
 export const catalogService = {
   async list(
     filters: CatalogFilters = {},
@@ -221,7 +199,7 @@ export const catalogService = {
         categoryId = bySlug.get(filters.categorySlug)?.id;
       }
 
-      const page = await marketplaceService.listServices({
+      const query = {
         q: filters.search,
         category_id: categoryId,
         min_price:
@@ -236,14 +214,23 @@ export const catalogService = {
           filters.sort && filters.sort !== 'recommended'
             ? filters.sort
             : undefined,
-        page: 1,
-        page_size: Math.min(100, filters.pageSize ?? DEFAULT_PAGE_SIZE),
-      });
-      if (page.error || !page.data) {
-        throw new Error(page.error ?? 'Failed to load services');
-      }
+      };
+      const fetchPage = async (paging: { page: number; page_size: number }) => {
+        const res = await marketplaceService.listServices({
+          ...query,
+          ...paging,
+        });
+        if (res.error || !res.data) {
+          throw new Error(res.error ?? 'Failed to load services');
+        }
+        return res.data;
+      };
+      // Filters below run in the browser, so without a `pageSize` every service is needed.
+      const cards = filters.pageSize
+        ? (await fetchPage({ page: 1, page_size: filters.pageSize })).items
+        : await fetchAllPages(fetchPage);
 
-      let items: CatalogService[] = page.data.items.map(d => {
+      let items: CatalogService[] = cards.map(d => {
         const cat =
           bySlug.get(d.categorySlug) ??
           byName.get(d.category) ??
@@ -470,8 +457,7 @@ export const catalogService = {
   /**
    * Vendor-created packages, as the public storefront shows them.
    *
-   * A package has no image of its own, so the cover is borrowed from the first component
-   * service that has one. When none of them has a photo the cover is left empty and the card
+   * A package has no image of its own, so the API lends it a component service's cover. When none of them has a photo the cover is left empty and the card
    * draws its own placeholder, rather than dropping in an unrelated stock photo.
    */
   async getPackages(): Promise<ServiceResponse<CatalogPackage[]>> {
@@ -480,24 +466,18 @@ export const catalogService = {
       if (res.error || !res.data) {
         throw new Error(res.error ?? 'Failed to load packages');
       }
-      const imageCache = new Map<string, Promise<string[]>>();
-      return Promise.all(
-        res.data.items.map(async pkg => {
-          const image = await firstServiceImage(pkg.service_ids, imageCache);
-          return {
-            id: pkg.id,
-            slug: pkg.id,
-            name: pkg.name,
-            description: pkg.description ?? '',
-            startingPrice: Number(pkg.customer_price) || Number(pkg.price) || 0,
-            image,
-            serviceSlugs: pkg.service_ids,
-            vendorName: pkg.vendor_name ?? '',
-            individualTotal: Number(pkg.individual_total) || 0,
-            savings: Number(pkg.savings) || 0,
-          };
-        }),
-      );
+      return res.data.items.map(pkg => ({
+        id: pkg.id,
+        slug: pkg.id,
+        name: pkg.name,
+        description: pkg.description ?? '',
+        startingPrice: Number(pkg.customer_price) || Number(pkg.price) || 0,
+        image: pkg.image_url ?? '',
+        serviceTitles: pkg.service_titles ?? [],
+        vendorName: pkg.vendor_name ?? '',
+        individualTotal: Number(pkg.individual_total) || 0,
+        savings: Number(pkg.savings) || 0,
+      }));
     });
   },
 

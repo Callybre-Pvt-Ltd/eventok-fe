@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { bookingService, catalogService } from '@/services';
@@ -118,6 +118,18 @@ const toInputs = (items: OneClickSelection[]): ConsolidatedItemInput[] =>
     notes: item.notes.trim() || undefined,
   }));
 
+const previewKey = (
+  items: OneClickSelection[],
+  details: OneClickEventDetails,
+): string =>
+  JSON.stringify([
+    items.map(item => [item.id, item.addons.map(addon => addon.addonId)]),
+    details.eventDate,
+    details.eventType,
+    details.location,
+    details.guestCount,
+  ]);
+
 export function selectionLineTotal(item: OneClickSelection): number {
   const addonsSum = item.addons.reduce(
     (sum, addon) => sum + addon.unitPrice * addon.quantity,
@@ -128,6 +140,7 @@ export function selectionLineTotal(item: OneClickSelection): number {
 
 export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { session } = useAuth();
   const qc = useQueryClient();
@@ -159,7 +172,7 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
   const [details, setDetails] = useState<OneClickEventDetails>(() => ({
     ...DEFAULT_DETAILS,
     location: readStoredCity(),
-    ...(savedDraft?.details ?? {}),
+    ...savedDraft?.details,
   }));
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
@@ -183,8 +196,10 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
   >({});
 
   // Review / Submission state
-  const [previewData, setPreviewData] =
-    useState<ConsolidatedPreviewResponse | null>(null);
+  const [preview, setPreview] = useState<{
+    key: string;
+    data: ConsolidatedPreviewResponse;
+  } | null>(null);
   const [receipt, setReceipt] = useState<ConsolidatedBooking | null>(null);
 
   // Sync user profile & city cleanly without overwriting user edits
@@ -197,6 +212,11 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
       contactEmail: prev.contactEmail || session.user.email || '',
     }));
   }, [session]);
+
+  // Each step starts from its top, not from where the last button was.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
 
   // Persist draft whenever state updates (until order succeeds)
   useEffect(() => {
@@ -221,13 +241,20 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
 
   const smartPackagesQuery = useQuery({
     queryKey: ['one-click', 'smart-packages'],
-    queryFn: async () => (await bookingService.getSmartPackages()).data ?? [],
+    queryFn: async () => {
+      const res = await bookingService.getSmartPackages();
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
   });
 
   const servicesQuery = useQuery({
     queryKey: ['one-click', 'catalog-services'],
-    queryFn: async () =>
-      (await catalogService.list({ pageSize: 100 })).data ?? [],
+    queryFn: async () => {
+      const res = await catalogService.list();
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
   });
 
   const catalogServices = useMemo(
@@ -461,9 +488,12 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
     setSelectedAddressObj(null);
   }, []);
 
+  // An availability answer only counts for the exact plan it was asked about.
+  const planKey = previewKey(selections, details);
+  const previewData = preview?.key === planKey ? preview.data : null;
+
   const previewMutation = useMutation({
-    mutationFn: async (itemsOverride?: OneClickSelection[]) => {
-      const items = itemsOverride ?? selections;
+    mutationFn: async (items: OneClickSelection[]) => {
       const res = await bookingService.previewConsolidatedBooking({
         event_date: details.eventDate || null,
         event_type: details.eventType || 'Wedding',
@@ -474,13 +504,15 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
       if (res.error || !res.data) {
         throw new Error(res.error ?? 'Failed to verify availability');
       }
-      return res.data;
+      return { key: previewKey(items, details), data: res.data };
     },
-    onSuccess: data => {
-      setPreviewData(data);
+    onSuccess: result => {
+      setPreview(result);
       setStep(3);
     },
     onError: (err: Error) => {
+      // Back to the details, where the check can be started again.
+      setStep(2);
       message.error(err.message);
     },
   });
@@ -576,7 +608,7 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
         selections,
         details,
       } satisfies OneClickDraftState);
-      navigate(withNextPath(ROUTES.LOGIN, ROUTES.ONE_CLICK_BOOKING));
+      navigate(withNextPath(ROUTES.LOGIN, `${pathname}${search}`));
       return;
     }
     if (!details.contactName.trim() || details.contactPhone.trim().length < 8) {
@@ -589,6 +621,8 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
     details,
     mode,
     navigate,
+    pathname,
+    search,
     selections,
     session,
     smartPackageKey,
@@ -601,7 +635,7 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
       const next = selections.filter(s => s.id !== itemId);
       setSelections(next);
       if (next.length === 0) {
-        setPreviewData(null);
+        setPreview(null);
         setStep(1);
         return;
       }
@@ -613,7 +647,7 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
   const resetPlanner = useCallback(() => {
     clearOneClickDraft();
     setReceipt(null);
-    setPreviewData(null);
+    setPreview(null);
     setSelections([]);
     setSmartPackageKey(null);
     setSmartPackageName(null);
@@ -633,6 +667,8 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
     setSmartBudgetFilter,
     smartPackages,
     smartPackagesLoading: smartPackagesQuery.isLoading,
+    smartPackagesFailed: smartPackagesQuery.isError,
+    retrySmartPackages: () => void smartPackagesQuery.refetch(),
     selectSmartPackage,
     activeTrack,
     setActiveTrack,
@@ -642,6 +678,8 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
     setCustomBudgetId,
     catalogServices: filteredCatalogServices,
     servicesLoading: servicesQuery.isLoading,
+    servicesFailed: servicesQuery.isError,
+    retryServices: () => void servicesQuery.refetch(),
     selections,
     trackSelectionCounts,
     estimatedTotal,

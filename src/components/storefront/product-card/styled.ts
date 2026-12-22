@@ -214,7 +214,9 @@ export const OffChip = styled.span`
   font-weight: 800;
 `;
 
-export const BookButton = styled(Link)`
+export const BookButton = styled.button`
+  border: none;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;

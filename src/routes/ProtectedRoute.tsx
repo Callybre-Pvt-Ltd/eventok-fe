@@ -6,19 +6,15 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import type { UserRole } from '@/types';
+import { withNextPath } from '@/utils/auth/auth-return';
 import { checkRouteAccess } from './helper';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   roles?: UserRole[];
-  allowPendingVendor?: boolean;
 }
 
-export function ProtectedRoute({
-  children,
-  roles,
-  allowPendingVendor = false,
-}: ProtectedRouteProps) {
+export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
   const { t } = useTranslation();
   const {
     session,
@@ -57,10 +53,18 @@ export function ProtectedRoute({
   }
 
   if (!session) {
-    return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
+    return (
+      <Navigate
+        to={withNextPath(
+          ROUTES.LOGIN,
+          `${location.pathname}${location.search}`,
+        )}
+        replace
+      />
+    );
   }
 
-  const access = checkRouteAccess(session.user, roles, allowPendingVendor);
+  const access = checkRouteAccess(session.user, roles);
   if (!access.allowed && access.redirectTo) {
     return <Navigate to={access.redirectTo} replace />;
   }

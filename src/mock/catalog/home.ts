@@ -75,7 +75,7 @@ export const mockPackages: CatalogPackage[] = [
       'Mandap decor, royal stage, ambient lighting and bridal make-up in one bundled suite.',
     startingPrice: 149999,
     image: IMG('indian-mandap-hero.webp'),
-    serviceSlugs: [
+    serviceTitles: [
       'royal-mandap-floral-setup',
       'reception-stage-grand-theme',
       'haldi-marigold-decoration',
@@ -93,7 +93,7 @@ export const mockPackages: CatalogPackage[] = [
       'Theme organic balloon arch, LED neon number, cake table styling and return gifts.',
     startingPrice: 9999,
     image: IMG('indian-birthday-room.webp'),
-    serviceSlugs: ['neon-balloon-arch-setup', 'first-birthday-jungle-theme'],
+    serviceTitles: ['neon-balloon-arch-setup', 'first-birthday-jungle-theme'],
     vendorName: 'EventOK Studio',
     individualTotal: 12999,
     savings: 3000,
@@ -106,7 +106,7 @@ export const mockPackages: CatalogPackage[] = [
       'Canopy bed drapes, rose petals, rooftop candlelight dinner and private photo moment wall.',
     startingPrice: 14999,
     image: IMG('indian-anniversary-room.webp'),
-    serviceSlugs: [
+    serviceTitles: [
       'romantic-candlelight-room-decor',
       'candle-light-dinner-terrace',
     ],
@@ -122,7 +122,7 @@ export const mockPackages: CatalogPackage[] = [
       'Pastel organic backdrop, cloud props, mom-to-be seating decor and welcome sign.',
     startingPrice: 11999,
     image: IMG('indian-baby-shower.webp'),
-    serviceSlugs: ['pastel-baby-shower-setup', 'welcome-baby-boy-decor'],
+    serviceTitles: ['pastel-baby-shower-setup', 'welcome-baby-boy-decor'],
     vendorName: 'EventOK Studio',
     individualTotal: 14999,
     savings: 3000,

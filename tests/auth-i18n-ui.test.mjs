@@ -33,6 +33,12 @@ const ROUTES_MOCK = {
     LOGIN: '/login',
     REGISTER: '/register',
     VENDOR_LOGIN: '/vendor-login',
+    FORGOT_PASSWORD: '/forgot-password',
+    SSO_CALLBACK: '/sso-callback',
+    AUTH_CONTINUE: '/auth/continue',
+    BECOME_VENDOR: '/become-a-vendor',
+    ADMIN: '/admin',
+    VENDOR: '/vendor',
     VENDOR_DASHBOARD: '/vendor/dashboard',
     VENDOR_PENDING: '/vendor/pending',
     ADMIN_DASHBOARD: '/admin/dashboard',
@@ -43,6 +49,10 @@ const ROUTES_MOCK = {
   },
 };
 
+const authReturn = loadTsModule('src/utils/auth/auth-return.ts', {
+  '@/constants/routes': ROUTES_MOCK,
+});
+
 const {
   getPostAuthPath,
   getSafeReturnPath,
@@ -51,6 +61,7 @@ const {
   clearAuthStorage,
 } = loadTsModule('src/utils/auth/post-auth.ts', {
   '@/constants/routes': ROUTES_MOCK,
+  '@/utils/auth/auth-return': authReturn,
 });
 
 const { checkRouteAccess } = loadTsModule('src/routes/helper.ts', {
@@ -114,6 +125,37 @@ test('post-auth routes each role cleanly and allows initial-launch vendor access
   );
 });
 
+test('login returns to the page it was asked for, query string included', () => {
+  const next = authReturn.withNextPath('/login', '/packages/p-1?from=home');
+  assert.equal(
+    authReturn.readNextPath(next.split('?').slice(1).join('?')),
+    '/packages/p-1?from=home',
+  );
+  assert.equal(
+    getSafeReturnPath('/shop?q=dj&max=5000', 'customer'),
+    '/shop?q=dj&max=5000',
+  );
+  assert.equal(
+    getSafeReturnPath('/become-a-vendor', 'customer'),
+    '/become-a-vendor',
+  );
+});
+
+test('return paths never leave the site or loop through the login pages', () => {
+  for (const unsafe of [
+    'https://evil.example/checkout',
+    '//evil.example',
+    '/\\evil.example',
+    '/\t/evil.example',
+    'javascript:alert(1)',
+    '/login?next=/login',
+    '/register',
+    '/auth/continue',
+  ]) {
+    assert.equal(authReturn.isSafeNextPath(unsafe), false, unsafe);
+  }
+});
+
 test('clearAuthStorage removes persisted auth intent and modal drafts', () => {
   const originalStorage = globalThis.sessionStorage;
   globalThis.sessionStorage = createMemoryStorage();
@@ -143,27 +185,22 @@ test('checkRouteAccess enforces role boundaries for customer, vendor, admin, sup
     false,
   );
   assert.equal(
-    checkRouteAccess(
-      { id: '4', role: 'vendor', vendorStatus: 'pending' },
-      ['vendor'],
-      false,
-    ).allowed,
+    checkRouteAccess({ id: '4', role: 'vendor', vendorStatus: 'pending' }, [
+      'vendor',
+    ]).allowed,
     true,
   );
   assert.equal(
     checkRouteAccess(
       { id: '4b', role: 'customer', vendorId: 'v-1', vendorStatus: 'pending' },
       ['vendor'],
-      false,
     ).allowed,
     true,
   );
   assert.equal(
-    checkRouteAccess(
-      { id: '5', role: 'vendor', vendorStatus: 'approved' },
-      ['vendor'],
-      false,
-    ).allowed,
+    checkRouteAccess({ id: '5', role: 'vendor', vendorStatus: 'approved' }, [
+      'vendor',
+    ]).allowed,
     true,
   );
 });
@@ -258,7 +295,7 @@ test('duplicate vendor-login page, WhatsApp query button, and deriveFallbackSess
     path.join(ROOT, 'src/pages/customer/dashboard/index.tsx'),
     'utf8',
   );
-  assert.equal(customerDashboard.includes('BecomeVendorModal'), true);
+  assert.equal(customerDashboard.includes('ROUTES.BECOME_VENDOR'), true);
   assert.equal(customerDashboard.includes('customer.becomeVendor'), true);
 
   const vendorBookings = fs.readFileSync(
@@ -267,9 +304,8 @@ test('duplicate vendor-login page, WhatsApp query button, and deriveFallbackSess
   );
   assert.equal(vendorBookings.includes('Customer phone hidden'), false);
 
-  const becomeVendor = fs.readFileSync(
-    path.join(ROOT, 'src/components/vendor/become-vendor-modal/index.tsx'),
-    'utf8',
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/components/vendor/become-vendor-modal')),
+    false,
   );
-  assert.equal(becomeVendor.includes("'SHOP_PROOF'"), false);
 });

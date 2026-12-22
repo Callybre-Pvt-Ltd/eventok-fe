@@ -1,33 +1,46 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { analyticsService, bookingService, vendorService } from '@/services';
+import { useAdminStats } from '@/hooks/admin/use-admin-stats';
+import { useAdminVendorList } from '@/hooks/admin/use-admin-vendors';
+import { usePaymentsSummary } from '@/hooks/admin/use-payments-summary';
+import { useAuth } from '@/hooks/auth/use-auth';
+import { bookingService } from '@/services';
+
+const FEED_SIZE = 5;
 
 export function useAdminDashboard() {
-  const statsQuery = useQuery({
-    queryKey: ['admin-stats'],
-    queryFn: () => analyticsService.getDashboardStats(),
+  const { session } = useAuth();
+  const stats = useAdminStats();
+  const summary = usePaymentsSummary();
+  const { query: vendors } = useAdminVendorList();
+
+  const bookings = useQuery({
+    queryKey: ['admin-recent-bookings'],
+    queryFn: async () => {
+      const res = await bookingService.getAdminBookings({
+        pageSize: FEED_SIZE,
+      });
+      if (res.error || !res.data) throw new Error(res.error ?? '');
+      return res.data.items;
+    },
   });
 
-  const vendorsQuery = useQuery({
-    queryKey: ['admin-vendors'],
-    queryFn: () => vendorService.getAdminVendors(),
-  });
-
-  const bookingsQuery = useQuery({
-    queryKey: ['admin-all-bookings'],
-    queryFn: () => bookingService.getAllBookings(),
-  });
-
-  const pendingVendors = (vendorsQuery.data?.data ?? []).filter(
-    v => v.status === 'pending' || v.status === 'under_review',
+  /** Oldest first: whoever has waited longest is next. */
+  const waitingVendors = useMemo(
+    () =>
+      (vendors.data ?? [])
+        .filter(v => v.status === 'pending' || v.status === 'under_review')
+        .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '')),
+    [vendors.data],
   );
 
-  const recentBookings = (bookingsQuery.data?.data ?? []).slice(0, 5);
-
   return {
-    stats: statsQuery.data?.data,
-    pendingVendors,
-    recentBookings,
-    isLoading:
-      statsQuery.isLoading || vendorsQuery.isLoading || bookingsQuery.isLoading,
+    isSuperAdmin: session?.user.role === 'super_admin',
+    stats,
+    collected: summary.data?.gross_revenue,
+    vendors,
+    waitingVendors: waitingVendors.slice(0, FEED_SIZE),
+    waitingCount: waitingVendors.length,
+    bookings,
   };
 }

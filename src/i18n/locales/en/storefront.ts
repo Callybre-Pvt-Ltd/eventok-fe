@@ -141,6 +141,10 @@ export const storefront = {
     'No services match your current filters. Try adjusting your budget or clearing a category.',
   shopEmptyAction: 'Clear all filters',
   shopOpenFilters: 'Filters',
+  shopShowMore: 'Show more services',
+  catalogFailed: 'We could not load the services. Please try again.',
+  railEmpty: 'New services are being added here. Please check back soon.',
+  packagesFailed: 'We could not load the packages. Please try again.',
 
   pdpVerified: 'Verified',
   pdpPhotoCount: '{{current}}/{{total}}',

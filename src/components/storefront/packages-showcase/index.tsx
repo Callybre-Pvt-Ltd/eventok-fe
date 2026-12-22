@@ -1,6 +1,8 @@
 import { ArrowRight, Check, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import {
   OutlinePill,
   Section,
@@ -67,7 +69,16 @@ export function PackagesShowcase({ showEmptyState }: PackagesShowcaseProps) {
       <Section>
         <SectionInner>
           <SectionTitle>{t('storefront.packagesTitle')}</SectionTitle>
-          <SectionSubtitle>{t('storefront.packagesEmpty')}</SectionSubtitle>
+          {showcase.isLoading ? (
+            <LoadingState />
+          ) : showcase.isError ? (
+            <ErrorState
+              message={t('storefront.packagesFailed')}
+              onRetry={showcase.retry}
+            />
+          ) : (
+            <SectionSubtitle>{t('storefront.packagesEmpty')}</SectionSubtitle>
+          )}
         </SectionInner>
       </Section>
     );
@@ -186,12 +197,12 @@ export function PackagesShowcase({ showEmptyState }: PackagesShowcaseProps) {
                   <Name>{item.name}</Name>
                   <Description>{item.description}</Description>
 
-                  {item.serviceSlugs && item.serviceSlugs.length > 0 && (
+                  {item.serviceTitles.length > 0 && (
                     <IncludesRow>
-                      {item.serviceSlugs.map(slug => (
-                        <IncludeTag key={slug}>
+                      {item.serviceTitles.map(title => (
+                        <IncludeTag key={title}>
                           <Check size={11} color="var(--color-primary)" />
-                          {slug.replace(/-/g, ' ')}
+                          {title}
                         </IncludeTag>
                       ))}
                     </IncludesRow>

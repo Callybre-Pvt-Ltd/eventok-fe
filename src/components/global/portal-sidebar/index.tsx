@@ -6,12 +6,15 @@ import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import type { UserRole } from '@/types';
 import type { ThemePalette } from '@/theme';
-import type { NavItem } from './helper';
+import { groupNavItems, type NavItem } from './helper';
 import {
   BrandBlock,
   CollapseBtn,
   BackToSiteLink,
   LogoutBtn,
+  NavBadge,
+  NavGroup,
+  NavGroupLabel,
   NavItem as NavItemLink,
   NavLabel,
   NavList,
@@ -63,7 +66,7 @@ export function PortalSidebar({
             <BrandLogo
               size={26}
               color={brandColors.white}
-              accentColor="#ea580c"
+              accentColor={brandColors.orange600}
               collapsed={collapsed}
               to={ROUTES.HOME}
             />
@@ -71,23 +74,42 @@ export function PortalSidebar({
           <CollapseBtn
             $palette={palette}
             onClick={toggleCollapse}
-            aria-label="Toggle sidebar"
+            aria-label={t('nav.toggleSidebar')}
           >
             {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
           </CollapseBtn>
         </SidebarHeader>
         <NavList>
-          {navItems.map(item => (
-            <NavItemLink
-              key={item.path}
-              to={item.path}
-              $palette={palette}
-              $active={isActive(item.path)}
-              onClick={closeMobile}
-            >
-              <item.icon size={18} />
-              <NavLabel $collapsed={collapsed}>{t(item.labelKey)}</NavLabel>
-            </NavItemLink>
+          {groupNavItems(navItems).map(group => (
+            <NavGroup key={group.key ?? 'main'}>
+              {group.key && (
+                <NavGroupLabel $collapsed={collapsed}>
+                  {t(group.key)}
+                </NavGroupLabel>
+              )}
+              {group.items.map(item => (
+                <NavItemLink
+                  key={item.path}
+                  to={item.path}
+                  title={collapsed ? t(item.labelKey) : undefined}
+                  aria-current={isActive(item.path) ? 'page' : undefined}
+                  $palette={palette}
+                  $active={isActive(item.path)}
+                  onClick={closeMobile}
+                >
+                  <item.icon size={18} />
+                  <NavLabel $collapsed={collapsed}>{t(item.labelKey)}</NavLabel>
+                  {Boolean(item.badge) && (
+                    <NavBadge
+                      $active={isActive(item.path)}
+                      $collapsed={collapsed}
+                    >
+                      {item.badge}
+                    </NavBadge>
+                  )}
+                </NavItemLink>
+              ))}
+            </NavGroup>
           ))}
         </NavList>
         <SidebarFooter $palette={palette}>
@@ -97,11 +119,11 @@ export function PortalSidebar({
             onClick={closeMobile}
           >
             <ExternalLink size={16} />
-            {!collapsed && t('common.backToSite')}
+            <NavLabel $collapsed={collapsed}>{t('common.backToSite')}</NavLabel>
           </BackToSiteLink>
           <LogoutBtn $palette={palette} onClick={() => logout()}>
             <LogOut size={16} />
-            {!collapsed && t('common.logout')}
+            <NavLabel $collapsed={collapsed}>{t('common.logout')}</NavLabel>
           </LogoutBtn>
         </SidebarFooter>
       </Sidebar>

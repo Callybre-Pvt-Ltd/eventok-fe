@@ -54,6 +54,7 @@ interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
   wishlistCount: number;
+  loginPath: string;
   onOpenBecomeVendor?: () => void;
 }
 
@@ -61,6 +62,7 @@ export function MobileMenu({
   open,
   onClose,
   wishlistCount,
+  loginPath,
   onOpenBecomeVendor,
 }: MobileMenuProps) {
   const { t } = useTranslation();
@@ -190,7 +192,7 @@ export function MobileMenu({
               </MenuLink>
             </>
           ) : (
-            <MenuLink to={ROUTES.LOGIN} onClick={onClose}>
+            <MenuLink to={loginPath} onClick={onClose}>
               <LogIn size={18} />
               <span>{t('storefront.login')}</span>
             </MenuLink>

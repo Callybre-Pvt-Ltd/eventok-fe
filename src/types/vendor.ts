@@ -33,6 +33,7 @@ export interface VendorPrivate {
   reviewCount: number;
   featured: boolean;
   status: VendorStatus;
+  rejectionReason?: string | null;
   phone: string;
   email: string;
   address: string;

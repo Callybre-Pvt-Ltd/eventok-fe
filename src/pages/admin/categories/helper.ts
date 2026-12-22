@@ -10,6 +10,9 @@ export interface CategoryFormValues {
   icon: string;
 }
 
+/** What the storefront shows for a category without its own icon. */
+const DEFAULT_ICON = 'sparkles';
+
 const EMPTY_FORM: CategoryFormValues = { name: '', icon: '' };
 
 export function useAdminCategories() {
@@ -43,11 +46,11 @@ export function useAdminCategories() {
       const res = editing
         ? await categoryService.update(editing.id, {
             name,
-            icon: values.icon.trim(),
+            // The API ignores an empty icon, so clearing it means going back to the default.
+            icon: values.icon.trim() || DEFAULT_ICON,
           })
         : await categoryService.create({ name, icon: values.icon.trim() });
-      if (res.error || !res.data)
-        throw new Error(res.error ?? 'Request failed');
+      if (res.error || !res.data) throw new Error(res.error ?? '');
       return res.data;
     },
     onSuccess: () => {
@@ -107,9 +110,9 @@ export function useAdminCategories() {
   return {
     categories: filtered,
     totalCount: (query.data ?? []).length,
-    isLoading: query.isLoading,
-    error: query.error instanceof Error ? query.error.message : null,
-    refetch: query.refetch,
+    isFetching: query.isFetching,
+    error: query.data ? null : query.error,
+    refetch: () => void query.refetch(),
     search,
     setSearch,
     isFormOpen,
@@ -121,6 +124,9 @@ export function useAdminCategories() {
     openEdit,
     closeForm,
     saveMutation,
-    toggleActiveMutation,
+    toggleActive: toggleActiveMutation.mutate,
+    togglingId: toggleActiveMutation.isPending
+      ? toggleActiveMutation.variables.id
+      : null,
   };
 }

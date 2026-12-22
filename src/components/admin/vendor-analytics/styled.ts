@@ -2,7 +2,9 @@ import styled from 'styled-components';
 import type { ThemePalette } from '@/theme';
 import { fontFamily, fontSizes, media, radii } from '@/theme';
 
-export const OverviewWrap = styled.section`
+export const OverviewWrap = styled.section<{ $dimmed: boolean }>`
+  opacity: ${({ $dimmed }) => ($dimmed ? 0.7 : 1)};
+  transition: opacity 0.15s ease;
   display: flex;
   flex-direction: column;
   gap: 1rem;

@@ -107,7 +107,7 @@ export function useCheckoutPage() {
 
   const [form, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_CHECKOUT_FORM,
-    ...(readCheckoutDraft<CheckoutForm>() ?? {}),
+    ...readCheckoutDraft<CheckoutForm>(),
   }));
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
@@ -345,6 +345,7 @@ export function useCheckoutPage() {
     bookingId,
     isValid,
     isSignedIn: Boolean(session),
+    hasTypedAddress: Boolean(form.venue.trim() || form.city.trim()),
     authLoading,
     confirming,
     confirmOrder,

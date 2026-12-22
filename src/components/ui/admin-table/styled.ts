@@ -38,7 +38,7 @@ export const AdminTableCard = styled.div`
   }
 
   /* Table Body */
-  .ant-table-tbody > tr > td {
+  .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
     padding: 14px 18px !important;
     border-bottom: 1px solid var(--color-border-light) !important;
     font-size: ${fontSizes.sm};

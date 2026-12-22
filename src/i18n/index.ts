@@ -12,6 +12,7 @@ import { categoriesPage } from './locales/en/categories';
 import { servicesPage } from './locales/en/services';
 import { storefront } from './locales/en/storefront';
 import { notifications } from './locales/en/notifications';
+import { onboarding } from './locales/en/onboarding';
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -28,6 +29,7 @@ i18n.use(initReactI18next).init({
         categoriesPage,
         servicesPage,
         storefront,
+        onboarding,
         notifications,
       },
     },

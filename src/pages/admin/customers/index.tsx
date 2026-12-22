@@ -1,181 +1,156 @@
-import { Select, Table, Tag } from 'antd';
+import { Button, Popconfirm, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
+import { AdminDataTable } from '@/components/admin/data-table';
+import { FilterSelect } from '@/components/admin/filter-select';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
-import { LoadingState } from '@/components/global/loading-state';
 import {
-  AdminTableCard,
+  AdminStatusBadge,
   AdminToolbar,
   AdminToolbarLeft,
-  AdminToolbarRight,
   CellPrimary,
   CellSecondary,
   CellStack,
 } from '@/components/ui/admin-table';
-import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
-import {
-  PageEyebrow,
-  PageHeader,
-  PageLead,
-  PageTitle,
-} from '@/components/ui/portal-primitives/styled';
-import type { User, UserRole } from '@/types';
-import { useAdminCustomers } from './helper';
+import type { AdminUser } from '@/services/adminService';
+import { formatDate } from '@/utils/admin/format';
+import { ROLE_FILTERS, USER_STATUS_FILTERS, useAdminUsers } from './helper';
+import { RowActions, ToolbarSearch } from './styled';
 
-export default function AdminCustomersPage() {
+export default function AdminUsersPage() {
   const { t } = useTranslation();
-  const { palette } = usePortalPalette();
   const {
-    customers,
-    isLoading,
-    isUpdatingRole,
-    searchTerm,
-    setSearchTerm,
-    roleFilter,
-    setRoleFilter,
-    isSuperAdmin,
-    handleRoleChange,
-  } = useAdminCustomers();
+    table,
+    search,
+    setSearch,
+    role,
+    setRole,
+    status,
+    setStatus,
+    currentUserId,
+    actionsFor,
+    runAction,
+    isRunning,
+  } = useAdminUsers();
 
-  if (isLoading) return <LoadingState />;
-
-  const columns: ColumnsType<User> = [
+  const columns: ColumnsType<AdminUser> = [
     {
-      title: 'Customer / User',
-      key: 'name',
-      align: 'left',
-      render: (_, record) => (
+      title: t('admin.user'),
+      key: 'user',
+      render: (_, user) => (
         <CellStack>
-          <CellPrimary>{record.name || 'Anonymous User'}</CellPrimary>
-          <CellSecondary>{record.email || 'No email'}</CellSecondary>
+          <CellPrimary>
+            {user.name || user.email}{' '}
+            {user.id === currentUserId && <Tag>{t('admin.you')}</Tag>}
+          </CellPrimary>
+          <CellSecondary>{user.email}</CellSecondary>
         </CellStack>
       ),
     },
     {
-      title: 'Phone Number',
+      title: t('admin.mobileNumber'),
       dataIndex: 'phone',
       key: 'phone',
-      align: 'left',
-      render: (phone: string) => (
-        <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>
-          {phone || '—'}
-        </span>
-      ),
+      render: (phone: string) => phone || '—',
     },
     {
-      title: 'City / Region',
-      dataIndex: 'city',
-      key: 'city',
-      align: 'left',
-      render: (city: string) => (
-        <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>
-          {city || '—'}
-        </span>
-      ),
-    },
-    {
-      title: 'Current Role',
+      title: t('admin.role'),
       dataIndex: 'role',
       key: 'role',
-      align: 'center',
-      render: (role: string) => {
-        const color =
-          role === 'super_admin'
-            ? 'magenta'
-            : role === 'admin'
-            ? 'purple'
-            : role === 'vendor'
-            ? 'orange'
-            : 'blue';
-        return (
-          <Tag
-            color={color}
-            style={{
-              borderRadius: 6,
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            {role.replace('_', ' ')}
-          </Tag>
-        );
-      },
+      render: (value: string) => t(`admin.roles.${value}`),
     },
-    ...(isSuperAdmin
-      ? [
-          {
-            title: 'Manage Role',
-            key: 'manageRole',
-            align: 'center' as const,
-            render: (_: unknown, record: User) => (
-              <Select
-                value={record.role}
-                size="middle"
-                style={{ width: 140 }}
-                disabled={isUpdatingRole}
-                onChange={(newRole: UserRole) =>
-                  handleRoleChange(record, newRole)
-                }
-                options={[
-                  { label: 'Super Admin', value: 'super_admin' },
-                  { label: 'Admin', value: 'admin' },
-                  { label: 'Vendor', value: 'vendor' },
-                  { label: 'Client', value: 'customer' },
-                ]}
-              />
-            ),
-          },
-        ]
-      : []),
+    {
+      title: t('admin.status'),
+      dataIndex: 'status',
+      key: 'status',
+      render: (value: string) => (
+        <AdminStatusBadge status={value} label={t(`admin.statuses.${value}`)} />
+      ),
+    },
+    {
+      title: t('admin.joined'),
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (value: string) => formatDate(value),
+    },
+    {
+      title: t('admin.actions'),
+      key: 'actions',
+      align: 'right',
+      render: (_, user) => (
+        <RowActions>
+          {actionsFor(user).map(action => (
+            <Popconfirm
+              key={action}
+              title={t(`admin.userActions.${action}.title`)}
+              description={t(
+                action === 'promote' && user.role === 'vendor'
+                  ? 'admin.userActions.promote.vendorPrompt'
+                  : `admin.userActions.${action}.prompt`,
+                { name: user.name || user.email },
+              )}
+              okText={t(`admin.userActions.${action}.label`)}
+              cancelText={t('admin.cancel')}
+              onConfirm={() => runAction({ user, action })}
+            >
+              <Button
+                size="small"
+                danger={action === 'suspend'}
+                loading={isRunning(user, action)}
+              >
+                {t(`admin.userActions.${action}.label`)}
+              </Button>
+            </Popconfirm>
+          ))}
+        </RowActions>
+      ),
+    },
   ];
 
   return (
     <>
-      <PageHeader>
-        <div>
-          <PageEyebrow>USER DIRECTORY</PageEyebrow>
-          <PageTitle $palette={palette}>{t('admin.customers')}</PageTitle>
-          <PageLead $palette={palette}>
-            View and manage customer accounts, registered users, and role
-            assignments across EventOK.
-          </PageLead>
-        </div>
-      </PageHeader>
+      <AdminPageHeader
+        eyebrow={t('admin.navPeople')}
+        title={t('admin.customers')}
+        lead={t('admin.usersLead')}
+      />
 
       <AdminToolbar>
         <AdminToolbarLeft>
-          <CustomAntdSearchInput
-            value={searchTerm}
-            onChange={setSearchTerm}
-            placeholder="Search users by name, email, phone, city…"
+          <ToolbarSearch>
+            <CustomAntdSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder={t('admin.userSearchPlaceholder')}
+            />
+          </ToolbarSearch>
+          <FilterSelect
+            value={role}
+            onChange={setRole}
+            label={t('admin.role')}
+            options={ROLE_FILTERS.map(value => ({
+              value,
+              label: t(`admin.roleFilters.${value}`),
+            }))}
+          />
+          <FilterSelect
+            value={status}
+            onChange={setStatus}
+            label={t('admin.status')}
+            options={USER_STATUS_FILTERS.map(value => ({
+              value,
+              label: t(`admin.statusFilters.${value}`),
+            }))}
           />
         </AdminToolbarLeft>
-        <AdminToolbarRight>
-          <Select
-            value={roleFilter}
-            onChange={setRoleFilter}
-            style={{ width: 160 }}
-            options={[
-              { label: 'All Roles', value: 'ALL' },
-              { label: 'Super Admins', value: 'super_admin' },
-              { label: 'Admins', value: 'admin' },
-              { label: 'Vendors', value: 'vendor' },
-              { label: 'Clients', value: 'customer' },
-            ]}
-          />
-        </AdminToolbarRight>
       </AdminToolbar>
 
-      <AdminTableCard>
-        <Table
-          dataSource={customers}
-          columns={columns}
-          rowKey="id"
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          locale={{ emptyText: 'No users found matching your criteria' }}
-        />
-      </AdminTableCard>
+      <AdminDataTable
+        {...table}
+        columns={columns}
+        emptyText={t('admin.usersEmpty')}
+      />
     </>
   );
 }

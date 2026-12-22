@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/auth/use-auth';
-import { readNextPath } from '@/utils/auth/auth-return';
+import { ROUTES } from '@/constants/routes';
+import { readNextPath, withNextPath } from '@/utils/auth/auth-return';
 import { getPostAuthPath, getSafeReturnPath } from '@/utils/auth/post-auth';
 import type { Session } from '@/types';
 
@@ -57,7 +58,10 @@ export function useAuthContinuePage() {
           )
         : landingPath(session)
       : null,
-    toLogin: !session && !isSignedIn && !isLoading,
+    loginPath:
+      !session && !isSignedIn && !isLoading
+        ? withNextPath(ROUTES.LOGIN, nextPath)
+        : null,
     failed: isSignedIn && !session && !isLoading && sessionFailed && !retrying,
     sessionError,
     retry,

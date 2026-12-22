@@ -716,3 +716,9 @@ export const SheetApply = styled.button`
     transform: scale(0.98);
   }
 `;
+
+export const ShowMoreRow = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+`;

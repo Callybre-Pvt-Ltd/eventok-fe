@@ -9,7 +9,7 @@ export const Wrap = styled.section`
 `;
 
 export const Label = styled.span`
-  font-family: ${fontFamily.display};
+  font-family: ${fontFamily.body};
   font-size: ${fontSizes.sm};
   font-weight: 800;
   color: ${brandColors.chocolate};
@@ -133,7 +133,7 @@ export const Bullet = styled.span`
   border-radius: ${radii.full};
   background: ${brandColors.pink100};
   color: ${brandColors.pink600};
-  font-size: 0.65rem;
+  font-size: ${fontSizes.xs};
   font-weight: 800;
 `;
 

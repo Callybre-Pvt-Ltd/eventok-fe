@@ -1,12 +1,20 @@
-import { useMemo } from 'react';
 import { Button, Tag } from 'antd';
+import dayjs from 'dayjs';
 import { Calendar, Plus, Wrench } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { LoadingState } from '@/components/global/loading-state';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/global/empty-state';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { ROUTES } from '@/constants/routes';
+import { formatPrice } from '@/utils/storefront/pricing';
+import {
+  BOOKING_STATUS_COLOR,
+  vendorStatusLabelKey,
+} from '@/utils/vendor-bookings';
 import { useVendorDashboard } from './helper';
 import {
+  ActionStack,
   BlockHeader,
   BlockTitle,
   BookingInfo,
@@ -14,6 +22,7 @@ import {
   BookingMeta,
   BookingRow,
   BookingTitle,
+  DashboardColumn,
   DashboardGrid,
   DashboardWrap,
   GreetingEyebrow,
@@ -26,124 +35,79 @@ import {
   MetricSubtext,
   MetricTile,
   PerformanceItem,
+  PerformanceLabel,
   SectionBlock,
+  TextLink,
 } from './styled';
 
+const VISIBLE_ROWS = 4;
+
 export default function VendorDashboardPage() {
-  const {
-    vendor,
-    pendingRequests,
-    upcomingBookings,
-    totalBookings,
-    revenue,
-    servicesCount,
-    packagesCount,
-    vendorStatus,
-    isLoading,
-  } = useVendorDashboard();
-  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const dashboard = useVendorDashboard();
+  const { vendor, pendingRequests, upcomingBookings } = dashboard;
 
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }, []);
-
-  const vendorDisplayName =
-    vendor?.businessName || vendor?.ownerName || 'Partner';
-
-  if (isLoading) return <LoadingState />;
+  if (dashboard.isLoading) return <LoadingState />;
+  if (dashboard.isError) {
+    return (
+      <ErrorState
+        message={t('vendor.dashboardLoadError')}
+        onRetry={dashboard.refetch}
+      />
+    );
+  }
 
   return (
     <DashboardWrap>
       <GreetingHeader>
-        <GreetingEyebrow>Vendor Overview</GreetingEyebrow>
-        <GreetingTitle>
-          {greeting}, {vendorDisplayName}
-        </GreetingTitle>
-        <GreetingSub>
-          Here's what's happening with your EventOK decoration business today.
-        </GreetingSub>
+        <GreetingEyebrow>{t('vendor.dashboardTitle')}</GreetingEyebrow>
+        <GreetingTitle>{dashboard.greeting}</GreetingTitle>
+        <GreetingSub>{t('vendor.dashboardLead')}</GreetingSub>
       </GreetingHeader>
 
-      {/* Top Key Business Metrics */}
       <MetricsRow>
-        <MetricTile>
-          <MetricLabel>Total Revenue</MetricLabel>
-          <MetricNumber $accent>
-            ₹{revenue.toLocaleString('en-IN')}
-          </MetricNumber>
-          <MetricSubtext>From confirmed & completed events</MetricSubtext>
-        </MetricTile>
-
-        <MetricTile>
-          <MetricLabel>Pending Requests</MetricLabel>
-          <MetricNumber>{pendingRequests.length}</MetricNumber>
-          <MetricSubtext>Awaiting your confirmation</MetricSubtext>
-        </MetricTile>
-
-        <MetricTile>
-          <MetricLabel>Upcoming Events</MetricLabel>
-          <MetricNumber>{upcomingBookings.length}</MetricNumber>
-          <MetricSubtext>Scheduled decor bookings</MetricSubtext>
-        </MetricTile>
-
-        <MetricTile>
-          <MetricLabel>Total Bookings</MetricLabel>
-          <MetricNumber>{totalBookings}</MetricNumber>
-          <MetricSubtext>Lifetime bookings</MetricSubtext>
-        </MetricTile>
-
-        <MetricTile>
-          <MetricLabel>Active Services</MetricLabel>
-          <MetricNumber>{servicesCount}</MetricNumber>
-          <MetricSubtext>{packagesCount} package bundles</MetricSubtext>
-        </MetricTile>
+        {dashboard.metrics.map(metric => (
+          <MetricTile key={metric.key}>
+            <MetricLabel>{metric.label}</MetricLabel>
+            <MetricNumber $accent={metric.accent}>{metric.value}</MetricNumber>
+            <MetricSubtext>{metric.hint}</MetricSubtext>
+          </MetricTile>
+        ))}
       </MetricsRow>
 
-      {/* Structured 2-column workspace */}
       <DashboardGrid>
-        {/* Left Column: Requests & Upcoming Bookings */}
-        <div
-          style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-        >
+        <DashboardColumn>
           <SectionBlock>
             <BlockHeader>
-              <BlockTitle>Pending Booking Requests</BlockTitle>
-              <Button
-                type="link"
-                size="small"
-                onClick={() => navigate(ROUTES.VENDOR_BOOKINGS)}
-              >
-                View all ({pendingRequests.length})
-              </Button>
+              <BlockTitle>{t('vendor.pendingRequests')}</BlockTitle>
+              <TextLink to={ROUTES.VENDOR_BOOKINGS}>
+                {t('vendor.viewAll')}
+              </TextLink>
             </BlockHeader>
-
             {pendingRequests.length === 0 ? (
-              <EmptyState description="No pending requests right now. New requests will appear here." />
+              <EmptyState
+                title={t('vendor.noPendingRequestsTitle')}
+                description={t('vendor.noPendingRequests')}
+              />
             ) : (
               <BookingList>
-                {pendingRequests.slice(0, 4).map(b => (
-                  <BookingRow key={b.id}>
+                {pendingRequests.slice(0, VISIBLE_ROWS).map(booking => (
+                  <BookingRow key={booking.id}>
                     <BookingInfo>
                       <BookingTitle>
-                        {b.serviceName || 'Custom Decoration'} ·{' '}
-                        {b.customerName || 'Customer'}
+                        {booking.serviceName || t('vendor.serviceOrPackage')}
                       </BookingTitle>
                       <BookingMeta>
-                        Event date: <strong>{b.eventDate}</strong> · Amount: ₹
-                        {Number(b.totalAmount ?? 0).toLocaleString('en-IN')}
-                        {b.customerPhone ? ` · ${b.customerPhone}` : ''}
+                        {[
+                          booking.customerName || t('vendor.customer'),
+                          dayjs(booking.eventDate).format('D MMM YYYY'),
+                          formatPrice(Number(booking.totalAmount) || 0),
+                        ].join(' · ')}
                       </BookingMeta>
                     </BookingInfo>
-                    <Button
-                      type="primary"
-                      size="small"
-                      onClick={() => navigate(ROUTES.VENDOR_BOOKINGS)}
-                    >
-                      Review
-                    </Button>
+                    <Link to={ROUTES.VENDOR_BOOKINGS}>
+                      <Button type="primary">{t('vendor.review')}</Button>
+                    </Link>
                   </BookingRow>
                 ))}
               </BookingList>
@@ -152,126 +116,115 @@ export default function VendorDashboardPage() {
 
           <SectionBlock>
             <BlockHeader>
-              <BlockTitle>Upcoming Scheduled Events</BlockTitle>
-              <Button
-                type="link"
-                size="small"
-                onClick={() => navigate(ROUTES.VENDOR_BOOKINGS)}
-              >
-                Calendar
-              </Button>
+              <BlockTitle>{t('vendor.upcomingEvents')}</BlockTitle>
+              <TextLink to={ROUTES.VENDOR_BOOKINGS}>
+                {t('vendor.viewAll')}
+              </TextLink>
             </BlockHeader>
-
             {upcomingBookings.length === 0 ? (
-              <EmptyState description="No upcoming events scheduled yet." />
+              <EmptyState
+                title={t('vendor.noUpcomingEventsTitle')}
+                description={t('vendor.noUpcomingEvents')}
+              />
             ) : (
               <BookingList>
-                {upcomingBookings.slice(0, 4).map(b => (
-                  <BookingRow key={b.id}>
+                {upcomingBookings.slice(0, VISIBLE_ROWS).map(booking => (
+                  <BookingRow key={booking.id}>
                     <BookingInfo>
                       <BookingTitle>
-                        {b.serviceName || 'Decoration Service'}
+                        {booking.serviceName || t('vendor.serviceOrPackage')}
                       </BookingTitle>
                       <BookingMeta>
-                        {b.customerName || 'Customer'} · {b.eventDate} ·{' '}
-                        {b.city || 'Regional'}
+                        {[
+                          booking.customerName || t('vendor.customer'),
+                          dayjs(booking.eventDate).format('D MMM YYYY'),
+                          booking.city,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </BookingMeta>
                     </BookingInfo>
-                    <Tag color="green">CONFIRMED</Tag>
+                    <Tag color={BOOKING_STATUS_COLOR[booking.status]}>
+                      {t(vendorStatusLabelKey(booking.status))}
+                    </Tag>
                   </BookingRow>
                 ))}
               </BookingList>
             )}
           </SectionBlock>
-        </div>
+        </DashboardColumn>
 
-        {/* Right Column: Performance & Quick Actions */}
-        <div
-          style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-        >
+        <DashboardColumn>
           <SectionBlock>
-            <BlockHeader>
-              <BlockTitle>Storefront Actions</BlockTitle>
-            </BlockHeader>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.65rem',
-              }}
-            >
-              <Button
-                type="primary"
-                icon={<Plus size={15} />}
-                block
-                style={{ textAlign: 'left', height: 42 }}
-                onClick={() => navigate(`${ROUTES.VENDOR_SERVICES}/new`)}
-              >
-                Create new service
-              </Button>
-              <Button
-                icon={<Wrench size={15} />}
-                block
-                style={{ textAlign: 'left', height: 42 }}
-                onClick={() => navigate(ROUTES.VENDOR_SERVICES)}
-              >
-                Manage service catalog
-              </Button>
-              <Button
-                icon={<Calendar size={15} />}
-                block
-                style={{ textAlign: 'left', height: 42 }}
-                onClick={() => navigate(ROUTES.VENDOR_BOOKINGS)}
-              >
-                Review booking requests
-              </Button>
-            </div>
-          </SectionBlock>
-
-          <SectionBlock>
-            <BlockHeader>
-              <BlockTitle>Account & Verification Status</BlockTitle>
-            </BlockHeader>
-            <div>
-              <PerformanceItem>
-                <span style={{ color: '#64748b' }}>Profile verification:</span>
-                <Tag
-                  color={
-                    vendorStatus === 'approved'
-                      ? 'green'
-                      : vendorStatus === 'rejected'
-                      ? 'red'
-                      : 'orange'
-                  }
+            <BlockTitle>{t('vendor.quickActions')}</BlockTitle>
+            <ActionStack>
+              <Link to={`${ROUTES.VENDOR_SERVICES}/new`}>
+                <Button
+                  type="primary"
+                  size="large"
+                  block
+                  icon={<Plus size={15} />}
                 >
-                  {vendorStatus.toUpperCase()}
-                </Tag>
-              </PerformanceItem>
-              <PerformanceItem>
-                <span style={{ color: '#64748b' }}>Storefront city:</span>
-                <strong>{vendor?.city || 'Regional'}</strong>
-              </PerformanceItem>
-              <PerformanceItem>
-                <span style={{ color: '#64748b' }}>Service listings:</span>
-                <strong>{servicesCount} live / draft</strong>
-              </PerformanceItem>
-              <PerformanceItem>
-                <span style={{ color: '#64748b' }}>Packages:</span>
-                <strong>{packagesCount} configured</strong>
-              </PerformanceItem>
-            </div>
-            <div style={{ marginTop: '0.5rem' }}>
-              <Button
-                type="link"
-                size="small"
-                style={{ padding: 0 }}
-                onClick={() => navigate(ROUTES.VENDOR_PROFILE)}
-              >
-                Manage business profile & KYC docs →
-              </Button>
-            </div>
+                  {t('vendor.addService')}
+                </Button>
+              </Link>
+              <Link to={ROUTES.VENDOR_SERVICES}>
+                <Button size="large" block icon={<Wrench size={15} />}>
+                  {t('vendor.manageServices')}
+                </Button>
+              </Link>
+              <Link to={ROUTES.VENDOR_BOOKINGS}>
+                <Button size="large" block icon={<Calendar size={15} />}>
+                  {t('vendor.reviewBookings')}
+                </Button>
+              </Link>
+            </ActionStack>
           </SectionBlock>
-        </div>
+
+          {vendor && (
+            <SectionBlock>
+              <BlockTitle>{t('vendor.accountStatus')}</BlockTitle>
+              <div>
+                <PerformanceItem>
+                  <PerformanceLabel>
+                    {t('vendor.verification')}
+                  </PerformanceLabel>
+                  <Tag
+                    color={
+                      vendor.status === 'approved'
+                        ? 'green'
+                        : vendor.status === 'rejected'
+                        ? 'red'
+                        : 'orange'
+                    }
+                  >
+                    {t(`onboarding.status_${vendor.status}`)}
+                  </Tag>
+                </PerformanceItem>
+                <PerformanceItem>
+                  <PerformanceLabel>{t('auth.city')}</PerformanceLabel>
+                  <strong>{vendor.city || t('vendor.notSet')}</strong>
+                </PerformanceItem>
+                <PerformanceItem>
+                  <PerformanceLabel>{t('vendor.services')}</PerformanceLabel>
+                  <strong>
+                    {t('vendor.liveAndDraft', {
+                      live: dashboard.liveServices,
+                      drafts: dashboard.draftServices,
+                    })}
+                  </strong>
+                </PerformanceItem>
+                <PerformanceItem>
+                  <PerformanceLabel>{t('vendor.packages')}</PerformanceLabel>
+                  <strong>{dashboard.packagesCount}</strong>
+                </PerformanceItem>
+              </div>
+              <TextLink to={ROUTES.VENDOR_PROFILE}>
+                {t('vendor.manageProfile')}
+              </TextLink>
+            </SectionBlock>
+          )}
+        </DashboardColumn>
       </DashboardGrid>
     </DashboardWrap>
   );

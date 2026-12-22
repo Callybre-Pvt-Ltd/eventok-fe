@@ -289,13 +289,3 @@ export const Note = styled.p`
     color: var(--color-text-muted);
   }
 `;
-
-export const StateWrap = styled.div`
-  padding: 3rem 1rem;
-  text-align: center;
-  color: ${brandColors.gray600};
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
-  }
-`;

@@ -10,7 +10,6 @@ export interface RouteAccessResult {
 export function checkRouteAccess(
   user: User | null | undefined,
   roles?: UserRole[],
-  _allowPendingVendor: boolean = false,
 ): RouteAccessResult {
   if (!user) {
     return { allowed: false, redirectTo: ROUTES.LOGIN };

@@ -1,5 +1,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { ProductCard } from '@/components/storefront/product-card';
 import { ROUTES } from '@/constants/routes';
 import {
@@ -88,16 +90,15 @@ export function ServiceRail() {
         </TabRow>
 
         <Rail ref={rail.railRef}>
-          {rail.services.length === 0 ? (
-            <SectionSubtitle
-              style={{
-                marginTop: '0.5rem',
-                color: 'var(--color-text-secondary)',
-              }}
-            >
-              No vendor services yet. Categories are available, and vendors can
-              publish listings from their dashboard.
-            </SectionSubtitle>
+          {rail.isLoading ? (
+            <LoadingState />
+          ) : rail.isError ? (
+            <ErrorState
+              message={t('storefront.catalogFailed')}
+              onRetry={rail.retry}
+            />
+          ) : rail.services.length === 0 ? (
+            <SectionSubtitle>{t('storefront.railEmpty')}</SectionSubtitle>
           ) : (
             <>
               {rail.services.map(service => (

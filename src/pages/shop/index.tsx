@@ -5,9 +5,11 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { EVENT_TYPE_FILTERS, SORT_OPTIONS } from '@/constants/catalog';
 import { ROUTES } from '@/constants/routes';
+import { ErrorState } from '@/components/global/error-state';
 import { FiltersPanel } from '@/components/storefront/filters-panel';
 import { ProductCard } from '@/components/storefront/product-card';
 import { StoreLayout } from '@/components/storefront/store-layout';
@@ -52,6 +54,7 @@ import {
   SheetReset,
   SheetTitle,
   SheetTitleWrap,
+  ShowMoreRow,
   ShopSearchBox,
   ShopSearchClear,
   ShopSearchIcon,
@@ -246,6 +249,11 @@ export default function ShopPage() {
                   <SkeletonCard key={index} />
                 ))}
               </Grid>
+            ) : shop.isError ? (
+              <ErrorState
+                message={t('storefront.catalogFailed')}
+                onRetry={shop.retry}
+              />
             ) : shop.services.length === 0 ? (
               <Empty>
                 {t('storefront.shopEmpty')}
@@ -254,11 +262,20 @@ export default function ShopPage() {
                 </EmptyAction>
               </Empty>
             ) : (
-              <Grid $updating={isUpdating}>
-                {shop.services.map(service => (
-                  <ProductCard key={service.id} service={service} />
-                ))}
-              </Grid>
+              <>
+                <Grid $updating={isUpdating}>
+                  {shop.visibleServices.map(service => (
+                    <ProductCard key={service.id} service={service} />
+                  ))}
+                </Grid>
+                {shop.hasMore && (
+                  <ShowMoreRow>
+                    <Button size="large" onClick={shop.showMore}>
+                      {t('storefront.shopShowMore')}
+                    </Button>
+                  </ShowMoreRow>
+                )}
+              </>
             )}
           </Results>
         </Layout>

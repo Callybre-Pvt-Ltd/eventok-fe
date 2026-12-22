@@ -1,17 +1,20 @@
-import { useMemo } from 'react';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { bookingService } from '@/services';
-import { isContactVisible } from '@/utils/booking-status';
 
-export interface VendorContact {
-  name: string;
-  mobileNumber: string | null;
-}
+export const BOOKINGS_PAGE_SIZE = 10;
+
+const pageOf = <T>(items: T[], page: number) =>
+  items.slice((page - 1) * BOOKINGS_PAGE_SIZE, page * BOOKINGS_PAGE_SIZE);
 
 export function useCustomerBookings() {
   const { session } = useAuth();
   const userId = session?.user.id ?? '';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [groupPage, setGroupPage] = useState(1);
+  const [bookingPage, setBookingPage] = useState(1);
 
   const consolidatedQuery = useQuery({
     queryKey: ['customer-consolidated-bookings', userId],
@@ -33,56 +36,43 @@ export function useCustomerBookings() {
     enabled: Boolean(userId),
   });
 
-  const consolidatedBookings = useMemo(
+  const groups = useMemo(
     () => consolidatedQuery.data ?? [],
     [consolidatedQuery.data],
   );
 
-  const consolidatedChildIds = useMemo(() => {
-    const ids = new Set<string>();
-    consolidatedBookings.forEach(group => {
-      group.items.forEach(item => ids.add(item.booking_id));
-    });
-    return ids;
-  }, [consolidatedBookings]);
-
-  const bookings = useMemo(
-    () =>
-      (query.data ?? []).filter(
-        b => !consolidatedChildIds.has(b.id) && !b.consolidatedBookingId,
-      ),
-    [consolidatedChildIds, query.data],
+  const bookingsById = useMemo(
+    () => new Map((query.data ?? []).map(booking => [booking.id, booking])),
+    [query.data],
   );
 
-  const contactable = bookings.filter(booking =>
-    isContactVisible(booking.status),
-  );
+  const bookings = useMemo(() => {
+    const groupedIds = new Set(
+      groups.flatMap(group => group.items.map(item => item.booking_id)),
+    );
+    return (query.data ?? []).filter(
+      booking => !groupedIds.has(booking.id) && !booking.consolidatedBookingId,
+    );
+  }, [groups, query.data]);
 
-  const contactQueries = useQueries({
-    queries: contactable.map(booking => ({
-      queryKey: ['booking-contact', booking.id],
-      queryFn: async () => {
-        const res = await bookingService.getContact(booking.id);
-        if (res.error || !res.data) return null;
-        return {
-          name: res.data.name,
-          mobileNumber: res.data.mobile_number,
-        } satisfies VendorContact;
-      },
-      staleTime: 5 * 60_000,
-    })),
-  });
-
-  const vendorContacts = new Map<string, VendorContact>();
-  contactable.forEach((booking, index) => {
-    const contact = contactQueries[index]?.data;
-    if (contact) vendorContacts.set(booking.id, contact);
-  });
+  const dismissConfirmed = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('confirmed');
+    setSearchParams(next, { replace: true });
+  };
 
   return {
-    consolidatedBookings,
-    bookings,
-    vendorContacts,
+    groups: pageOf(groups, groupPage),
+    groupTotal: groups.length,
+    groupPage,
+    setGroupPage,
+    bookings: pageOf(bookings, bookingPage),
+    bookingTotal: bookings.length,
+    bookingPage,
+    setBookingPage,
+    bookingsById,
+    confirmedRef: searchParams.get('confirmed'),
+    dismissConfirmed,
     isLoading: query.isLoading || consolidatedQuery.isLoading,
     error: query.error || consolidatedQuery.error,
     refetch: () => {

@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProfileMenu } from '@/components/auth/profile-menu';
 import { BrandLogo } from '@/components/global/brand-logo';
-import { BecomeVendorModal } from '@/components/vendor/become-vendor-modal';
 import { CategoryNav } from '@/components/storefront/category-nav';
 import { MobileMenu } from '@/components/storefront/mobile-menu';
 import { ROUTES } from '@/constants/routes';
@@ -29,41 +27,15 @@ import {
   VendorButton,
 } from './styled';
 
-const APPLY_VENDOR_KEY = 'eventok_open_vendor_modal';
-
 export function StoreHeader() {
   const { t } = useTranslation();
   const header = useStoreHeader();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { session, isSignedIn } = useAuth();
-  const [becomeVendorOpen, setBecomeVendorOpen] = useState(false);
 
-  const role = session?.user?.role;
-  const isVendor = role === 'vendor' || Boolean(session?.user?.vendorId);
-
-  const openVendorApplication = () => {
-    if (!isSignedIn) {
-      sessionStorage.setItem(APPLY_VENDOR_KEY, '1');
-      navigate(ROUTES.LOGIN);
-      return;
-    }
-    if (!isVendor) setBecomeVendorOpen(true);
-  };
-
-  useEffect(() => {
-    const requested =
-      searchParams.get('applyVendor') === '1' ||
-      sessionStorage.getItem(APPLY_VENDOR_KEY) === '1';
-    if (!requested || !isSignedIn || isVendor) return;
-    sessionStorage.removeItem(APPLY_VENDOR_KEY);
-    setBecomeVendorOpen(true);
-    if (searchParams.get('applyVendor') === '1') {
-      const next = new URLSearchParams(searchParams);
-      next.delete('applyVendor');
-      setSearchParams(next, { replace: true });
-    }
-  }, [isSignedIn, isVendor, searchParams, setSearchParams]);
+  const isVendor =
+    session?.user.role === 'vendor' || Boolean(session?.user.vendorId);
+  const openVendorApplication = () => navigate(ROUTES.BECOME_VENDOR);
 
   return (
     <HeaderRoot>
@@ -93,7 +65,7 @@ export function StoreHeader() {
 
           <Actions>
             <DesktopOnly>
-              {!isSignedIn || !isVendor ? (
+              {!isVendor ? (
                 <VendorButton type="button" onClick={openVendorApplication}>
                   {t('storefront.becomeVendor')}
                 </VendorButton>
@@ -121,7 +93,7 @@ export function StoreHeader() {
                   onOpenBecomeVendor={openVendorApplication}
                 />
               ) : (
-                <LoginButton to={ROUTES.LOGIN}>
+                <LoginButton to={header.loginPath}>
                   <User size={15} />
                   <LoginLabel>{t('storefront.login')}</LoginLabel>
                 </LoginButton>
@@ -145,11 +117,8 @@ export function StoreHeader() {
         open={header.menuOpen}
         onClose={header.closeMenu}
         wishlistCount={header.wishlistCount}
+        loginPath={header.loginPath}
         onOpenBecomeVendor={openVendorApplication}
-      />
-      <BecomeVendorModal
-        open={becomeVendorOpen}
-        onClose={() => setBecomeVendorOpen(false)}
       />
     </HeaderRoot>
   );

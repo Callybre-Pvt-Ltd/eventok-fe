@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { usePdpAddons } from '@/components/storefront/pdp-addons/helper';
+import { useAuth } from '@/hooks/auth/use-auth';
 import { useBasket } from '@/hooks/storefront/use-basket';
+import { useBookingGate } from '@/hooks/storefront/use-booking-gate';
 import type {
   CartAddonSelection,
   CatalogService,
@@ -21,6 +23,8 @@ export function useBookingCard(
   onChangeAddons?: (next: CartAddonSelection[]) => void,
 ) {
   const navigate = useNavigate();
+  const { isSignedIn } = useAuth();
+  const goToCheckout = useBookingGate();
   const { cart, addToCart, setServiceAddons } = useBasket();
   const { addons: vendorAddons } = usePdpAddons(service.id);
   const [mode, setMode] = useState<PaymentMode>('booking');
@@ -78,10 +82,15 @@ export function useBookingCard(
     [commitSelection, navigate, unaddedRecommendations, unselectedVendorAddons],
   );
 
-  const book = useCallback(
-    () => openUpsellOrNavigate(ROUTES.CHECKOUT),
-    [openUpsellOrNavigate],
-  );
+  const book = useCallback(() => {
+    if (isSignedIn) {
+      openUpsellOrNavigate(ROUTES.CHECKOUT);
+      return;
+    }
+    // The selection is saved in the cart first, so checkout has it after login.
+    commitSelection();
+    goToCheckout();
+  }, [commitSelection, goToCheckout, isSignedIn, openUpsellOrNavigate]);
 
   const addOnly = useCallback(
     () => openUpsellOrNavigate(ROUTES.CART),

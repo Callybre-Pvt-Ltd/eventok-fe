@@ -2,17 +2,23 @@ import { useCallback, useState, type KeyboardEvent } from 'react';
 
 interface UseListBuilderArgs {
   items: string[];
+  maxItems: number;
   onChange: (next: string[]) => void;
 }
 
-export function useListBuilder({ items, onChange }: UseListBuilderArgs) {
+export function useListBuilder({
+  items,
+  maxItems,
+  onChange,
+}: UseListBuilderArgs) {
   const [draft, setDraft] = useState('');
 
   const trimmed = draft.trim();
   const isDuplicate = items.some(
     item => item.toLowerCase() === trimmed.toLowerCase(),
   );
-  const canAdd = trimmed.length > 0 && !isDuplicate;
+  const isFull = items.length >= maxItems;
+  const canAdd = trimmed.length > 0 && !isDuplicate && !isFull;
 
   const add = useCallback(() => {
     if (!canAdd) return;
@@ -65,6 +71,7 @@ export function useListBuilder({ items, onChange }: UseListBuilderArgs) {
     draft,
     setDraft,
     canAdd,
+    isFull,
     isDuplicate: trimmed.length > 0 && isDuplicate,
     add,
     onAddKeyDown,

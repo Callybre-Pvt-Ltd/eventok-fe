@@ -7,10 +7,12 @@ import type { CustomerAddress, CustomerAddressPayload } from '@/types';
 
 export function useAddressSelectorState({
   selectedAddressId,
+  hasTypedAddress,
   onSelectAddress,
   onClearAddress,
 }: {
   selectedAddressId: string | null;
+  hasTypedAddress: boolean;
   onSelectAddress: (address: CustomerAddress) => void;
   onClearAddress?: () => void;
 }) {
@@ -45,6 +47,11 @@ export function useAddressSelectorState({
     const stillPresent = selectedAddressId
       ? addresses.find(a => a.id === selectedAddressId)
       : undefined;
+    // Never replace a venue or city the customer has already typed.
+    if (!selectedAddressId && hasTypedAddress) {
+      autoAppliedRef.current = true;
+      return;
+    }
     if (!stillPresent && (!autoAppliedRef.current || selectedAddressId)) {
       const target = defaultAddress ?? addresses[0];
       if (target) {
@@ -58,6 +65,7 @@ export function useAddressSelectorState({
     addresses,
     defaultAddress,
     selectedAddressId,
+    hasTypedAddress,
     onSelectAddress,
     onClearAddress,
   ]);

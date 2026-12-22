@@ -1,10 +1,3 @@
-import {
-  Camera,
-  Globe,
-  MessageCircle,
-  PlayCircle,
-  ThumbsUp,
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/global/brand-logo';
 import { fontSizes } from '@/theme';
@@ -24,18 +17,8 @@ import {
   ColumnTitle,
   FooterRoot,
   Inner,
-  SocialButton,
-  Socials,
   Tagline,
 } from './styled';
-
-const socials = [
-  { key: 'instagram', Icon: Camera },
-  { key: 'facebook', Icon: ThumbsUp },
-  { key: 'youtube', Icon: PlayCircle },
-  { key: 'linkedin', Icon: Globe },
-  { key: 'whatsapp', Icon: MessageCircle },
-];
 
 export function StoreFooter() {
   const { t } = useTranslation();
@@ -52,13 +35,6 @@ export function StoreFooter() {
             to={ROUTES.HOME}
           />
           <Tagline>{t('storefront.footerTagline')}</Tagline>
-          <Socials>
-            {socials.map(({ key, Icon }) => (
-              <SocialButton key={key} href="#" aria-label={key}>
-                <Icon size={15} />
-              </SocialButton>
-            ))}
-          </Socials>
         </BrandBlock>
 
         {columns.map(column => (

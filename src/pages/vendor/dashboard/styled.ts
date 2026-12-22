@@ -1,7 +1,6 @@
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { fontSizes, fontFamily } from '@/theme';
-
-export * from '@/components/ui/portal-primitives/styled';
+import { fontFamily, fontSizes, media, radii } from '@/theme';
 
 export const DashboardWrap = styled.div`
   display: flex;
@@ -16,7 +15,7 @@ export const GreetingHeader = styled.header`
 `;
 
 export const GreetingEyebrow = styled.span`
-  font-size: 0.72rem;
+  font-size: ${fontSizes.xs};
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -25,26 +24,18 @@ export const GreetingEyebrow = styled.span`
 
 export const GreetingTitle = styled.h1`
   margin: 0;
-  font-family: ${fontFamily.display};
+  font-family: ${fontFamily.body};
   font-size: clamp(1.6rem, 3.2vw, 2.2rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #0f172a;
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
+  color: var(--color-text);
 `;
 
 export const GreetingSub = styled.p`
   margin: 0;
   font-size: ${fontSizes.sm};
-  color: #64748b;
+  color: var(--color-text-secondary);
   line-height: 1.5;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
-  }
 `;
 
 export const MetricsRow = styled.div`
@@ -52,7 +43,7 @@ export const MetricsRow = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 1rem;
 
-  @media (max-width: 600px) {
+  ${media.belowSm} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
   }
@@ -63,40 +54,27 @@ export const MetricTile = styled.div`
   flex-direction: column;
   gap: 0.25rem;
   padding: 1.15rem 1.25rem;
-  background: #ffffff;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
   transition: all 0.15s ease;
 
-  @media (max-width: 600px) {
+  ${media.belowSm} {
     padding: 0.75rem 0.85rem;
   }
 
   &:hover {
-    border-color: #cbd5e1;
-    transform: translateY(-1px);
-  }
-
-  [data-theme='dark'] & {
-    background: var(--color-surface);
     border-color: var(--color-border);
-
-    &:hover {
-      border-color: var(--color-primary);
-    }
+    transform: translateY(-1px);
   }
 `;
 
 export const MetricLabel = styled.span`
-  font-size: 0.72rem;
+  font-size: ${fontSizes.xs};
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
-  }
+  color: var(--color-text-secondary);
 `;
 
 export const MetricNumber = styled.span<{ $accent?: boolean }>`
@@ -104,20 +82,16 @@ export const MetricNumber = styled.span<{ $accent?: boolean }>`
   font-weight: 800;
   color: ${({ $accent }) =>
     $accent ? 'var(--color-primary)' : 'var(--color-text)'};
-  font-family: ${fontFamily.display};
+  font-family: ${fontFamily.body};
 
-  @media (max-width: 600px) {
+  ${media.belowSm} {
     font-size: 1.35rem;
   }
 `;
 
 export const MetricSubtext = styled.span`
-  font-size: 0.72rem;
-  color: #94a3b8;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-muted);
-  }
+  font-size: ${fontSizes.xs};
+  color: var(--color-text-muted);
 `;
 
 export const DashboardGrid = styled.div`
@@ -129,7 +103,7 @@ export const DashboardGrid = styled.div`
     min-width: 0;
   }
 
-  @media (max-width: 900px) {
+  ${media.belowLg} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -138,15 +112,10 @@ export const SectionBlock = styled.section`
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border-radius: ${radii.lg};
+  border: 1px solid var(--color-border);
   padding: 1.25rem 1.5rem;
-
-  [data-theme='dark'] & {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-  }
 `;
 
 export const BlockHeader = styled.div`
@@ -161,11 +130,7 @@ export const BlockTitle = styled.h2`
   margin: 0;
   font-size: ${fontSizes.sm};
   font-weight: 700;
-  color: #0f172a;
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
+  color: var(--color-text);
 `;
 
 export const BookingList = styled.div`
@@ -180,13 +145,9 @@ export const BookingRow = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0.85rem;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--color-bg-alt);
+  border-radius: ${radii.md};
   gap: 0.75rem;
-
-  [data-theme='dark'] & {
-    background: var(--color-bg-alt);
-  }
 `;
 
 export const BookingInfo = styled.div`
@@ -199,23 +160,15 @@ export const BookingInfo = styled.div`
 export const BookingTitle = styled.span`
   font-size: ${fontSizes.sm};
   font-weight: 700;
-  color: #1e293b;
+  color: var(--color-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
 `;
 
 export const BookingMeta = styled.span`
   font-size: ${fontSizes.xs};
-  color: #64748b;
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
-  }
+  color: var(--color-text-secondary);
 `;
 
 export const PerformanceItem = styled.div`
@@ -225,15 +178,32 @@ export const PerformanceItem = styled.div`
   justify-content: space-between;
   gap: 0.4rem;
   padding: 0.65rem 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-border);
   font-size: ${fontSizes.xs};
 
   &:last-child {
     border-bottom: none;
   }
+`;
 
-  [data-theme='dark'] & {
-    border-bottom-color: var(--color-border);
-    color: var(--color-text-secondary);
-  }
+export const PerformanceLabel = styled.span`
+  color: var(--color-text-secondary);
+`;
+
+export const DashboardColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+`;
+
+export const ActionStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+`;
+
+export const TextLink = styled(Link)`
+  font-size: ${fontSizes.sm};
+  font-weight: 600;
+  color: var(--color-primary);
 `;

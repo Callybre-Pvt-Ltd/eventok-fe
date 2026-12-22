@@ -15,6 +15,7 @@ export type {
   AddonSelection,
   AvailabilityCheckStatus,
   Booking,
+  BookingPage,
   BookingRequest,
   BookingStatus,
   ConsolidatedAvailabilityCheck,

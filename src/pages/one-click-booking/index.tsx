@@ -6,6 +6,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
@@ -256,7 +258,11 @@ export default function OneClickBookingPage({
                 </ModeCard>
               </ModeGrid>
 
-              {planner.mode === 'smart' ? (
+              {planner.mode === 'smart' && planner.smartPackagesFailed ? (
+                <ErrorState onRetry={planner.retrySmartPackages} />
+              ) : planner.mode === 'custom' && planner.servicesFailed ? (
+                <ErrorState onRetry={planner.retryServices} />
+              ) : planner.mode === 'smart' ? (
                 <SmartPackagesPanel
                   packages={planner.smartPackages}
                   isLoading={planner.smartPackagesLoading}
@@ -316,6 +322,7 @@ export default function OneClickBookingPage({
             />
           )}
 
+          {planner.step === 3 && !planner.previewData && <LoadingState />}
           {planner.step === 3 && planner.previewData && (
             <ConsolidatedReviewPanel
               preview={planner.previewData}

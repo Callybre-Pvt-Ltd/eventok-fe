@@ -33,6 +33,8 @@ export interface ApiService {
   included_items?: ApiIncludedItem[];
   good_to_know?: string[];
   cancellation_policy?: string[];
+  /** Sent by the catalogue listing; absent elsewhere. */
+  image_urls?: string[] | null;
 }
 
 export interface ApiServiceImage {
@@ -94,6 +96,8 @@ export interface ApiPublicPackage {
   commission_amount: string | number;
   customer_price: string | number;
   vendor_name: string | null;
+  service_titles?: string[];
+  image_url?: string | null;
   created_at: string;
 }
 
@@ -306,7 +310,8 @@ export const marketplaceService = {
       const items = await Promise.all(
         page.items.map(async service => {
           const cat = byId.get(service.category_id);
-          const images = await fetchServiceImages(service.id);
+          const images =
+            service.image_urls ?? (await fetchServiceImages(service.id));
           return toDiscoveryCard(service, cat ?? null, images);
         }),
       );

@@ -40,10 +40,9 @@ const VendorPackagesPage = lazy(() => import('@/pages/vendor/packages'));
 const VendorBookingsPage = lazy(() => import('@/pages/vendor/bookings'));
 const VendorEarningsPage = lazy(() => import('@/pages/vendor/earnings'));
 const VendorProfilePage = lazy(() => import('@/pages/vendor/profile'));
-const VendorPendingPage = lazy(() => import('@/pages/vendor/pending'));
+const BecomeVendorPage = lazy(() => import('@/pages/become-vendor'));
 
 const AdminDashboardPage = lazy(() => import('@/pages/admin/dashboard'));
-const AdminApprovalsPage = lazy(() => import('@/pages/admin/approvals'));
 const AdminCustomersPage = lazy(() => import('@/pages/admin/customers'));
 const AdminVendorsPage = lazy(() => import('@/pages/admin/vendors'));
 const AdminCategoriesPage = lazy(() => import('@/pages/admin/categories'));
@@ -51,9 +50,9 @@ const AdminBookingsPage = lazy(() => import('@/pages/admin/bookings'));
 const AdminPaymentsPage = lazy(() => import('@/pages/admin/payments'));
 const AdminRefundsPage = lazy(() => import('@/pages/admin/refunds'));
 const AdminServicesPage = lazy(() => import('@/pages/admin/services'));
-const AdminReportsPage = lazy(() => import('@/pages/admin/reports'));
+const AdminPayoutsPage = lazy(() => import('@/pages/admin/payouts'));
+const AdminReviewsPage = lazy(() => import('@/pages/admin/reviews'));
 const AdminAnalyticsPage = lazy(() => import('@/pages/admin/analytics'));
-const AdminSettingsPage = lazy(() => import('@/pages/admin/settings'));
 
 export function AppRouter() {
   return (
@@ -82,6 +81,7 @@ export function AppRouter() {
           <Route path={ROUTES.WISHLIST} element={<WishlistPage />} />
           <Route path={ROUTES.ABOUT} element={<AboutPage />} />
           <Route path={ROUTES.CONTACT} element={<ContactPage />} />
+          <Route path={ROUTES.BECOME_VENDOR} element={<BecomeVendorPage />} />
 
           {/* Legacy orange discovery → storefront */}
           <Route
@@ -165,11 +165,7 @@ export function AppRouter() {
           {/* Vendor portal */}
           <Route
             path={ROUTES.VENDOR_PENDING}
-            element={
-              <ProtectedRoute roles={['vendor']} allowPendingVendor>
-                <VendorPendingPage />
-              </ProtectedRoute>
-            }
+            element={<Navigate to={ROUTES.BECOME_VENDOR} replace />}
           />
           <Route
             path={ROUTES.VENDOR}
@@ -214,7 +210,15 @@ export function AppRouter() {
               path="super-admins"
               element={<Navigate to={ROUTES.ADMIN_CUSTOMERS} replace />}
             />
-            <Route path="approvals" element={<AdminApprovalsPage />} />
+            <Route
+              path="approvals"
+              element={
+                <Navigate
+                  to={`${ROUTES.ADMIN_VENDORS}?status=pending`}
+                  replace
+                />
+              }
+            />
             <Route path="customers" element={<AdminCustomersPage />} />
             <Route path="vendors" element={<AdminVendorsPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
@@ -222,9 +226,9 @@ export function AppRouter() {
             <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="refunds" element={<AdminRefundsPage />} />
             <Route path="services" element={<AdminServicesPage />} />
-            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="payouts" element={<AdminPayoutsPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="analytics" element={<AdminAnalyticsPage />} />
-            <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />

@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { vendorService } from '@/services';
 
 export function useServiceAddons(serviceId: string) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ['service-addons', serviceId],
-    queryFn: () => vendorService.listServiceAddons(serviceId),
+    queryFn: async () => {
+      const res = await vendorService.listServiceAddons(serviceId);
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
     enabled: !!serviceId,
   });
 
@@ -30,7 +36,7 @@ export function useServiceAddons(serviceId: string) {
         message.error(res.error);
         return;
       }
-      message.success('Add-on added');
+      message.success(t('vendor.wizard_addonAdded'));
       setName('');
       setDescription('');
       setPrice('');
@@ -67,7 +73,7 @@ export function useServiceAddons(serviceId: string) {
         message.error(res.error);
         return;
       }
-      message.success('Add-on removed');
+      message.success(t('vendor.wizard_addonRemoved'));
       invalidate();
     },
   });
@@ -75,8 +81,10 @@ export function useServiceAddons(serviceId: string) {
   const canSubmit = name.trim().length > 0 && Number(price) > 0;
 
   return {
-    addons: query.data?.data ?? [],
+    addons: query.data ?? [],
     isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: () => void query.refetch(),
     name,
     setName,
     description,

@@ -19,6 +19,8 @@ export function getStatusVariant(status: string): StatusVariant {
     case 'confirmed':
     case 'completed':
     case 'active':
+    case 'success':
+    case 'paid':
       return 'success';
 
     case 'pending':
@@ -32,12 +34,15 @@ export function getStatusVariant(status: string): StatusVariant {
     case 'vendor_assigned':
     case 'in_progress':
     case 'refunded':
+    case 'processing':
       return 'info';
 
     case 'rejected':
     case 'cancelled':
     case 'suspended':
     case 'failed':
+    case 'disputed':
+    case 'deactivated':
       return 'error';
 
     case 'draft':

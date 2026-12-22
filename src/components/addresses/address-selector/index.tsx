@@ -22,6 +22,8 @@ import {
 interface AddressSelectorProps {
   selectedAddressId: string | null;
   compact?: boolean;
+  /** True when the form already holds a typed venue or city, so no address is auto-applied. */
+  hasTypedAddress?: boolean;
   prefillDefaults?: {
     fullName?: string;
     mobileNumber?: string;
@@ -35,6 +37,7 @@ interface AddressSelectorProps {
 export function AddressSelector({
   selectedAddressId,
   compact = false,
+  hasTypedAddress = false,
   prefillDefaults,
   onSelectAddress,
   onClearAddress,
@@ -61,6 +64,7 @@ export function AddressSelector({
     handleDelete,
   } = useAddressSelectorState({
     selectedAddressId,
+    hasTypedAddress,
     onSelectAddress,
     onClearAddress,
   });

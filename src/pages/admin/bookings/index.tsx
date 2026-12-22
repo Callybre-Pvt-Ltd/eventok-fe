@@ -1,13 +1,14 @@
-import { Select, Table } from 'antd';
+import { Button } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BookingDrawer } from '@/components/admin/booking-drawer';
+import { AdminDataTable } from '@/components/admin/data-table';
+import { FilterSelect } from '@/components/admin/filter-select';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
-import { ErrorState } from '@/components/global/error-state';
-import { LoadingState } from '@/components/global/loading-state';
 import {
   AdminStatusBadge,
-  AdminTableCard,
   AdminToolbar,
   AdminToolbarLeft,
   CellPrimary,
@@ -15,198 +16,141 @@ import {
   CellStack,
   PriceCellText,
 } from '@/components/ui/admin-table';
-import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import { FILTER_ALL } from '@/constants/admin';
 import type { Booking } from '@/types';
-import { useAdminBookings } from './helper';
-import {
-  CategoryBadge,
-  PageEyebrow,
-  PageHeader,
-  PageLead,
-  PageTitle,
-  PhoneLink,
-} from './styled';
+import { formatDate, formatRupees } from '@/utils/admin/format';
+import { BOOKING_STATUS_FILTERS, useAdminBookings } from './helper';
+import { ToolbarSearch } from './styled';
 
 export default function AdminBookingsPage() {
   const { t } = useTranslation();
-  const { palette } = usePortalPalette();
   const {
-    bookings,
-    isLoading,
-    isFetching,
-    error,
-    refetch,
+    table,
     search,
     setSearch,
     vendorId,
     setVendorId,
     vendorOptions,
+    status,
+    setStatus,
+    selected,
+    setSelected,
   } = useAdminBookings();
-
-  if (isLoading) return <LoadingState />;
-  if (error) return <ErrorState message={error} onRetry={() => refetch()} />;
-
-  const formatPrice = (amount: number | string | undefined | null) => {
-    const val = Number(amount ?? 0);
-    return `₹${val.toLocaleString('en-IN')}`;
-  };
 
   const columns: ColumnsType<Booking> = [
     {
-      title: t('admin.bookingVendor') || 'Vendor',
-      key: 'vendor',
-      align: 'left',
-      render: (_value, booking) => (
-        <CellStack>
-          <CellPrimary>
-            {booking.vendorBusinessName ||
-              booking.vendorName ||
-              t('admin.bookingVendorUnassigned')}
-          </CellPrimary>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            {booking.vendorPhone ? (
-              <PhoneLink href={`tel:${booking.vendorPhone}`}>
-                {booking.vendorPhone}
-              </PhoneLink>
-            ) : (
-              <CellSecondary>{t('admin.bookingNoPhone')}</CellSecondary>
-            )}
-            {booking.pricingMode && booking.pricingMode !== 'quotation' && (
-              <CategoryBadge>
-                {booking.pricingMode === 'direct_package'
-                  ? t('admin.bookingPackage')
-                  : t('admin.bookingService')}
-              </CategoryBadge>
-            )}
-          </div>
-        </CellStack>
-      ),
-    },
-    {
-      title: t('admin.bookingItem') || 'Service / Event',
+      title: t('admin.bookingItem'),
       key: 'item',
-      align: 'left',
-      render: (_value, booking) => (
+      render: (_, booking) => (
         <CellStack>
-          <CellPrimary>
-            {booking.serviceName || booking.eventType || t('admin.bookings')}
-          </CellPrimary>
-          {booking.serviceCategory && (
-            <CellSecondary>{booking.serviceCategory}</CellSecondary>
-          )}
-        </CellStack>
-      ),
-    },
-    {
-      title: t('admin.bookingCustomer') || 'Customer',
-      key: 'customer',
-      align: 'left',
-      render: (_value, booking) => (
-        <CellStack>
-          <CellPrimary>{booking.customerName || '—'}</CellPrimary>
+          <CellPrimary>{booking.serviceName || booking.eventType}</CellPrimary>
           <CellSecondary>
-            {booking.customerEmail}
-            {booking.customerPhone ? ` · ${booking.customerPhone}` : ''}
+            {booking.vendorName || t('admin.bookingVendorUnassigned')}
           </CellSecondary>
         </CellStack>
       ),
     },
     {
-      title: t('admin.bookingDate') || 'Event Date',
-      dataIndex: 'eventDate',
-      key: 'eventDate',
-      align: 'left',
-      render: (dateStr: string) => {
-        if (!dateStr)
-          return (
-            <span style={{ color: 'var(--color-text-secondary)' }}>—</span>
-          );
-        const d = new Date(dateStr);
-        const formatted = isNaN(d.getTime())
-          ? dateStr
-          : d.toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            });
-        return (
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
-          >
-            <CalendarIcon size={14} color="var(--color-text-secondary)" />
-            <span style={{ fontWeight: 500 }}>{formatted}</span>
-          </div>
-        );
-      },
-    },
-    {
-      title: t('admin.amount') || 'Total Amount',
-      key: 'amount',
-      align: 'right',
-      render: (_value, booking) => (
-        <PriceCellText $accent>
-          {formatPrice(booking.totalAmount)}
-        </PriceCellText>
+      title: t('admin.bookingCustomer'),
+      key: 'customer',
+      render: (_, booking) => (
+        <CellStack>
+          <CellPrimary>{booking.customerName || '—'}</CellPrimary>
+          <CellSecondary>
+            {booking.customerPhone || booking.customerEmail}
+          </CellSecondary>
+        </CellStack>
       ),
     },
     {
-      title: t('admin.status') || 'Status',
+      title: t('admin.bookingDate'),
+      dataIndex: 'eventDate',
+      key: 'eventDate',
+      render: (value: string) => formatDate(value),
+    },
+    {
+      title: t('admin.amount'),
+      key: 'amount',
+      align: 'right',
+      render: (_, booking) => (
+        <PriceCellText>{formatRupees(booking.totalAmount)}</PriceCellText>
+      ),
+    },
+    {
+      title: t('admin.status'),
       dataIndex: 'status',
       key: 'status',
-      align: 'center',
-      render: (status: string) => <AdminStatusBadge status={status} />,
+      render: (value: string) => (
+        <AdminStatusBadge status={value} label={t(`admin.statuses.${value}`)} />
+      ),
+    },
+    {
+      title: t('admin.actions'),
+      key: 'actions',
+      align: 'right',
+      fixed: 'right',
+      render: (_, booking) => (
+        <Button
+          size="small"
+          icon={<Eye size={14} />}
+          onClick={() => setSelected(booking)}
+        >
+          {t('admin.manage')}
+        </Button>
+      ),
     },
   ];
 
   return (
     <>
-      <PageHeader>
-        <div>
-          <PageEyebrow>MARKETPLACE MANAGEMENT</PageEyebrow>
-          <PageTitle $palette={palette}>{t('admin.bookings')}</PageTitle>
-          <PageLead $palette={palette}>
-            Track all customer bookings, assigned vendor partners, and order
-            statuses.
-          </PageLead>
-        </div>
-      </PageHeader>
+      <AdminPageHeader
+        eyebrow={t('admin.navBookings')}
+        title={t('admin.bookings')}
+        lead={t('admin.bookingsLead')}
+      />
 
       <AdminToolbar>
         <AdminToolbarLeft>
-          <CustomAntdSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t('admin.bookingSearchPlaceholder')}
+          <ToolbarSearch>
+            <CustomAntdSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder={t('admin.bookingSearchPlaceholder')}
+            />
+          </ToolbarSearch>
+          <FilterSelect
+            value={status}
+            onChange={setStatus}
+            label={t('admin.status')}
+            options={BOOKING_STATUS_FILTERS.map(value => ({
+              value,
+              label: t(`admin.statusFilters.${value}`),
+            }))}
           />
-          <Select
+          <FilterSelect
             value={vendorId}
             onChange={setVendorId}
-            options={vendorOptions}
-            showSearch
-            optionFilterProp="label"
-            style={{ minWidth: 220 }}
-            placeholder="Filter by vendor"
+            label={t('admin.bookingVendor')}
+            searchable
+            options={[
+              { value: FILTER_ALL, label: t('admin.allVendors') },
+              ...vendorOptions,
+            ]}
           />
         </AdminToolbarLeft>
       </AdminToolbar>
 
-      <AdminTableCard>
-        <Table
-          dataSource={bookings}
-          columns={columns}
-          rowKey="id"
-          loading={isFetching}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          locale={{ emptyText: t('admin.bookingEmpty') }}
-        />
-      </AdminTableCard>
+      <AdminDataTable
+        {...table}
+        columns={columns}
+        emptyText={t('admin.bookingEmpty')}
+      />
+
+      <BookingDrawer
+        booking={selected}
+        onChange={setSelected}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

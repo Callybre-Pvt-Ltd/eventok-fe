@@ -1,9 +1,8 @@
 import { ROUTES } from '@/constants/routes';
 import type { UserRole } from '@/types';
+import { isSafeNextPath, isWithin } from '@/utils/auth/auth-return';
 
 const AUTH_INTENT_KEY = 'eventok_auth_intent';
-const VENDOR_DRAFT_KEY = 'eventok_pending_vendor_draft';
-const VENDOR_MODAL_KEY = 'eventok_open_vendor_modal';
 const PROFILE_DRAFT_KEY = 'eventok_pending_profile_draft';
 
 export type AuthIntent = 'vendor' | 'customer';
@@ -11,12 +10,6 @@ export type AuthIntent = 'vendor' | 'customer';
 export interface PendingProfileDraft {
   phone?: string;
   fullName?: string;
-}
-
-export interface PendingVendorDraft {
-  businessName: string;
-  phone?: string;
-  city?: string;
 }
 
 export function setAuthIntent(intent: AuthIntent) {
@@ -33,34 +26,6 @@ export function consumeAuthIntent(): AuthIntent | null {
   const value = peekAuthIntent();
   sessionStorage.removeItem(AUTH_INTENT_KEY);
   return value;
-}
-
-export function setPendingVendorDraft(draft: PendingVendorDraft | null) {
-  if (!draft || !draft.businessName.trim()) {
-    sessionStorage.removeItem(VENDOR_DRAFT_KEY);
-    return;
-  }
-  sessionStorage.setItem(VENDOR_DRAFT_KEY, JSON.stringify(draft));
-}
-
-export function consumePendingVendorDraft(): PendingVendorDraft | null {
-  const raw = sessionStorage.getItem(VENDOR_DRAFT_KEY);
-  if (!raw) return null;
-  sessionStorage.removeItem(VENDOR_DRAFT_KEY);
-  try {
-    const parsed = JSON.parse(raw) as Partial<PendingVendorDraft>;
-    if (typeof parsed.businessName === 'string' && parsed.businessName.trim()) {
-      return {
-        businessName: parsed.businessName.trim(),
-        phone:
-          typeof parsed.phone === 'string' ? parsed.phone.trim() : undefined,
-        city: typeof parsed.city === 'string' ? parsed.city.trim() : undefined,
-      };
-    }
-  } catch {
-    // Ignore malformed draft
-  }
-  return null;
 }
 
 export function setPendingProfileDraft(draft: PendingProfileDraft | null) {
@@ -99,8 +64,6 @@ export function consumePendingProfileDraft(): PendingProfileDraft | null {
 
 export function clearAuthStorage() {
   sessionStorage.removeItem(AUTH_INTENT_KEY);
-  sessionStorage.removeItem(VENDOR_DRAFT_KEY);
-  sessionStorage.removeItem(VENDOR_MODAL_KEY);
   sessionStorage.removeItem(PROFILE_DRAFT_KEY);
 }
 
@@ -125,30 +88,17 @@ export function getSafeReturnPath(
   vendorId?: string,
 ): string {
   const fallback = getPostAuthPath(role, vendorStatus);
-  if (!fromPath || fromPath === ROUTES.HOME) return fallback;
+  if (!isSafeNextPath(fromPath)) return fallback;
+  const [pathname] = fromPath.split(/[?#]/);
+  if (pathname === ROUTES.HOME) return fallback;
 
-  if (fromPath.startsWith('/admin')) {
+  if (isWithin(pathname, ROUTES.ADMIN)) {
     return role === 'admin' || role === 'super_admin' ? fromPath : fallback;
   }
-
-  if (fromPath.startsWith('/vendor')) {
+  if (isWithin(pathname, ROUTES.VENDOR)) {
     const hasVendorAccess =
       role === 'vendor' || Boolean(vendorId) || Boolean(vendorStatus);
-    if (!hasVendorAccess) return fallback;
-    return fromPath === ROUTES.VENDOR_PENDING
-      ? ROUTES.VENDOR_DASHBOARD
-      : fromPath;
+    return hasVendorAccess ? fromPath : fallback;
   }
-
-  if (
-    fromPath.startsWith('/customer') ||
-    // Shoppers who signed in mid-purchase must land back on the purchase, not a dashboard.
-    fromPath === ROUTES.CHECKOUT ||
-    fromPath === ROUTES.CART ||
-    fromPath === ROUTES.ONE_CLICK_BOOKING ||
-    fromPath === ROUTES.PACKAGE_BUILDER
-  ) {
-    return fromPath;
-  }
-  return fallback;
+  return fromPath;
 }
