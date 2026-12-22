@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { MAX_SERVICE_IMAGES } from '@/constants/servicePresets';
 import {
   SERVICE_IMAGE_TYPES,
-  SERVICE_LIMITS,
   serviceImagesQueryKey,
 } from '@/constants/vendor-services';
 import { vendorService } from '@/services';
+import { isTooLarge, maxPickedMb } from '@/utils/compress-image';
 
 interface PhotoSettings {
   is_color_customizable?: boolean;
@@ -64,11 +64,11 @@ export function useServicePhotos(serviceId: string | null) {
           message.error(t('vendor.wizard_photoType', { name: file.name }));
           return false;
         }
-        if (file.size > SERVICE_LIMITS.imageMb * 1024 * 1024) {
+        if (isTooLarge(file)) {
           message.error(
             t('vendor.wizard_photoSize', {
               name: file.name,
-              max: SERVICE_LIMITS.imageMb,
+              max: maxPickedMb(file),
             }),
           );
           return false;

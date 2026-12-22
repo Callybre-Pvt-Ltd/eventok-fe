@@ -29,7 +29,7 @@ export const vendor = {
   becomeVendorGstinInvalid: 'Enter a valid 15-character GSTIN',
   becomeVendorGstinPlaceholder: '15-character GSTIN',
   becomeVendorFileType: '"{{name}}" is not a supported file type',
-  becomeVendorFileSize: '"{{name}}" is larger than 5MB',
+  becomeVendorFileSize: '"{{name}}" is larger than {{max}} MB',
   becomeVendorRetry: 'Retry failed uploads',
   becomeVendorFailed: 'Failed to submit application',
   dashboard: 'Dashboard',

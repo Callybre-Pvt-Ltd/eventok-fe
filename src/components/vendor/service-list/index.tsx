@@ -69,7 +69,7 @@ export function ServiceList({
           <ServiceRow key={service.id} onClick={() => actions.open(service)}>
             <Thumbnail>
               {covers[index] ? (
-                <img src={covers[index]} alt="" />
+                <img src={covers[index]} alt="" loading="lazy" />
               ) : (
                 <ImageIcon size={20} />
               )}

@@ -101,13 +101,15 @@ export function PdpGallery({
             </Badge>
           ) : null}
         </BadgeRow>
-        <RatingBadge>
-          <Star size={13} />
-          {t('storefront.pdpRating', {
-            rating: service.rating,
-            count: service.reviewCount,
-          })}
-        </RatingBadge>
+        {service.reviewCount > 0 && (
+          <RatingBadge>
+            <Star size={13} />
+            {t('storefront.pdpRating', {
+              rating: service.rating,
+              count: service.reviewCount,
+            })}
+          </RatingBadge>
+        )}
       </Frame>
 
       {customization ? (
@@ -152,7 +154,7 @@ export function PdpGallery({
               $active={position === gallery.index}
               onClick={() => gallery.setIndex(position)}
             >
-              <ThumbImage src={image} alt="" />
+              <ThumbImage src={image} alt="" loading="lazy" />
             </Thumb>
           ))}
         </Thumbs>

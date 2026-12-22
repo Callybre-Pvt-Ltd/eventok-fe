@@ -2,7 +2,7 @@ import { ROUTES } from '@/constants/routes';
 
 export const SITE_NAME = 'EventOK';
 export const SEO_DESCRIPTION_LENGTH = 160;
-export const SEO_DEFAULT_IMAGE = '/og-image.jpg';
+export const SEO_DEFAULT_IMAGE = '/og-image.webp';
 
 interface RouteSeo {
   path: string;

@@ -52,7 +52,7 @@ export async function GET(request) {
   const description = escapeMarkup(
     (page.description || FALLBACK.description).slice(0, DESCRIPTION_LENGTH),
   );
-  const image = escapeMarkup(page.image || `${url.origin}/og-image.jpg`);
+  const image = escapeMarkup(page.image || `${url.origin}/og-image.webp`);
   const link = escapeMarkup(url.origin + source.pagePath(id));
 
   return new Response(

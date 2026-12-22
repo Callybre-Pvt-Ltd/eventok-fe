@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import {
   APPLICATION_DOCUMENTS,
   DOCUMENT_ACCEPT,
-  DOCUMENT_MAX_BYTES,
   DOCUMENT_MIME_TYPES,
   STORED_DOCUMENT_TYPES,
   vendorDocumentsQueryKey,
   type ApplicationDocument,
 } from '@/constants/vendorApplication';
+import { isTooLarge, maxPickedMb } from '@/utils/compress-image';
 import { vendorService } from '@/services';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -71,8 +71,13 @@ export function useVerificationDocuments(vendorId: string) {
   const pick = (kind: ApplicationDocument, file: File) => {
     if (!DOCUMENT_MIME_TYPES.includes(file.type)) {
       message.error(t('vendor.becomeVendorFileType', { name: file.name }));
-    } else if (file.size > DOCUMENT_MAX_BYTES) {
-      message.error(t('vendor.becomeVendorFileSize', { name: file.name }));
+    } else if (isTooLarge(file)) {
+      message.error(
+        t('vendor.becomeVendorFileSize', {
+          name: file.name,
+          max: maxPickedMb(file),
+        }),
+      );
     } else {
       upload.mutate({ kind, file });
     }

@@ -142,33 +142,6 @@ export const BenefitItem = styled.li<{ $palette: ThemePalette }>`
   }
 `;
 
-export const SocialProof = styled.p<{ $palette: ThemePalette }>`
-  margin: 0 0 ${spacing.md};
-  font-size: ${fontSizes.sm};
-  font-weight: 600;
-  color: ${brandColors.pink600};
-`;
-
-export const Quote = styled.blockquote<{ $palette: ThemePalette }>`
-  margin: 0;
-  font-family: ${fontFamily.emphasis};
-  font-style: italic;
-  font-size: ${fontSizes.md};
-  color: ${brandColors.gray600};
-  line-height: 1.5;
-`;
-
-export const QuoteAuthor = styled.p<{ $palette: ThemePalette }>`
-  margin: ${spacing.sm} 0 0;
-  font-size: ${fontSizes.sm};
-  font-weight: 600;
-  color: ${brandColors.chocolate};
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
-`;
-
 export const CardWrap = styled.div`
   padding: clamp(1.75rem, 4vw, 2.5rem);
   background: ${brandColors.white};

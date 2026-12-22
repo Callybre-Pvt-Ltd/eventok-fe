@@ -1,6 +1,7 @@
 import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import type { PublicVendor, VendorPrivate, ServiceResponse } from '@/types';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
+import { compressImage } from '@/utils/compress-image';
 import { getAllStates, getCitiesByState } from '@/constants/indiaLocations';
 
 interface ApiVendor {
@@ -298,7 +299,7 @@ export const vendorService = {
   ): Promise<ServiceResponse<{ id: string; image_url: string }>> {
     return wrap(async () => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', await compressImage(file));
       return apiRequest<{ id: string; image_url: string }>(
         `/services/${serviceId}/images`,
         { method: 'POST', formData },
@@ -447,7 +448,7 @@ export const vendorService = {
         'document_type',
         documentType === 'SHOP_PROOF' ? 'BUSINESS_LICENSE' : documentType,
       );
-      formData.append('file', file);
+      formData.append('file', await compressImage(file));
       return apiRequest<{ id: string; status: string }>(
         `/vendors/${vendorId}/verification`,
         { method: 'POST', formData },

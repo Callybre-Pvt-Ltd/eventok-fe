@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 import {
   APPLICATION_DOCUMENTS,
   DOCUMENT_ACCEPT,
-  DOCUMENT_MAX_BYTES,
   DOCUMENT_MIME_TYPES,
   REQUIRED_DOCUMENTS,
   STORED_DOCUMENT_TYPES,
   vendorDocumentsQueryKey,
   type ApplicationDocument,
 } from '@/constants/vendorApplication';
+import { isTooLarge, maxPickedMb } from '@/utils/compress-image';
 import { vendorService } from '@/services/vendorService';
 
 type Files = Partial<Record<ApplicationDocument, UploadFile>>;
@@ -57,8 +57,13 @@ export function useApplicationDocuments(vendorId?: string) {
           message.error(t('vendor.becomeVendorFileType', { name: file.name }));
           return Upload.LIST_IGNORE;
         }
-        if (file.size > DOCUMENT_MAX_BYTES) {
-          message.error(t('vendor.becomeVendorFileSize', { name: file.name }));
+        if (isTooLarge(file)) {
+          message.error(
+            t('vendor.becomeVendorFileSize', {
+              name: file.name,
+              max: maxPickedMb(file),
+            }),
+          );
           return Upload.LIST_IGNORE;
         }
         return false;

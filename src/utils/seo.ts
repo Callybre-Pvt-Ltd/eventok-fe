@@ -82,7 +82,7 @@ export const organizationSchema = () => [
     '@type': 'Organization',
     name: SITE_NAME,
     url: absoluteUrl('/'),
-    logo: absoluteUrl('/logo.png'),
+    logo: absoluteUrl('/logo.webp'),
   },
   { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
 ];

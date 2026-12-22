@@ -10,7 +10,7 @@ export const SERVICE_LIMITS = {
   listItem: 240,
   itemName: 150,
   itemMeta: 60,
-  imageMb: 5,
+  imageMb: 25,
   customizableElements: 8,
 } as const;
 

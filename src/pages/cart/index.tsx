@@ -63,7 +63,7 @@ export default function CartPage() {
                 {cart.lines.map(line => (
                   <LineCard key={line.serviceSlug}>
                     {line.image ? (
-                      <LineImage src={line.image} alt="" />
+                      <LineImage src={line.image} alt="" loading="lazy" />
                     ) : (
                       <LineNoImage>{t('storefront.noPhoto')}</LineNoImage>
                     )}

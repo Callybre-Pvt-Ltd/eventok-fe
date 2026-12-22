@@ -165,7 +165,7 @@ export const storefront = {
 
   pdpVerified: 'Verified',
   pdpPhotoCount: '{{current}}/{{total}}',
-  pdpRating: '{{rating}} · {{count}}+ Reviews',
+  pdpRating: '{{rating}} · {{count}} reviews',
   pdpAbout: 'About this setup',
   pdpTabIncluded: "What's included",
   pdpTabGoodToKnow: 'Good to know',

@@ -28,7 +28,7 @@ export const onboarding = {
   gstin: 'GSTIN',
   keepCurrent: 'On file: {{value}}. Leave blank to keep it.',
   documentsTitle: 'Upload your documents',
-  documentsIntro: 'JPG, PNG or PDF, up to 5 MB each.',
+  documentsIntro: 'Photos (JPG, PNG or WebP) up to 25 MB, or PDF up to 5 MB.',
   documentsMissing: 'Add the documents outlined in red to submit.',
   uploadFailed:
     'Your details are saved, but some documents did not upload. Try those again.',

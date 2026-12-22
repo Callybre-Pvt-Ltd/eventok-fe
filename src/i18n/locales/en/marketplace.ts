@@ -86,8 +86,4 @@ export const marketplace = {
   authWeak: 'Weak',
   authFair: 'Fair',
   authStrong: 'Strong',
-  authSocialProof: 'Join 12,000+ event hosts',
-  authTestimonial:
-    '"EventOK made our wedding planning stress-free. The admin team was incredible."',
-  authTestimonialAuthor: '— Priya & Rahul, Mumbai',
 };

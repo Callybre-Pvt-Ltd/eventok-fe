@@ -12,9 +12,6 @@ import {
   BenefitsPanel,
   BenefitsLogoWrap,
   BenefitItem,
-  SocialProof,
-  Quote,
-  QuoteAuthor,
   CardWrap,
   CardLogoWrap,
   GlassCard,
@@ -100,15 +97,6 @@ export function AuthShell({ children, mode = 'login' }: AuthShellProps) {
               </BenefitItem>
             ))}
           </ul>
-          <SocialProof $palette={palette}>
-            {t('marketplace.authSocialProof')}
-          </SocialProof>
-          <Quote $palette={palette}>
-            &ldquo;{t('marketplace.authTestimonial')}&rdquo;
-          </Quote>
-          <QuoteAuthor $palette={palette}>
-            {t('marketplace.authTestimonialAuthor')}
-          </QuoteAuthor>
         </BenefitsPanel>
 
         <CardWrap

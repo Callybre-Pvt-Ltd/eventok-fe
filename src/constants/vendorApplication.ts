@@ -29,13 +29,13 @@ export const STORED_DOCUMENT_TYPES: Record<ApplicationDocument, string[]> = {
 };
 
 /** Mirrors the API's verification upload rules. */
-export const DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.pdf';
+export const DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf';
 export const DOCUMENT_MIME_TYPES = [
   'application/pdf',
   'image/jpeg',
   'image/png',
+  'image/webp',
 ];
-export const DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
 
 export const vendorQueryKey = (userId?: string) => [
   'vendor-application',
