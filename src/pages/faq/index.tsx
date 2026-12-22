@@ -1,20 +1,28 @@
-import { PublicHeader } from '@/components/global/public-header';
-import { PublicFooter } from '@/components/global/public-footer';
-import { FaqSection } from '@/components/landing/faq-section';
+import { StoreLayout } from '@/components/storefront/store-layout';
+import { ROUTES } from '@/constants/routes';
 import { useFaqPage } from './helper';
-import { Content, Main, PageWrap } from './styled';
+import { ContactLink, Intro, Item, List, Page, Title } from './styled';
 
 export default function FaqPage() {
-  useFaqPage();
+  const { t, questions } = useFaqPage();
+
   return (
-    <PageWrap>
-      <PublicHeader />
-      <Main>
-        <Content>
-          <FaqSection />
-        </Content>
-      </Main>
-      <PublicFooter />
-    </PageWrap>
+    <StoreLayout>
+      <Page>
+        <div>
+          <Title>{t('marketplace.faqTitle')}</Title>
+          <Intro>{t('marketplace.faqIntro')}</Intro>
+        </div>
+        <List>
+          {questions.map(({ key, question, answer }) => (
+            <Item key={key}>
+              <h2>{question}</h2>
+              <p>{answer}</p>
+            </Item>
+          ))}
+        </List>
+        <ContactLink to={ROUTES.CONTACT}>{t('storefront.contact')}</ContactLink>
+      </Page>
+    </StoreLayout>
   );
 }

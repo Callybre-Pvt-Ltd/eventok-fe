@@ -83,56 +83,6 @@ export const ColumnLink = styled(Link)`
 
 export const FooterLink = ColumnLink;
 
-export const CitySection = styled.div`
-  max-width: 1400px;
-  margin: 2.5rem auto 0;
-  padding-top: 2rem;
-  border-top: 1px solid #e8e1d5;
-`;
-
-export const CitySectionEyebrow = styled.h4`
-  font-family: ${fontFamily.body};
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #57534e;
-  margin-bottom: 1.125rem;
-`;
-
-export const CityColumns = styled.div`
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: minmax(0, 1fr);
-
-  ${media.sm} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`;
-
-export const CityGroupTitle = styled.h5`
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #1c1917;
-  margin-bottom: 0.5rem;
-`;
-
-export const CityLinkList = styled.div`
-  display: grid;
-  gap: 0.35rem;
-`;
-
-export const CityLink = styled(Link)`
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: #57534e;
-  text-decoration: none;
-
-  &:hover {
-    color: #ea580c;
-  }
-`;
-
 export const BottomBar = styled.div`
   max-width: 1400px;
   margin: 2.25rem auto 0;

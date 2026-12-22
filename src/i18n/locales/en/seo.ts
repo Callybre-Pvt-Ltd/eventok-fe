@@ -21,6 +21,9 @@ export const seo = {
   aboutTitle: 'About us',
   aboutDescription:
     'EventOK brings event vendors and customers together, from decor and photography to complete packages.',
+  faqTitle: 'Questions and answers',
+  faqDescription:
+    'How booking, prices, cancelling and vendor replies work on EventOK.',
   contactTitle: 'Contact us',
   contactDescription: 'Ask a question about your event or your booking.',
   loginTitle: 'Log in',

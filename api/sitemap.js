@@ -7,6 +7,7 @@ const STATIC_PATHS = [
   '/one-click-booking',
   '/become-a-vendor',
   '/about',
+  '/faq',
   '/contact',
 ];
 

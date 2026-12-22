@@ -1,14 +1,15 @@
 import { Checkbox, Form, Input, Radio } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { CitySelect } from '@/components/global/city-select';
 import { StateSelect } from '@/components/global/state-select';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import type { CustomerAddress, CustomerAddressPayload } from '@/types';
 import {
   MOBILE_PATTERN,
   PINCODE_PATTERN,
+  fillStateFromPincode,
   getInitialAddressValues,
   normalizeFormToPayload,
+  pincodeFromEvent,
   type AddressFormValues,
 } from './helper';
 import {
@@ -27,6 +28,7 @@ interface AddressFormModalProps {
     fullName?: string;
     mobileNumber?: string;
     city?: string;
+    state?: string;
     pincode?: string;
   };
   onCancel: () => void;
@@ -147,31 +149,51 @@ export function AddressFormModal({
         </Form.Item>
 
         <FormTwoColumn>
-          <Form.Item noStyle dependencies={['city']}>
+          <Form.Item noStyle dependencies={['pincode']}>
             {({ setFieldValue }) => (
               <Form.Item
-                name="city"
-                label={t('customer.addressCity')}
+                name="pincode"
+                label={t('customer.addressPincode')}
+                getValueFromEvent={pincodeFromEvent}
                 rules={[
                   {
                     required: true,
-                    whitespace: true,
-                    message: t('customer.addressFieldRequired'),
+                    pattern: PINCODE_PATTERN,
+                    message: t('customer.addressPincodeInvalid'),
                   },
                 ]}
               >
-                <CitySelect
-                  onChange={(_city, state) => {
-                    if (state) setFieldValue('state', state);
-                  }}
+                <Input
+                  placeholder={t('common.pincodeHint')}
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  onChange={event =>
+                    fillStateFromPincode(event.target.value, setFieldValue)
+                  }
                 />
               </Form.Item>
             )}
           </Form.Item>
 
           <Form.Item
+            name="city"
+            label={t('common.cityLabel')}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: t('customer.addressFieldRequired'),
+              },
+            ]}
+          >
+            <Input maxLength={100} autoComplete="address-level2" />
+          </Form.Item>
+        </FormTwoColumn>
+
+        <FormTwoColumn>
+          <Form.Item
             name="state"
-            label={t('customer.addressState')}
+            label={t('common.stateLabel')}
             rules={[
               {
                 required: true,
@@ -181,29 +203,6 @@ export function AddressFormModal({
             ]}
           >
             <StateSelect />
-          </Form.Item>
-        </FormTwoColumn>
-
-        <FormTwoColumn>
-          <Form.Item
-            name="pincode"
-            label={t('customer.addressPincode')}
-            rules={[
-              {
-                required: true,
-                whitespace: true,
-                message: t('customer.addressFieldRequired'),
-              },
-              {
-                pattern: PINCODE_PATTERN,
-                message: t('customer.addressPincodeInvalid'),
-              },
-            ]}
-          >
-            <Input
-              placeholder={t('customer.addressPincodePlaceholder')}
-              maxLength={20}
-            />
           </Form.Item>
 
           <Form.Item name="addressType" label={t('customer.addressTypeLabel')}>

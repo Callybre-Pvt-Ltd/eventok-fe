@@ -1,6 +1,5 @@
 import { Button, Form, Input, InputNumber, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { CitySelect } from '@/components/global/city-select';
 import { StateSelect } from '@/components/global/state-select';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
@@ -31,16 +30,8 @@ const toUpper = (value?: string) => value?.toUpperCase();
 export default function VendorProfilePage() {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const {
-    form,
-    fillState,
-    vendor,
-    email,
-    initialValues,
-    save,
-    isLoading,
-    refetch,
-  } = useVendorProfile();
+  const { form, vendor, email, initialValues, save, isLoading, refetch } =
+    useVendorProfile();
 
   if (isLoading) return <LoadingState />;
   if (!vendor) {
@@ -90,7 +81,7 @@ export default function VendorProfilePage() {
                 </Form.Item>
               </WideField>
               <Form.Item name="city" label={t('auth.city')}>
-                <CitySelect onChange={(_city, state) => fillState(state)} />
+                <Input maxLength={100} />
               </Form.Item>
               <Form.Item name="state" label={t('vendor.becomeVendorState')}>
                 <StateSelect />

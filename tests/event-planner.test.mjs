@@ -34,47 +34,38 @@ function load(relPath) {
   return mod.exports;
 }
 
-const { buildCityOptions, searchCities } = load(
-  'src/utils/locations/city-options.ts',
-);
-const { getAllStates, getCitiesByState } = load(
-  'src/constants/indiaLocations.ts',
+const { cleanPincode, placeLabel, stateFromPincode } = load(
+  'src/utils/locations/pincode.ts',
 );
 const { contactErrors, eventErrors, isClean, packageSuitsEvent } = load(
   'src/utils/one-click-booking/event-details.ts',
 );
 
-const { popular, others } = buildCityOptions();
-const cities = [...popular, ...others];
+test('a full PIN code fills in the state', () => {
+  assert.equal(stateFromPincode('302001'), 'Rajasthan');
+  assert.equal(stateFromPincode('452010'), 'Madhya Pradesh');
+  assert.equal(stateFromPincode('682555'), 'Lakshadweep');
+  assert.equal(stateFromPincode('682001'), 'Kerala');
+  assert.equal(stateFromPincode('194101'), 'Ladakh');
+});
 
-test('the city list covers every state and thousands of towns', () => {
-  assert.equal(getAllStates().length, 36);
-  for (const { name } of getAllStates()) {
-    assert.ok(getCitiesByState(name).length > 0, name);
+test('an unfinished, wrong or shared PIN code never guesses a state', () => {
+  for (const pincode of ['', '3020', '012345', '605001', '160017']) {
+    assert.equal(stateFromPincode(pincode), undefined, pincode);
   }
-  assert.ok(cities.length > 3500);
 });
 
-test('every city can be told apart, even when two states share a name', () => {
-  const values = cities.map(city => city.value);
-  assert.equal(new Set(values).size, values.length);
-  const state = value => cities.find(city => city.value === value)?.state;
-  assert.equal(state('Udaipur'), 'Rajasthan');
-  assert.equal(state('Udaipur, Tripura'), 'Tripura');
-  assert.equal(state('Kota'), 'Rajasthan');
-});
-
-test('a city is stored by its plain name and found by its old one', () => {
-  const search = typed => searchCities(typed, cities).map(city => city.value);
-  assert.deepEqual(search('bangalore'), ['Bengaluru']);
-  assert.equal(search('kota')[0], 'Kota');
-  assert.equal(search('pun').includes('Kannapuram'), false);
+test('typed PIN codes and places are tidied', () => {
+  assert.equal(cleanPincode(' 452 010x9'), '452010');
+  assert.equal(placeLabel(' Jaipur ', 'Rajasthan'), 'Jaipur, Rajasthan');
+  assert.equal(placeLabel('Jaipur', ''), 'Jaipur');
 });
 
 const event = {
   eventType: 'Wedding',
   eventDate: dayjs().add(30, 'day').format('YYYY-MM-DD'),
-  location: 'Jaipur',
+  city: 'Jaipur',
+  state: 'Rajasthan',
   contactName: 'Test Customer',
   contactPhone: '+91 98765 43210',
 };
@@ -82,8 +73,10 @@ const event = {
 test('the event step asks for the occasion, a coming date and the city', () => {
   assert.equal(isClean(eventErrors(event)), true);
   assert.deepEqual(
-    Object.keys(eventErrors({ eventType: '', eventDate: '', location: ' ' })),
-    ['eventType', 'eventDate', 'location'],
+    Object.keys(
+      eventErrors({ eventType: '', eventDate: '', city: ' ', state: '' }),
+    ),
+    ['eventType', 'eventDate', 'city', 'state'],
   );
   const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
   assert.equal(isClean(eventErrors({ ...event, eventDate: yesterday })), false);

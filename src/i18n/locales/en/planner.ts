@@ -20,7 +20,6 @@ export const planner = {
   eventIntro: 'Vendors need this to know if they can do your event.',
   eventType: 'What is the occasion?',
   eventTypeHint: 'Select the occasion',
-  eventCity: 'Which city is it in?',
   totalBudget: 'Total budget',
   totalBudgetHint: 'e.g. 2,00,000',
   totalBudgetNote:
@@ -28,7 +27,6 @@ export const planner = {
   toServices: 'Next: choose services',
   needEventType: 'Select the occasion.',
   needDate: 'Select your event date.',
-  needCity: 'Select your city.',
 
   changeEvent: 'Change',
   guests_one: '{{count}} guest',

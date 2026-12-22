@@ -22,7 +22,7 @@ import {
   emptyEventDetails,
   eventErrors,
   isClean,
-  rememberCity,
+  rememberPlace,
   type EventErrors,
 } from '@/utils/one-click-booking/event-details';
 import {
@@ -116,7 +116,7 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     setDetails(prev => ({ ...prev, [field]: value }));
     setErrors(prev => ({ ...prev, [field]: undefined }));
     // A saved address belongs to its own city.
-    if (field === 'location') setSavedAddress(null);
+    if (field === 'city' || field === 'state') setSavedAddress(null);
   }, []);
 
   /** Shows what is missing and says whether the customer may go on. */
@@ -129,7 +129,7 @@ export function useOneClickBooking(defaultMode: BookingMode) {
 
   const saveEvent = () => {
     if (!passes(eventErrors(details))) return;
-    rememberCity(details.location);
+    rememberPlace(details);
     setStep(2);
   };
 
@@ -152,14 +152,17 @@ export function useOneClickBooking(defaultMode: BookingMode) {
   };
 
   const selectSavedAddress = (address: CustomerAddress) => {
-    if (address.city !== details.location) {
+    if (
+      address.city.trim().toLowerCase() !== details.city.trim().toLowerCase()
+    ) {
       message.info(t('planner.cityFromAddress', { city: address.city }));
     }
     setSavedAddress(address);
     setErrors({});
     setDetails(prev => ({
       ...prev,
-      location: address.city,
+      city: address.city,
+      state: address.state,
       pincode: address.pincode,
       venueAddress: formatVenueStreetFromAddress(address),
       contactName: address.fullName || prev.contactName,

@@ -50,6 +50,7 @@ const AdminVendorsPage = lazy(() => import('@/pages/admin/vendors'));
 const AdminCategoriesPage = lazy(() => import('@/pages/admin/categories'));
 const AdminBookingsPage = lazy(() => import('@/pages/admin/bookings'));
 const AdminPaymentsPage = lazy(() => import('@/pages/admin/payments'));
+const FaqPage = lazy(() => import('@/pages/faq'));
 const AdminRefundsPage = lazy(() => import('@/pages/admin/refunds'));
 const AdminServicesPage = lazy(() => import('@/pages/admin/services'));
 const AdminPayoutsPage = lazy(() => import('@/pages/admin/payouts'));
@@ -116,12 +117,7 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path={ROUTES.FAQ}
-            element={
-              <Navigate to={{ pathname: ROUTES.HOME, hash: '#faq' }} replace />
-            }
-          />
+          <Route path={ROUTES.FAQ} element={<FaqPage />} />
 
           {/* Auth */}
           <Route path={ROUTES.LOGIN} element={<LoginPage />} />

@@ -90,7 +90,8 @@ export function ContactForm({
           prefillDefaults={{
             fullName: details.contactName,
             mobileNumber: details.contactPhone,
-            city: details.location,
+            city: details.city,
+            state: details.state,
             pincode: details.pincode,
           }}
           onSelectAddress={onSelectAddress}
@@ -111,45 +112,26 @@ export function ContactForm({
             maxLength={300}
           />
         </FormField>
-        <FieldRow>
-          <FormField
-            label={t('storefront.checkoutPincode')}
-            optionalLabel={t('storefront.optional')}
-            htmlFor="planner-pincode"
-          >
-            <Input
-              id="planner-pincode"
-              size="large"
-              value={details.pincode}
-              onChange={event => onUpdate('pincode', event.target.value)}
-              inputMode="numeric"
-              autoComplete="postal-code"
-              maxLength={6}
-            />
-          </FormField>
-          <FormField
-            label={t('storefront.checkoutTime')}
-            optionalLabel={t('storefront.optional')}
-            htmlFor="planner-time"
-          >
-            <TimePicker
-              id="planner-time"
-              size="large"
-              format="h:mm A"
-              use12Hours
-              minuteStep={15}
-              needConfirm={false}
-              inputReadOnly
-              placeholder={t('storefront.checkoutTimeHint')}
-              value={
-                details.eventTime ? dayjs(details.eventTime, 'HH:mm') : null
-              }
-              onChange={value =>
-                onUpdate('eventTime', value?.format('HH:mm') ?? '')
-              }
-            />
-          </FormField>
-        </FieldRow>
+        <FormField
+          label={t('storefront.checkoutTime')}
+          optionalLabel={t('storefront.optional')}
+          htmlFor="planner-time"
+        >
+          <TimePicker
+            id="planner-time"
+            size="large"
+            format="h:mm A"
+            use12Hours
+            minuteStep={15}
+            needConfirm={false}
+            inputReadOnly
+            placeholder={t('storefront.checkoutTimeHint')}
+            value={details.eventTime ? dayjs(details.eventTime, 'HH:mm') : null}
+            onChange={value =>
+              onUpdate('eventTime', value?.format('HH:mm') ?? '')
+            }
+          />
+        </FormField>
         <FormField
           label={t('planner.notes')}
           optionalLabel={t('storefront.optional')}

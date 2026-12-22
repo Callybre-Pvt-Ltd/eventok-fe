@@ -1,6 +1,6 @@
 EventOK uses the following third-party data.
 
-City list
-Includes data from GeoNames (https://www.geonames.org), licensed under
-Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
-Changes: filtered to Indian towns, names simplified and merged with our own list.
+PIN code areas
+The link between PIN code areas and states is based on data from GeoNames
+(https://www.geonames.org), licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes: summarised by state.

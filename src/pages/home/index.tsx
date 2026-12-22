@@ -16,8 +16,6 @@ export default function HomePage() {
         <FeaturedShowcase />
 
         <CategoryTiles limit={12} />
-
-        <div id="faq" />
       </PageWrap>
     </StoreLayout>
   );

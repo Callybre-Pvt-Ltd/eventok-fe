@@ -6,12 +6,6 @@ import { useStoreFooter } from './helper';
 import {
   BottomBar,
   BrandBlock,
-  CityColumns,
-  CityGroupTitle,
-  CityLink,
-  CityLinkList,
-  CitySection,
-  CitySectionEyebrow,
   Column,
   ColumnLink,
   ColumnTitle,
@@ -22,7 +16,7 @@ import {
 
 export function StoreFooter() {
   const { t } = useTranslation();
-  const { columns, cityDirectory, year } = useStoreFooter();
+  const { columns, year } = useStoreFooter();
 
   return (
     <FooterRoot>
@@ -48,26 +42,6 @@ export function StoreFooter() {
           </Column>
         ))}
       </Inner>
-
-      <CitySection>
-        <CitySectionEyebrow>
-          Popular celebration &amp; wedding services by city
-        </CitySectionEyebrow>
-        <CityColumns>
-          {cityDirectory.map(group => (
-            <div key={group.city}>
-              <CityGroupTitle>{group.city}</CityGroupTitle>
-              <CityLinkList>
-                {group.links.map(item => (
-                  <CityLink key={item.label} to={item.to}>
-                    {item.label}
-                  </CityLink>
-                ))}
-              </CityLinkList>
-            </div>
-          ))}
-        </CityColumns>
-      </CitySection>
 
       <BottomBar>{t('storefront.footerRights', { year })}</BottomBar>
     </FooterRoot>

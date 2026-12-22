@@ -7,6 +7,7 @@ import { EVENT_TYPE_OPTIONS } from '@/constants/event-types';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useCartLines } from '@/hooks/storefront/use-cart-lines';
+import { PINCODE_PATTERN, placeLabel } from '@/utils/locations/pincode';
 import { withNextPath } from '@/utils/auth/auth-return';
 import {
   clearCheckoutDraft,
@@ -27,6 +28,7 @@ export interface CheckoutForm {
   eventTime: string;
   venue: string;
   city: string;
+  state: string;
   pincode: string;
   guestCount: string;
   name: string;
@@ -55,6 +57,8 @@ export type CheckoutFieldKey =
   | 'eventDate'
   | 'venue'
   | 'city'
+  | 'state'
+  | 'pincode'
   | 'name'
   | 'phone'
   | 'agreed';
@@ -65,6 +69,7 @@ export const EMPTY_CHECKOUT_FORM: CheckoutForm = {
   eventTime: '',
   venue: '',
   city: '',
+  state: '',
   pincode: '',
   guestCount: '',
   name: '',
@@ -97,6 +102,12 @@ export function validateCheckoutForm(
   }
   if (!form.city.trim()) {
     errors.city = 'storefront.checkoutCityRequired';
+  }
+  if (!form.state) {
+    errors.state = 'storefront.checkoutStateRequired';
+  }
+  if (!PINCODE_PATTERN.test(form.pincode)) {
+    errors.pincode = 'storefront.checkoutPincodeRequired';
   }
   if (!form.name.trim()) {
     errors.name = 'storefront.checkoutNameRequired';
@@ -164,6 +175,7 @@ export function useCheckoutPage() {
         ...prev,
         venue: formatVenueStreetFromAddress(address),
         city: address.city,
+        state: address.state,
         pincode: address.pincode,
         name: address.fullName || prev.name,
         phone: address.mobileNumber || prev.phone,
@@ -205,6 +217,7 @@ export function useCheckoutPage() {
         mobileNumber: form.phone,
         venueAddress: form.venue,
         city: form.city,
+        state: form.state,
         pincode: form.pincode,
       });
 
@@ -216,7 +229,7 @@ export function useCheckoutPage() {
         address_id: addrPayload.address_id,
         address_snapshot: addrPayload.address_snapshot,
         venue_address: form.venue.trim().slice(0, 300) || null,
-        location: form.city.trim().slice(0, 255),
+        location: placeLabel(form.city, form.state).slice(0, 255),
         pincode: form.pincode.trim().slice(0, 20) || null,
         guest_count:
           Number.isFinite(parsedGuests) && parsedGuests > 0

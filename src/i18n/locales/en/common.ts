@@ -16,10 +16,8 @@ export const common = {
   empty: 'Nothing here yet',
   close: 'Close',
   menu: 'Menu',
-  cityPlaceholder: 'Search your city or town',
-  cityPopular: 'Popular cities',
-  cityAll: 'All cities and towns',
-  cityNotListed: 'Not in the list?',
-  cityUseTyped: 'Use "{{city}}"',
+  pincodeHint: '6-digit PIN code',
+  cityLabel: 'City or town',
+  stateLabel: 'State',
   backToSite: 'Back to public site',
 };

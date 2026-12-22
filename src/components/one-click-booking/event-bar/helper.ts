@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { EVENT_TYPE_OPTIONS } from '@/constants/event-types';
 import type { OneClickEventDetails } from '@/types/one-click-booking';
+import { placeLabel } from '@/utils/locations/pincode';
 
 export function useEventBar(details: OneClickEventDetails) {
   const { t } = useTranslation();
@@ -14,7 +15,7 @@ export function useEventBar(details: OneClickEventDetails) {
     facts: (
       [
         { key: 'type', text: type ? t(type.labelKey) : details.eventType },
-        { key: 'place', text: details.location },
+        { key: 'place', text: placeLabel(details.city, details.state) },
         {
           key: 'date',
           text:

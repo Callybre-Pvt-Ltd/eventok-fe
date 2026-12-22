@@ -38,6 +38,29 @@ export const marketplace = {
   detailRelated: 'You may also like',
   detailAbout: 'About this service',
 
+  faqTitle: 'Questions and answers',
+  faqIntro: 'Could not find your answer? Write to us and we will reply.',
+  faqBook: 'How do I book?',
+  faqBookText:
+    'Open a service, choose your date and send a request. To book many services together, use Plan My Event. The vendor then accepts or declines.',
+  faqAccount: 'Do I need an account?',
+  faqAccountText:
+    'You can look at every service and price without an account. You only log in when you send a request.',
+  faqPay: 'When do I pay?',
+  faqPayText:
+    'Nothing is charged when you send a request. The vendor first confirms your date.',
+  faqDecline: 'What if the vendor cannot do my date?',
+  faqDeclineText:
+    'We notify you. You can then book another vendor from My Bookings.',
+  faqCancel: 'Can I cancel?',
+  faqCancelText:
+    'Yes, from My Bookings. Each service page shows the cancellation terms of that vendor, so read them before you book.',
+  faqPackage: 'What is a package?',
+  faqPackageText:
+    'A package is several services sold together at one total price. The package page lists everything inside it.',
+  faqVendor: 'I am a vendor. How do I join?',
+  faqVendorText:
+    'Fill in the Become a Vendor form. Our team checks it, and you can add your services after approval.',
   aboutTitle: 'One place to book your whole event',
   aboutIntro:
     'EventOK is a marketplace for weddings, birthdays and other celebrations in India. You can compare decorators, caterers, photographers and other event services, see their prices and book them online.',

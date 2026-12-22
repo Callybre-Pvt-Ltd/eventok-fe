@@ -57,7 +57,8 @@ export const planKey = (
     items.map(item => [item.id, item.addons.map(addon => addon.addonId)]),
     details.eventDate,
     details.eventType,
-    details.location,
+    details.city,
+    details.state,
     details.guestCount,
   ]);
 

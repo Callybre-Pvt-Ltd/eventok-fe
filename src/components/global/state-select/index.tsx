@@ -1,27 +1,26 @@
 import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useIndiaLocations } from '@/hooks/locations/use-india-locations';
+import { STATE_OPTIONS, type StateSelectProps } from './helper';
 
-interface StateSelectProps {
-  id?: string;
-  value?: string;
-  onChange?: (state?: string) => void;
-}
-
-export function StateSelect({ id, value, onChange }: StateSelectProps) {
+export function StateSelect({
+  id,
+  value,
+  onChange,
+  size,
+  status,
+}: StateSelectProps) {
   const { t } = useTranslation();
-  const { states, isLoading } = useIndiaLocations();
 
   return (
     <Select
       id={id}
+      size={size}
+      status={status}
       value={value || undefined}
       onChange={onChange}
-      options={states}
+      options={STATE_OPTIONS}
       showSearch={{ optionFilterProp: 'label' }}
-      loading={isLoading}
       placeholder={t('onboarding.statePlaceholder')}
-      allowClear
     />
   );
 }

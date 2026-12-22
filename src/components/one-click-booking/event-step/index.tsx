@@ -2,7 +2,7 @@ import { Button, DatePicker, InputNumber, Select } from 'antd';
 import dayjs from 'dayjs';
 import { ArrowRight } from 'lucide-react';
 import { FormField } from '@/components/checkout/form-field';
-import { CitySelect } from '@/components/global/city-select';
+import { LocationFields } from '@/components/checkout/location-fields';
 import { HowItWorks } from '@/components/one-click-booking/how-it-works';
 import {
   FieldRow,
@@ -52,21 +52,6 @@ export function EventStep({
             />
           </FormField>
           <FormField
-            label={t('planner.eventCity')}
-            htmlFor="planner-city"
-            error={errorOf('location')}
-          >
-            <CitySelect
-              id="planner-city"
-              size="large"
-              value={details.location}
-              onChange={city => onUpdate('location', city)}
-              status={statusOf('location')}
-            />
-          </FormField>
-        </FieldRow>
-        <FieldRow>
-          <FormField
             label={t('storefront.checkoutDate')}
             htmlFor="planner-date"
             error={errorOf('eventDate')}
@@ -85,6 +70,16 @@ export function EventStep({
               }
             />
           </FormField>
+        </FieldRow>
+        <LocationFields
+          idPrefix="planner"
+          size="large"
+          pincodeOptional
+          values={details}
+          errors={{ city: errorOf('city'), state: errorOf('state') }}
+          onChange={onUpdate}
+        />
+        <FieldRow>
           <FormField
             label={t('storefront.checkoutGuestCount')}
             optionalLabel={t('storefront.optional')}
@@ -103,28 +98,28 @@ export function EventStep({
               placeholder={t('storefront.checkoutGuestHint')}
             />
           </FormField>
+          <FormField
+            label={t('planner.totalBudget')}
+            optionalLabel={t('storefront.optional')}
+            htmlFor="planner-budget"
+          >
+            <InputNumber<number>
+              id="planner-budget"
+              size="large"
+              min={0}
+              step={5000}
+              controls={false}
+              inputMode="numeric"
+              prefix="₹"
+              formatter={formatRupees}
+              parser={parseRupees}
+              value={details.budget}
+              onChange={value => onUpdate('budget', value || null)}
+              placeholder={t('planner.totalBudgetHint')}
+            />
+            <Muted>{t('planner.totalBudgetNote')}</Muted>
+          </FormField>
         </FieldRow>
-        <FormField
-          label={t('planner.totalBudget')}
-          optionalLabel={t('storefront.optional')}
-          htmlFor="planner-budget"
-        >
-          <InputNumber<number>
-            id="planner-budget"
-            size="large"
-            min={0}
-            step={5000}
-            controls={false}
-            inputMode="numeric"
-            prefix="₹"
-            formatter={formatRupees}
-            parser={parseRupees}
-            value={details.budget}
-            onChange={value => onUpdate('budget', value || null)}
-            placeholder={t('planner.totalBudgetHint')}
-          />
-          <Muted>{t('planner.totalBudgetNote')}</Muted>
-        </FormField>
         <Foot>
           <Button
             type="primary"

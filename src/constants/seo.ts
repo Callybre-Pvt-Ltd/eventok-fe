@@ -63,6 +63,11 @@ export const PUBLIC_ROUTE_SEO: RouteSeo[] = [
     descriptionKey: 'seo.aboutDescription',
   },
   {
+    path: ROUTES.FAQ,
+    titleKey: 'seo.faqTitle',
+    descriptionKey: 'seo.faqDescription',
+  },
+  {
     path: ROUTES.CONTACT,
     titleKey: 'seo.contactTitle',
     descriptionKey: 'seo.contactDescription',

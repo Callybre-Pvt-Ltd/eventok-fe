@@ -3,22 +3,31 @@ import { PACKAGE_EVENTS } from '@/constants/one-click-booking';
 import type { SmartPackage } from '@/types';
 import type { OneClickEventDetails } from '@/types/one-click-booking';
 
-const CITY_KEY = 'eventok_city';
+const PLACE_KEY = 'eventok_event_place';
 
-const readStoredCity = (): string => {
+type Place = Pick<OneClickEventDetails, 'city' | 'state' | 'pincode'>;
+
+const readStoredPlace = (): Place => {
+  const place: Place = { city: '', state: '', pincode: '' };
   try {
-    return window.localStorage.getItem(CITY_KEY) ?? '';
+    return {
+      ...place,
+      ...JSON.parse(window.localStorage.getItem(PLACE_KEY) ?? '{}'),
+    };
   } catch {
-    return '';
+    return place;
   }
 };
 
-/** The next event starts with the same city already chosen. */
-export const rememberCity = (city: string): void => {
+/** The next event starts with the same place already filled in. */
+export const rememberPlace = ({ city, state, pincode }: Place): void => {
   try {
-    window.localStorage.setItem(CITY_KEY, city);
+    window.localStorage.setItem(
+      PLACE_KEY,
+      JSON.stringify({ city, state, pincode }),
+    );
   } catch {
-    // Storage can be blocked. The customer then picks the city again next time.
+    // Storage can be blocked. The customer then types the place again next time.
   }
 };
 
@@ -26,9 +35,8 @@ export const emptyEventDetails = (): OneClickEventDetails => ({
   eventType: '',
   eventDate: '',
   eventTime: '',
-  location: readStoredCity(),
+  ...readStoredPlace(),
   venueAddress: '',
-  pincode: '',
   guestCount: null,
   budget: null,
   requirements: '',
@@ -40,7 +48,8 @@ export const emptyEventDetails = (): OneClickEventDetails => ({
 export type EventField =
   | 'eventType'
   | 'eventDate'
-  | 'location'
+  | 'city'
+  | 'state'
   | 'contactName'
   | 'contactPhone';
 
@@ -54,7 +63,8 @@ export const eventErrors = (details: OneClickEventDetails): EventErrors => {
   if (details.eventDate < dayjs().format('YYYY-MM-DD')) {
     errors.eventDate = 'planner.needDate';
   }
-  if (!details.location.trim()) errors.location = 'planner.needCity';
+  if (!details.city.trim()) errors.city = 'storefront.checkoutCityRequired';
+  if (!details.state) errors.state = 'storefront.checkoutStateRequired';
   return errors;
 };
 

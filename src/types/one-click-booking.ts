@@ -25,7 +25,8 @@ export interface OneClickEventDetails {
   eventType: string;
   eventDate: string;
   eventTime: string;
-  location: string;
+  city: string;
+  state: string;
   venueAddress: string;
   pincode: string;
   guestCount: number | null;

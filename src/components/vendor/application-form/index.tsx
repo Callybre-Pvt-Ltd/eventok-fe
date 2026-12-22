@@ -1,5 +1,4 @@
 import { Alert, Button, Form, Input, InputNumber, Steps } from 'antd';
-import { CitySelect } from '@/components/global/city-select';
 import { StateSelect } from '@/components/global/state-select';
 import { ApplicationDocuments } from '@/components/vendor/application-documents';
 import type { VendorPrivate } from '@/types';
@@ -93,7 +92,7 @@ export function ApplicationForm({
                   { max: 100, message: t('vendor.becomeVendorCityMax') },
                 ]}
               >
-                <CitySelect onChange={(_city, state) => app.fillState(state)} />
+                <Input maxLength={100} autoComplete="address-level2" />
               </Form.Item>
               <Form.Item name="state" label={t('vendor.becomeVendorState')}>
                 <StateSelect />

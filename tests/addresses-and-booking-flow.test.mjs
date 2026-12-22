@@ -32,8 +32,13 @@ const addressServiceMod = loadTsModule('src/services/addressService.ts', {
   },
 });
 
+const pincodeMod = loadTsModule('src/utils/locations/pincode.ts', {
+  '@/constants/india-states': loadTsModule('src/constants/india-states.ts'),
+});
+
 const addressModalHelperMod = loadTsModule(
   'src/components/addresses/address-form-modal/helper.ts',
+  { '@/utils/locations/pincode': pincodeMod },
 );
 
 const {
@@ -223,6 +228,7 @@ const checkoutHelperMod = (() => {
       return { useTranslation: () => ({ t: k => k }) };
     if (id === 'react-router-dom') return { useNavigate: () => noopHook };
     if (id === '@/services/addressService') return addressServiceMod;
+    if (id === '@/utils/locations/pincode') return pincodeMod;
     return new Proxy(
       {},
       {
@@ -249,6 +255,7 @@ test('checkout validation allows order with selected address and date even witho
     eventTime: '',
     venue: 'house no 255/2, near omkareshwar mandir, district rajgarh',
     city: 'pilukhedi',
+    state: 'Madhya Pradesh',
     pincode: '465667',
     name: 'Atharv_ Rege',
     phone: '+917974329305',
@@ -279,11 +286,15 @@ test('checkout validation allows order with selected address and date even witho
     ...validForm,
     venue: '   ',
     city: '',
+    state: '',
+    pincode: '4656',
     name: '  ',
   };
   const addrErrs = validateCheckoutForm(emptyAddress);
   assert.equal(addrErrs.venue, 'storefront.checkoutVenueRequired');
   assert.equal(addrErrs.city, 'storefront.checkoutCityRequired');
+  assert.equal(addrErrs.state, 'storefront.checkoutStateRequired');
+  assert.equal(addrErrs.pincode, 'storefront.checkoutPincodeRequired');
   assert.equal(addrErrs.name, 'storefront.checkoutNameRequired');
 });
 

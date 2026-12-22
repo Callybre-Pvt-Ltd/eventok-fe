@@ -61,23 +61,6 @@ export const CardsGrid = styled.div<{ $compact?: boolean }>`
   }
 `;
 
-export const EmptyBox = styled.div<{ $palette: ThemePalette }>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 1rem;
-  border-radius: ${radii.md};
-  background: ${({ $palette }) => $palette.surface};
-  border: 1px dashed ${({ $palette }) => $palette.border};
-`;
-
-export const EmptyCopy = styled.p<{ $palette: ThemePalette }>`
-  margin: 0;
-  font-size: ${fontSizes.sm};
-  color: ${({ $palette }) => $palette.textSecondary};
-`;
-
 export const ErrorBox = styled.div<{ $palette: ThemePalette }>`
   display: flex;
   align-items: center;

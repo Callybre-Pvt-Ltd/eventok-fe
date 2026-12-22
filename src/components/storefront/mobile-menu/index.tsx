@@ -284,10 +284,7 @@ export function MobileMenu({
             <Mail size={18} />
             <span>{t('storefront.contact')}</span>
           </MenuLink>
-          <MenuLink
-            to={{ pathname: ROUTES.HOME, hash: '#faq' }}
-            onClick={onClose}
-          >
+          <MenuLink to={ROUTES.FAQ} onClick={onClose}>
             <HelpCircle size={18} />
             <span>{t('storefront.faq')}</span>
           </MenuLink>

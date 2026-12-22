@@ -4,7 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AddressSelector } from '@/components/addresses';
 import { FormField } from '@/components/checkout/form-field';
-import { CitySelect } from '@/components/global/city-select';
+import { LocationFields } from '@/components/checkout/location-fields';
 import { OrderSummary } from '@/components/checkout/order-summary';
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
@@ -166,6 +166,7 @@ export default function CheckoutPage() {
                   fullName: form.name,
                   mobileNumber: form.phone,
                   city: form.city,
+                  state: form.state,
                   pincode: form.pincode,
                 }}
                 onSelectAddress={checkout.selectSavedAddress}
@@ -181,36 +182,20 @@ export default function CheckoutPage() {
                   status={statusOf(fieldErrors.venue)}
                   value={form.venue}
                   onChange={event => setField('venue', event.target.value)}
+                  placeholder={t('storefront.checkoutVenueHint')}
                   autoComplete="street-address"
                 />
               </FormField>
-              <Row>
-                <FormField
-                  label={t('storefront.checkoutCity')}
-                  htmlFor="checkout-city"
-                  error={errorText(fieldErrors.city)}
-                >
-                  <CitySelect
-                    id="checkout-city"
-                    status={statusOf(fieldErrors.city)}
-                    value={form.city}
-                    onChange={city => setField('city', city)}
-                  />
-                </FormField>
-                <FormField
-                  label={t('storefront.checkoutPincode')}
-                  optionalLabel={t('storefront.optional')}
-                  htmlFor="checkout-pincode"
-                >
-                  <Input
-                    id="checkout-pincode"
-                    value={form.pincode}
-                    onChange={event => setField('pincode', event.target.value)}
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                  />
-                </FormField>
-              </Row>
+              <LocationFields
+                idPrefix="checkout"
+                values={form}
+                errors={{
+                  pincode: errorText(fieldErrors.pincode),
+                  city: errorText(fieldErrors.city),
+                  state: errorText(fieldErrors.state),
+                }}
+                onChange={setField}
+              />
             </FormCard>
 
             <FormCard>

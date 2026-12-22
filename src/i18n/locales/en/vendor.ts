@@ -14,7 +14,8 @@ export const vendor = {
   becomeVendorCityMax: 'City cannot exceed 100 characters',
   becomeVendorState: 'State',
   becomeVendorAddress: 'Address',
-  becomeVendorAddressPlaceholder: 'Shop or studio address',
+  becomeVendorAddressPlaceholder:
+    'Shop or office number, street, area and PIN code',
   becomeVendorAbout: 'About your business',
   becomeVendorExperience: 'Years of experience',
   becomeVendorAadhaar: 'Aadhaar number',

@@ -6,6 +6,7 @@ import { bookingService } from '@/services';
 import { buildBookingAddressPayload } from '@/services/addressService';
 import type { ConsolidatedBooking, CustomerAddress } from '@/types';
 import type { OneClickDraft, WizardStep } from '@/types/one-click-booking';
+import { placeLabel } from '@/utils/locations/pincode';
 import { planKey, toBookingItems } from '@/utils/one-click-booking/plan';
 import { clearOneClickDraft } from '@/utils/storefront/checkout-draft';
 
@@ -35,7 +36,7 @@ export function usePlanReview({
       const res = await bookingService.previewConsolidatedBooking({
         event_date: details.eventDate || null,
         event_type: details.eventType,
-        location: details.location.trim() || null,
+        location: placeLabel(details.city, details.state) || null,
         guest_count: details.guestCount,
         items: toBookingItems(selections),
       });
@@ -52,7 +53,8 @@ export function usePlanReview({
         fullName: details.contactName,
         mobileNumber: details.contactPhone,
         venueAddress: details.venueAddress,
-        city: details.location,
+        city: details.city,
+        state: details.state,
         pincode: details.pincode,
       });
       const res = await bookingService.createConsolidatedBooking({
@@ -65,7 +67,7 @@ export function usePlanReview({
         address_id: address.address_id,
         address_snapshot: address.address_snapshot,
         venue_address: details.venueAddress.trim() || null,
-        location: details.location.trim(),
+        location: placeLabel(details.city, details.state),
         pincode: details.pincode.trim() || null,
         guest_count: details.guestCount,
         budget: details.budget,

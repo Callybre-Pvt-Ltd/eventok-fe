@@ -108,10 +108,6 @@ export function useApplicationForm(
     [session?.user, vendor],
   );
 
-  const fillState = (state?: string) => {
-    if (state) form.setFieldValue('state', state);
-  };
-
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const goTo = (next: number) => {
@@ -203,7 +199,6 @@ export function useApplicationForm(
     next,
     submitting,
     error,
-    fillState,
     documents,
     showDocumentErrors,
     isEdit: Boolean(vendor),
