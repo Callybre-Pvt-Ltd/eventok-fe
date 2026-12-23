@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/global/loading-state';
 import { AdminStatusBadge } from '@/components/ui/admin-table';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { ListingTips } from '@/components/vendor/listing-tips';
 import { PAYOUTS_PAGE_SIZE, payoutAmount, useVendorEarnings } from './helper';
 import {
   ItemMeta,
@@ -98,6 +99,7 @@ export default function VendorEarningsPage() {
           />
         </>
       )}
+      <ListingTips />
     </>
   );
 }

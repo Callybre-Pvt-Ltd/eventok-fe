@@ -13,6 +13,7 @@ import {
   VENDOR_STATUS_FILTERS,
   vendorStatusLabelKey,
 } from '@/utils/vendor-bookings';
+import { ListingTips } from '@/components/vendor/listing-tips';
 import { useVendorBookings, VENDOR_BOOKINGS_PAGE_SIZE } from './helper';
 import {
   FilterBar,
@@ -105,6 +106,7 @@ export default function VendorBookingsPage() {
         onClose={page.closeWithdraw}
         onConfirm={page.confirmWithdraw}
       />
+      <ListingTips />
     </>
   );
 }

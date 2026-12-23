@@ -1,6 +1,8 @@
 import { Check, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LinkTile } from '@/components/storefront/link-tile';
 import { ServicePhoto } from '@/components/storefront/service-photo';
+import { ROUTES } from '@/constants/routes';
 import type { RecommendationItem } from '@/types/catalog';
 import { formatPrice } from '@/utils/storefront/pricing';
 import { useRecommendationStrip } from './helper';
@@ -81,6 +83,11 @@ export function RecommendationStrip({
             </Card>
           );
         })}
+        <LinkTile
+          to={ROUTES.SHOP}
+          title={t('storefront.moreTile')}
+          text={t('storefront.moreTileText')}
+        />
       </Rail>
     </Wrap>
   );

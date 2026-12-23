@@ -9,10 +9,10 @@ export const Section = styled.section`
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
-  width: calc(100% - 1.5rem);
-  max-width: 1360px;
-  margin: 2rem auto;
-  padding: 1.5rem;
+  width: calc(100% - 2 * clamp(0.75rem, 1.75vw, 1.5rem));
+  max-width: 109rem;
+  margin: 0 auto;
+  padding: 1.25rem;
 `;
 
 export const Title = styled.h2`

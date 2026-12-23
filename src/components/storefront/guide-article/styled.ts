@@ -2,7 +2,7 @@ import styled from 'styled-components';
 import { cardSurface, fontFamily, fontSizes, media } from '@/theme';
 
 export const Wrap = styled.section`
-  margin-top: 2.5rem;
+  margin-top: 1.75rem;
 `;
 
 export const Intro = styled.p`

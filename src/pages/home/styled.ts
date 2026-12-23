@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { pageWidth } from '@/theme';
 
 export const PageWrap = styled.div`
   width: 100%;
@@ -9,10 +10,9 @@ export const PageWrap = styled.div`
 `;
 
 export const HomeSuggestions = styled.div`
-  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  ${pageWidth}
 
   & > section {
-    max-width: 1400px;
-    margin: 0 auto 2rem;
+    margin-block: 0 1.5rem;
   }
 `;

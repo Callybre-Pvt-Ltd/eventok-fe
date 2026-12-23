@@ -1,13 +1,12 @@
 import styled from 'styled-components';
 import type { ThemePalette } from '@/theme';
-import { fontSizes, radii, shadows, spacing } from '@/theme';
+import { fontSizes, radii, spacing } from '@/theme';
 
 export const Section = styled.section<{ $palette: ThemePalette }>`
-  padding: clamp(1.5rem, 4vw, ${spacing.xxl});
+  padding: 1.25rem;
   background: ${({ $palette }) => $palette.surface};
   border: 1px solid ${({ $palette }) => $palette.border};
-  border-radius: ${radii.xxl};
-  box-shadow: ${shadows.lg};
+  border-radius: ${radii.lg};
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
@@ -15,8 +14,7 @@ export const Section = styled.section<{ $palette: ThemePalette }>`
 `;
 
 export const SectionHeader = styled.div`
-  text-align: center;
-  margin-bottom: ${spacing.xl};
+  margin-bottom: ${spacing.md};
 `;
 
 export const SectionTitle = styled.h2<{ $palette: ThemePalette }>`

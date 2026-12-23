@@ -10,7 +10,7 @@ import { HomeSuggestions, PageWrap } from './styled';
 
 export default function HomePage() {
   return (
-    <StoreLayout>
+    <StoreLayout explore="none">
       <PageWrap>
         <HeroCarousel />
 

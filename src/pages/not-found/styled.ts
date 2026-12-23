@@ -7,8 +7,7 @@ export const Wrap = styled.div`
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 50vh;
-  padding: 48px 16px;
+  padding: 3rem 1rem 1rem;
   text-align: center;
 `;
 
@@ -23,10 +22,4 @@ export const Text = styled.p`
   margin: 0;
   font-size: ${fontSizes.md};
   color: ${palette.textMuted};
-`;
-
-export const Ideas = styled.div`
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 clamp(1rem, 2.5vw, 2rem) 3rem;
 `;

@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { fontFamily, primaryButton, secondaryButton } from '@/theme';
+import { fontFamily, pageWidth, primaryButton, secondaryButton } from '@/theme';
 
 export const Page = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 clamp(1rem, 2.5vw, 2rem) 1rem;
+  ${pageWidth}
+  padding-block: 0 1rem;
 `;
 
 export const Title = styled.h1`

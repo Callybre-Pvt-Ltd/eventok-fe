@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontSizes, media } from '@/theme';
+import { fontSizes, media, pageWidth } from '@/theme';
 
 export const NavBar = styled.nav`
   position: relative;
@@ -16,14 +16,11 @@ export const NavScroller = styled.div`
   display: flex;
   align-items: stretch;
   gap: 1.5rem;
-  padding: 0 clamp(1rem, 3vw, 2.5rem);
 
   @media (max-width: 575px) {
     gap: 0.875rem;
-    padding: 0 0.75rem;
   }
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;

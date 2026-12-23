@@ -4,18 +4,18 @@ import {
   fontFamily,
   fontSizes,
   media,
+  pageWidth,
   primaryButton,
   secondaryButton,
 } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const Page = styled.div`
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 1rem clamp(1rem, 2.5vw, 2rem) 7rem;
+  ${pageWidth}
+  padding-block: 1rem 7rem;
 
   ${media.lg} {
-    padding-block: 1.5rem 4rem;
+    padding-bottom: 2rem;
   }
 `;
 
@@ -30,7 +30,7 @@ export const CategoryLink = styled.div`
 `;
 
 export const Title = styled.h1`
-  margin: 0 0 1.25rem;
+  margin: 0 0 1rem;
   font-family: ${fontFamily.display};
   font-size: clamp(1.4rem, 3vw, 2rem);
   font-weight: 800;

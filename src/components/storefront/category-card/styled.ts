@@ -8,7 +8,7 @@ export const CategoryGrid = styled.div`
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   ${media.md} {
-    gap: 1.25rem;
+    gap: 1rem;
     grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   }
 `;

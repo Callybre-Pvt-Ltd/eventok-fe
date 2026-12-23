@@ -18,6 +18,7 @@ export {
   smallButton,
   textButton,
 } from './controls';
+export { pageWidth } from './layout';
 export { ThemeProvider } from './ThemeProvider';
 export { useTheme } from './useTheme';
 export {

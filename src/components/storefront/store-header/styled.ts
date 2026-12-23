@@ -6,6 +6,7 @@ import {
   headerAction,
   iconButton,
   media,
+  pageWidth,
   primaryButton,
   radii,
 } from '@/theme';
@@ -31,24 +32,23 @@ export const MainBarOuter = styled.div`
 export const MainBar = styled.div`
   position: relative;
   z-index: 20;
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 1rem;
+  padding-block: 0.625rem;
   color: #1c1917;
 
   ${media.belowSm} {
     flex-wrap: wrap;
     row-gap: 0.5rem;
     column-gap: 0.5rem;
-    padding: 0.5rem 0.75rem 0.625rem;
+    padding-block: 0.5rem 0.625rem;
   }
 
   ${media.lg} {
     gap: 1.5rem;
-    padding: 0.7rem clamp(1.25rem, 3vw, 2.5rem);
+    padding-block: 0.7rem;
   }
 `;
 

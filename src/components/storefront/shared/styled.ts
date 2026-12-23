@@ -5,6 +5,7 @@ import {
   fontSizes,
   iconButton,
   media,
+  pageWidth,
   primaryButton,
   secondaryButton,
   textButton,
@@ -12,24 +13,14 @@ import {
 
 export const Section = styled.section<{ $tint?: boolean }>`
   width: 100%;
-  padding: 2rem clamp(1rem, 3vw, 2.5rem);
+  padding-block: 1.5rem;
   background: ${({ $tint }) =>
     $tint ? 'var(--color-bg-alt)' : 'var(--color-bg)'};
   color: var(--color-text);
-
-  ${media.md} {
-    padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem);
-  }
-
-  ${media.lg} {
-    padding: 2.75rem clamp(1.5rem, 3vw, 2.5rem);
-  }
 `;
 
 export const SectionInner = styled.div`
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
 `;
 
 export const SectionHead = styled.div`

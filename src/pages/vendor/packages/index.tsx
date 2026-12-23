@@ -9,6 +9,7 @@ import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
 import { PackageCard } from '@/components/vendor/package-card';
 import { PackageFormModal } from '@/components/vendor/package-form-modal';
 import { ROUTES } from '@/constants/routes';
+import { ListingTips } from '@/components/vendor/listing-tips';
 import { useVendorPackages } from './helper';
 import { PackageGrid, PageTitle, Toolbar } from './styled';
 
@@ -84,6 +85,7 @@ export default function VendorPackagesPage() {
         onClose={page.closeForm}
         onSubmit={page.save.mutate}
       />
+      <ListingTips />
     </>
   );
 }

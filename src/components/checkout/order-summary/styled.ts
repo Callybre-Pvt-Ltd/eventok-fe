@@ -1,16 +1,21 @@
 import styled from 'styled-components';
 import { cardSurface, fontSizes, media } from '@/theme';
 
-export const SummaryCard = styled.aside`
+export const Side = styled.aside`
+  display: grid;
+  gap: 1rem;
+
+  ${media.lg} {
+    position: sticky;
+    top: 8.5rem;
+  }
+`;
+
+export const SummaryCard = styled.section`
   ${cardSurface}
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
-
-  ${media.lg} {
-    position: sticky;
-    top: 9.5rem;
-  }
 `;
 
 export const SummaryTitle = styled.h2`

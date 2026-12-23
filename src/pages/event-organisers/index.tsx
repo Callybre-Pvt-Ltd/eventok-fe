@@ -11,7 +11,7 @@ export default function EventOrganisersPage() {
   const { t, title } = useEventOrganisersPage();
 
   return (
-    <StoreLayout>
+    <StoreLayout explore="none">
       <Page>
         <GuideArticle name="organisers">
           <Title>{title}</Title>

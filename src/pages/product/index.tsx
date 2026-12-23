@@ -63,14 +63,13 @@ export default function ProductPage() {
               }
             />
           )}
-          {!page.isLoading && <SuggestedServices />}
         </Page>
       </StoreLayout>
     );
   }
 
   return (
-    <StoreLayout hasBottomBar>
+    <StoreLayout hasBottomBar explore="none">
       <Page>
         {service.tags[0] && (
           <CategoryLink>

@@ -6,8 +6,7 @@ export * from '@/components/ui/portal-primitives/styled';
 export const ProfileWrap = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 920px;
+  gap: 1rem;
   width: 100%;
 `;
 

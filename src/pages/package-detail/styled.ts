@@ -5,19 +5,15 @@ import {
   fontFamily,
   fontSizes,
   media,
+  pageWidth,
   primaryButton,
   radii,
   shadows,
 } from '@/theme';
 
 export const Page = styled.div`
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
-
-  ${media.lg} {
-    padding: 1.75rem 2.5rem 3rem;
-  }
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const BackLink = styled(Link)`

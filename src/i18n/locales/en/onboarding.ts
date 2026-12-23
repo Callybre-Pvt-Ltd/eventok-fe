@@ -1,4 +1,17 @@
 export const onboarding = {
+  benefitsTitle: 'What you can do on EventOK',
+  benefitList: 'Show your work',
+  benefitListText:
+    'Add your services with photos, prices and what is included.',
+  benefitPrice: 'Set your own price',
+  benefitPriceText:
+    'You decide the price, the extras and the cancellation terms.',
+  benefitAccept: 'Choose your bookings',
+  benefitAcceptText:
+    'See the date, place and needs first, then accept or decline.',
+  benefitTrack: 'Track everything',
+  benefitTrackText: 'Bookings, messages and earnings are in one place.',
+  categoriesTitle: 'Services you can list',
   title: 'Become a vendor',
   intro: 'Tell us about your business. It takes about five minutes.',
   statusTitle: 'Your vendor application',

@@ -21,8 +21,8 @@ export const Main = styled.main`
 
 export const Content = styled.div`
   flex: 1;
-  padding: clamp(1rem, 2vw, 1.5rem);
-  max-width: 1400px;
+  padding: clamp(0.875rem, 1.5vw, 1.25rem);
+  max-width: 112rem;
   width: 100%;
   min-width: 0;
   margin: 0 auto;

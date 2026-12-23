@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { chip, fontFamily, fontSizes, media, radii, textButton } from '@/theme';
+import {
+  chip,
+  fontFamily,
+  fontSizes,
+  media,
+  pageWidth,
+  radii,
+  textButton,
+} from '@/theme';
 
 export const Page = styled.div`
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 1rem clamp(1rem, 2.5vw, 2rem) 4rem;
-
-  ${media.lg} {
-    padding-top: 1.5rem;
-  }
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const Breadcrumbs = styled.nav`
@@ -39,7 +42,7 @@ export const TitleRow = styled.div`
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.75rem;
-  margin: 0.75rem 0 1.25rem;
+  margin: 0.5rem 0 1rem;
 `;
 
 export const PageTitle = styled.h1`
@@ -58,7 +61,7 @@ export const ResultsCount = styled.span`
 
 export const Layout = styled.div`
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
   grid-template-columns: minmax(0, 1fr);
 
   ${media.lg} {
@@ -84,6 +87,7 @@ export const Results = styled.section`
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+  container-type: inline-size;
 `;
 
 export const Toolbar = styled.div`
@@ -154,17 +158,37 @@ export const ClosestNote = styled.p`
 `;
 
 export const Grid = styled.div<{ $updating?: boolean }>`
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
-
-  ${media.belowSm} {
-    gap: 0.75rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  --cards: 2;
+  --gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
   opacity: ${({ $updating }) => ($updating ? 0.6 : 1)};
   transition: opacity 0.15s ease;
+
+  && > * {
+    flex: 0 0 calc((100% - (var(--cards) - 1) * var(--gap)) / var(--cards));
+    min-width: 0;
+    height: auto;
+  }
+
+  && > a:last-child {
+    flex-grow: 1;
+    min-height: 8rem;
+  }
+
+  @container (min-width: 40rem) {
+    --cards: 3;
+    --gap: 1rem;
+  }
+
+  @container (min-width: 64rem) {
+    --cards: 4;
+  }
+
+  @container (min-width: 80rem) {
+    --cards: 5;
+  }
 `;
 
 export const SkeletonCard = styled.div`

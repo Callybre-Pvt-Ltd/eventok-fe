@@ -1,8 +1,7 @@
 import styled from 'styled-components';
-import { palette, fontSizes } from '@/theme';
+import { fontSizes, media, pageWidth, palette } from '@/theme';
 
 export const PageWrap = styled.div`
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: ${palette.background};
@@ -14,15 +13,23 @@ export const Main = styled.main`
 `;
 
 export const Content = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  padding: clamp(2rem, 5vw, 3rem) clamp(1rem, 4vw, 1.5rem);
+  ${pageWidth}
+  padding-block: 1rem;
+`;
+
+export const Columns = styled.div`
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+
+  ${media.lg} {
+    grid-template-columns: 30rem minmax(0, 1fr);
+  }
 `;
 
 export const PageTitle = styled.h1`
   margin: 0 0 16px;
-  text-align: center;
   font-size: ${fontSizes.h3};
   font-weight: 700;
   color: ${palette.text};

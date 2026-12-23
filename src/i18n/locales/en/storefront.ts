@@ -219,6 +219,10 @@ export const storefront = {
   popularText: 'A good place to start.',
   recentlyViewed: 'Recently viewed',
   relatedCategories: 'Explore more for your event',
+  planTileText:
+    'Need decor, food and photos together? Choose them all and send one request.',
+  moreTile: 'See all services',
+  moreTileText: 'Compare decor, food, photography and more for your event.',
   dockAdded: 'Added to your cart',
   dockView: 'View your cart',
   dockTitle_one: 'Your cart ({{count}} service)',
@@ -248,6 +252,8 @@ export const storefront = {
     '{{count}} service in your cart is no longer offered, so we took it out.',
   cartDropped_other:
     '{{count}} services in your cart are no longer offered, so we took them out.',
+  cartIncluded_one: '{{count}} thing included',
+  cartIncluded_other: '{{count}} things included',
   cartEmptyText: 'Services you add will wait for you here.',
   cartEmptyAction: 'Browse services',
   cartEventDate: 'Event date',

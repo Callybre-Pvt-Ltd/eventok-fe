@@ -4,6 +4,7 @@ import { cardSurface, fontFamily, fontSizes, radii } from '@/theme';
 export const Card = styled.section`
   ${cardSurface}
   padding: 1.25rem;
+  container-type: inline-size;
 `;
 
 export const Heading = styled.h2`
@@ -20,6 +21,11 @@ export const Steps = styled.ol`
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @container (min-width: 44rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
 `;
 
 export const Step = styled.li`

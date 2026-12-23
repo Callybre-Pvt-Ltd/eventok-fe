@@ -7,8 +7,6 @@ import { StatusBadge } from '@/components/customer-bookings/booking-card/styled'
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
-import { RecentlyViewed } from '@/components/storefront/recently-viewed';
-import { SuggestedServices } from '@/components/storefront/suggested-services';
 import { ROUTES } from '@/constants/routes';
 import { bookingLabelKey, bookingTone } from '@/utils/booking-status';
 import { formatPrice } from '@/utils/storefront/pricing';
@@ -150,9 +148,6 @@ export default function CustomerDashboardPage() {
           </LauncherList>
         </SectionBlock>
       </HubGrid>
-
-      <SuggestedServices />
-      <RecentlyViewed />
     </HubWrap>
   );
 }

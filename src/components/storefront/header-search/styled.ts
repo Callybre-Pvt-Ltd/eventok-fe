@@ -16,6 +16,10 @@ export const Wrap = styled.div`
     width: 100%;
     max-width: 100%;
   }
+
+  ${media.lg} {
+    max-width: none;
+  }
 `;
 
 export const Form = styled.form`

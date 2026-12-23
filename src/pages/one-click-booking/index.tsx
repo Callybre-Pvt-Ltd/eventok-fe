@@ -34,7 +34,7 @@ export default function OneClickBookingPage({
   }
 
   return (
-    <StoreLayout>
+    <StoreLayout explore="categories">
       <Page>
         <Head>
           <Title>{t('planner.title')}</Title>

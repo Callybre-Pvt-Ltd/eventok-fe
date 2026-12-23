@@ -5,18 +5,18 @@ import {
   fontFamily,
   fontSizes,
   media,
+  pageWidth,
   primaryButton,
 } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const Page = styled.div`
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 4rem;
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const Title = styled.h1`
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.875rem;
   font-family: ${fontFamily.display};
   font-size: clamp(1.4rem, 2.5vw, 1.9rem);
   font-weight: 800;

@@ -7,6 +7,7 @@ import {
   fontSizes,
   iconButton,
   media,
+  pageWidth,
   primaryButton,
   radii,
   smallButton,
@@ -15,20 +16,11 @@ import {
 export const HeroSection = styled.section`
   width: 100%;
   background: var(--color-bg);
-  padding: 0.75rem 0.75rem 0.5rem;
-
-  ${media.sm} {
-    padding: 1rem clamp(1rem, 3vw, 2.5rem) 0.5rem;
-  }
-
-  ${media.lg} {
-    padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem) 0.5rem;
-  }
+  padding-block: 0.875rem 0.25rem;
 `;
 
 export const HeroBento = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);

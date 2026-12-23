@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
 import { FilterSelect } from '@/components/global/filter-select';
 import { FiltersPanel } from '@/components/storefront/filters-panel';
+import { LinkTile } from '@/components/storefront/link-tile';
 import { ProductCard } from '@/components/storefront/product-card';
 import { GuideArticle } from '@/components/storefront/guide-article';
 import { RecentlyViewed } from '@/components/storefront/recently-viewed';
@@ -54,7 +55,7 @@ export default function ShopPage() {
   );
 
   return (
-    <StoreLayout>
+    <StoreLayout explore="none">
       <Page>
         <Breadcrumbs aria-label={t('storefront.breadcrumb')}>
           <Crumb to={ROUTES.HOME}>{t('storefront.shopBreadcrumbHome')}</Crumb>
@@ -177,6 +178,13 @@ export default function ShopPage() {
                   {shop.visibleServices.map(service => (
                     <ProductCard key={service.id} service={service} />
                   ))}
+                  {!shop.hasMore && (
+                    <LinkTile
+                      to={ROUTES.ONE_CLICK_BOOKING}
+                      title={t('storefront.planCardCta')}
+                      text={t('storefront.planTileText')}
+                    />
+                  )}
                 </Grid>
                 {shop.hasMore && (
                   <ShowMoreRow>
@@ -193,15 +201,13 @@ export default function ShopPage() {
           </Results>
         </Layout>
 
+        <RelatedCategories slug={shop.category?.slug} />
         {shop.category && (
-          <>
-            <RelatedCategories slug={shop.category.slug} />
-            <GuideArticle name={shop.category.slug}>
-              <GuideTitle>
-                {t('storefront.guideTitle', { category: shop.category.name })}
-              </GuideTitle>
-            </GuideArticle>
-          </>
+          <GuideArticle name={shop.category.slug}>
+            <GuideTitle>
+              {t('storefront.guideTitle', { category: shop.category.name })}
+            </GuideTitle>
+          </GuideArticle>
         )}
 
         <Drawer

@@ -7,7 +7,7 @@ export const EmptyWrap = styled.div<{ $palette: ThemePalette }>`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${spacing.xxxl};
+  padding: ${spacing.xl} ${spacing.md};
   text-align: center;
 `;
 
@@ -20,7 +20,7 @@ export const EmptyIcon = styled.div<{ $palette: ThemePalette }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: ${spacing.lg};
+  margin-bottom: ${spacing.md};
 `;
 
 export const EmptyTitle = styled.h3<{ $palette: ThemePalette }>`
@@ -35,7 +35,7 @@ export const EmptyDesc = styled.p<{ $palette: ThemePalette }>`
   margin: 0;
   font-size: ${fontSizes.sm};
   color: ${({ $palette }) => $palette.textMuted};
-  max-width: 320px;
+  max-width: 28rem;
   line-height: 1.6;
 `;
 

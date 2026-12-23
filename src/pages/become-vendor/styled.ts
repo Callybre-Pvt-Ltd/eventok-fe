@@ -1,12 +1,19 @@
 import styled from 'styled-components';
-import { fontFamily, fontSizes, media, palette, radii, spacing } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  pageWidth,
+  palette,
+  radii,
+  spacing,
+} from '@/theme';
 
 export const Page = styled.div`
   display: grid;
   gap: ${spacing.sm};
-  max-width: 820px;
-  margin: 0 auto;
-  padding: ${spacing.lg} ${spacing.md} ${spacing.xxl};
+  ${pageWidth}
+  padding-block: 1rem 2rem;
   font-family: ${fontFamily.body};
 `;
 
@@ -21,6 +28,30 @@ export const Intro = styled.p`
   margin: 0 0 ${spacing.sm};
   color: ${palette.textSecondary};
   font-size: ${fontSizes.md};
+`;
+
+export const Layout = styled.div`
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+
+  ${media.lg} {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+`;
+
+export const Column = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+`;
+
+export const Photo = styled.img`
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border-radius: ${radii.lg};
+  object-fit: cover;
 `;
 
 export const GuestCard = styled.section`

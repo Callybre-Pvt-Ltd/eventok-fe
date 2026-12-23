@@ -3,7 +3,7 @@ import { catalogService } from '@/services';
 
 const SHOWN = 6;
 
-export function useRelatedCategories(slug: string) {
+export function useRelatedCategories(slug?: string) {
   const { data } = useQuery({
     queryKey: ['storefront', 'categories'],
     queryFn: async () => (await catalogService.getCategories()).data ?? [],

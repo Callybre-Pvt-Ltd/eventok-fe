@@ -1,18 +1,13 @@
 import styled from 'styled-components';
-import { fontFamily, fontSizes, media } from '@/theme';
+import { fontFamily, fontSizes, pageWidth } from '@/theme';
 
 export const Page = styled.div`
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 6rem;
-
-  ${media.lg} {
-    padding-bottom: 4rem;
-  }
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const Head = styled.header`
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 `;
 
 export const Title = styled.h1`

@@ -5,6 +5,7 @@ import {
   fontFamily,
   fontSizes,
   media,
+  pageWidth,
   primaryButton,
   radii,
   secondaryButton,
@@ -12,10 +13,9 @@ import {
 
 export const Page = styled.div`
   display: grid;
-  gap: clamp(2.5rem, 6vw, 4rem);
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem) 4rem;
+  ${pageWidth}
+  gap: clamp(1.75rem, 3vw, 2.25rem);
+  padding-block: 1rem;
 `;
 
 export const Intro = styled.section`

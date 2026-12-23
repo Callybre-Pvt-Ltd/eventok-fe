@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/global/loading-state';
 import { ServiceDrawer } from '@/components/vendor/service-drawer';
 import { ServiceList } from '@/components/vendor/service-list';
 import { ROUTES } from '@/constants/routes';
+import { ListingTips } from '@/components/vendor/listing-tips';
 import { SERVICES_PAGE_SIZE, useVendorServices } from './helper';
 import {
   CountText,
@@ -137,6 +138,7 @@ export default function VendorServicesPage() {
         onClose={page.closeDetails}
         onEdit={page.actions.edit}
       />
+      <ListingTips />
     </Page>
   );
 }

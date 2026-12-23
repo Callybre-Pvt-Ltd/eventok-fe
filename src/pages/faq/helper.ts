@@ -1,25 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { useCommonQuestions } from '@/components/storefront/common-questions/helper';
 import { usePageSeo } from '@/hooks/seo/use-page-seo';
 import { faqSchema } from '@/utils/seo';
 
-const QUESTIONS = [
-  'Book',
-  'Account',
-  'Pay',
-  'Decline',
-  'Cancel',
-  'Package',
-  'Vendor',
-] as const;
-
 export function useFaqPage() {
   const { t } = useTranslation();
-
-  const questions = QUESTIONS.map(key => ({
-    key,
-    question: t(`marketplace.faq${key}`),
-    answer: t(`marketplace.faq${key}Text`),
-  }));
+  const questions = useCommonQuestions();
 
   usePageSeo({
     title: t('seo.faqTitle'),
@@ -27,5 +13,5 @@ export function useFaqPage() {
     schema: [faqSchema(questions)],
   });
 
-  return { t, questions };
+  return { t };
 }

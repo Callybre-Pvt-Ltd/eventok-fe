@@ -6,7 +6,7 @@ export * from '@/components/ui/portal-primitives/styled';
 export const HubWrap = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   width: 100%;
 `;
 
@@ -38,7 +38,7 @@ export const HubSub = styled.p`
 export const HubGrid = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1rem;
 
   & > * {
     min-width: 0;

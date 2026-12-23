@@ -1,22 +1,17 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media } from '@/theme';
+import { fontFamily, fontSizes, media, pageWidth } from '@/theme';
 
 export const FooterRoot = styled.footer`
   width: 100%;
   background: var(--footer-bg);
   color: var(--footer-text);
   border-top: 1px solid #e8e1d5;
-  padding: 2rem 1rem 0;
-
-  ${media.lg} {
-    padding: 3.75rem clamp(1.25rem, 3vw, 2.5rem) 0;
-  }
+  padding-top: 2rem;
 `;
 
 export const Inner = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   display: grid;
   gap: 1.75rem 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -87,7 +82,7 @@ export const FooterLink = ColumnLink;
 export const BottomBar = styled.div`
   max-width: 1400px;
   margin: 2.25rem auto 0;
-  padding: 1.25rem 0 1.5rem;
+  padding-block: 1rem 1.25rem;
   border-top: 1px solid #e8e1d5;
   text-align: center;
   font-size: ${fontSizes.xs};

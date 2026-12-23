@@ -11,7 +11,9 @@ import {
 } from '@/theme';
 
 export const Wrap = styled.section`
-  margin-top: 2.5rem;
+  margin-top: 1.75rem;
+  min-width: 0;
+  container-type: inline-size;
 `;
 
 export const Card = styled.article`
@@ -96,13 +98,12 @@ export const Subheading = styled.p`
 `;
 
 export const Rail = styled.div`
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(72%, 15rem);
+  --cards: 1.35;
+  display: flex;
   gap: 0.875rem;
-  margin: 1rem calc(clamp(1rem, 2.5vw, 2rem) * -1) 0;
-  padding: 0 clamp(1rem, 2.5vw, 2rem) 0.5rem;
-  scroll-padding-inline: clamp(1rem, 2.5vw, 2rem);
+  margin: 0.75rem calc(clamp(0.75rem, 1.75vw, 1.5rem) * -1) 0;
+  padding: 0 clamp(0.75rem, 1.75vw, 1.5rem) 0.5rem;
+  scroll-padding-inline: clamp(0.75rem, 1.75vw, 1.5rem);
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
@@ -112,15 +113,34 @@ export const Rail = styled.div`
   }
 
   & > * {
+    flex: 0 0 calc((100% - (var(--cards) - 1) * 0.875rem) / var(--cards));
     scroll-snap-align: start;
   }
 
+  & > :last-child {
+    flex-grow: 1;
+  }
+
   ${media.lg} {
-    grid-auto-columns: calc((100% - 3 * 1rem) / 4);
-    gap: 1rem;
     margin-inline: 0;
     padding-inline: 0;
     scroll-padding-inline: 0;
+  }
+
+  @container (min-width: 32rem) {
+    --cards: 2.5;
+  }
+
+  @container (min-width: 44rem) {
+    --cards: 4;
+  }
+
+  @container (min-width: 68rem) {
+    --cards: 5;
+  }
+
+  @container (min-width: 84rem) {
+    --cards: 6;
   }
 `;
 

@@ -5,19 +5,19 @@ import {
   fontFamily,
   fontSizes,
   media,
+  pageWidth,
   primaryButton,
   radii,
 } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const Page = styled.div`
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 4rem;
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const Title = styled.h1`
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.875rem;
   font-family: ${fontFamily.display};
   font-size: clamp(1.4rem, 2.5vw, 1.9rem);
   font-weight: 800;
@@ -27,11 +27,11 @@ export const Title = styled.h1`
 
 export const Layout = styled.div`
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
 
   ${media.lg} {
-    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-columns: minmax(0, 1fr) 23rem;
     align-items: start;
   }
 `;
@@ -109,16 +109,21 @@ export const RemoveButton = styled.button`
   }
 `;
 
-export const Summary = styled.aside`
+export const Side = styled.aside`
+  display: grid;
+  gap: 1rem;
+
+  ${media.lg} {
+    position: sticky;
+    top: 8.5rem;
+  }
+`;
+
+export const Summary = styled.section`
   ${cardSurface}
   display: grid;
   gap: 0.875rem;
   padding: 1.25rem;
-
-  ${media.lg} {
-    position: sticky;
-    top: 9.5rem;
-  }
 `;
 
 export const SummaryTitle = styled.h2`

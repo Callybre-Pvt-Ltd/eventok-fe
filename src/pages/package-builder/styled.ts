@@ -1,15 +1,17 @@
 import styled from 'styled-components';
 import { brandColors } from '@/theme/brand';
-import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  pageWidth,
+  radii,
+  shadows,
+} from '@/theme';
 
 export const Page = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 8rem;
-
-  ${media.lg} {
-    padding: 2rem 2.5rem 8rem;
-  }
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const Title = styled.h1`

@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
+import { BookingSteps } from '@/components/storefront/booking-steps';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
-import { RecentlyViewed } from '@/components/storefront/recently-viewed';
 import { ServicePhoto } from '@/components/storefront/service-photo';
 import { StoreLayout } from '@/components/storefront/store-layout';
-import { SuggestedServices } from '@/components/storefront/suggested-services';
 import { ENV } from '@/config/env';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
@@ -25,6 +24,7 @@ import {
   LineTitle,
   Page,
   RemoveButton,
+  Side,
   Summary,
   SummaryNote,
   SummaryRow,
@@ -37,7 +37,7 @@ export default function CartPage() {
   const cart = useCartPage();
 
   return (
-    <StoreLayout>
+    <StoreLayout explore={cart.needsIdeas ? 'services' : 'categories'}>
       <Page>
         <Title>{t('storefront.cartTitle')}</Title>
 
@@ -60,8 +60,8 @@ export default function CartPage() {
             }
           />
         ) : (
-          <>
-            <Layout>
+          <Layout>
+            <div>
               <Lines>
                 {cart.lines.map(line => (
                   <LineCard key={line.serviceSlug}>
@@ -76,6 +76,7 @@ export default function CartPage() {
                       <LineTitle to={`/product/${line.serviceSlug}`}>
                         {line.service.title}
                       </LineTitle>
+                      <LineExtra>{line.details}</LineExtra>
                       {line.addons?.map(addon => (
                         <LineExtra key={addon.addonId}>
                           + {addon.name} × {addon.quantity} ·{' '}
@@ -96,13 +97,26 @@ export default function CartPage() {
                   </LineCard>
                 ))}
               </Lines>
+              <RecommendationStrip
+                title={t('storefront.pdpRelated')}
+                subtitle={t('storefront.pdpRelatedText')}
+                items={cart.recommendations}
+              />
+            </div>
 
+            <Side>
               <Summary>
                 <SummaryTitle>{t('storefront.cartSummary')}</SummaryTitle>
                 <SummaryRow $strong>
                   <span>{t('storefront.cartTotal')}</span>
                   <span>{formatPrice(cart.totals.subtotal)}</span>
                 </SummaryRow>
+                {cart.eventDate && (
+                  <SummaryRow>
+                    <span>{t('storefront.cartEventDate')}</span>
+                    <span>{cart.eventDate}</span>
+                  </SummaryRow>
+                )}
                 {ENV.paymentsEnabled && (
                   <>
                     <SummaryRow>
@@ -123,18 +137,10 @@ export default function CartPage() {
                   <SummaryNote>{t('storefront.noPaymentNow')}</SummaryNote>
                 )}
               </Summary>
-            </Layout>
-
-            <RecommendationStrip
-              title={t('storefront.pdpRelated')}
-              subtitle={t('storefront.pdpRelatedText')}
-              items={cart.recommendations}
-            />
-          </>
+              <BookingSteps />
+            </Side>
+          </Layout>
         )}
-
-        {cart.needsIdeas && <SuggestedServices />}
-        <RecentlyViewed />
       </Page>
     </StoreLayout>
   );

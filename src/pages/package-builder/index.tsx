@@ -46,7 +46,7 @@ export default function PackageBuilderPage() {
   }, [builder.step]);
 
   return (
-    <StoreLayout>
+    <StoreLayout explore="categories">
       <Page>
         <Title>{t('storefront.builderTitle')}</Title>
         <Subtitle>{t('storefront.builderSubtitle')}</Subtitle>
