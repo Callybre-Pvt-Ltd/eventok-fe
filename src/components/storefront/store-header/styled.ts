@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   fontFamily,
   fontSizes,
+  headerAction,
   iconButton,
   media,
   primaryButton,
@@ -151,58 +152,39 @@ export const MenuButton = styled.button`
   ${iconButton}
 `;
 
-export const IconLink = styled(Link)`
+export const ActionLink = styled(Link)`
+  ${headerAction}
+`;
+
+export const ActionIcon = styled.span`
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: ${radii.full};
-  color: #1c1917;
-  text-decoration: none;
-  transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+`;
 
-  ${media.belowSm} {
-    min-width: 34px;
-    min-height: 34px;
-  }
+export const ActionLabel = styled.span`
+  margin-left: 0.125rem;
 
-  &:hover {
-    background: #fff7ed;
-    color: #ea580c;
-  }
-
-  &:active {
-    transform: scale(0.95);
+  ${media.belowLg} {
+    display: none;
   }
 `;
 
 export const Badge = styled.span`
   position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  min-width: 1.05rem;
-  height: 1.05rem;
-  padding: 0 0.25rem;
-
-  ${media.belowLg} {
-    top: 0.15rem;
-    right: 0.1rem;
-    min-width: 0.85rem;
-    height: 0.85rem;
-    padding: 0 0.15rem;
-    font-size: 0.5rem;
-    line-height: 1;
-  }
+  top: -0.5rem;
+  right: -0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
   border-radius: ${radii.full};
-  background: #ea580c;
-  color: #ffffff;
-  font-size: 0.625rem;
-  font-weight: 800;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+  line-height: 1;
 `;
 
 export const LoginButton = styled(Link)`

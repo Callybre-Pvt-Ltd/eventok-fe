@@ -1,20 +1,23 @@
 import { useNavigate } from 'react-router-dom';
-import { Heart, Menu, ShoppingBag, User } from 'lucide-react';
+import { Menu, Package, ShoppingBag, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProfileMenu } from '@/components/auth/profile-menu';
 import { BrandLogo } from '@/components/global/brand-logo';
 import { CategoryNav } from '@/components/storefront/category-nav';
+import { EventDate } from '@/components/storefront/event-date';
 import { HeaderSearch } from '@/components/storefront/header-search';
 import { MobileMenu } from '@/components/storefront/mobile-menu';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useStoreHeader } from './helper';
 import {
+  ActionIcon,
+  ActionLabel,
+  ActionLink,
   Actions,
   Badge,
   DesktopOnly,
   HeaderRoot,
-  IconLink,
   LoginButton,
   LoginLabel,
   MainBar,
@@ -49,21 +52,24 @@ export function StoreHeader() {
                   {t('storefront.becomeVendor')}
                 </VendorButton>
               ) : null}
-              <IconLink
-                to={ROUTES.WISHLIST}
-                aria-label={t('storefront.wishlist')}
-              >
-                <Heart size={19} />
-                {header.wishlistCount > 0 && (
-                  <Badge>{header.wishlistCount}</Badge>
-                )}
-              </IconLink>
             </DesktopOnly>
 
-            <IconLink to={ROUTES.CART} aria-label={t('storefront.cart')}>
-              <ShoppingBag size={19} />
-              {header.cartCount > 0 && <Badge>{header.cartCount}</Badge>}
-            </IconLink>
+            <EventDate />
+
+            <DesktopOnly>
+              <ActionLink to={header.bookingsPath}>
+                <Package size={19} aria-hidden="true" />
+                <ActionLabel>{t('storefront.myBookings')}</ActionLabel>
+              </ActionLink>
+            </DesktopOnly>
+
+            <ActionLink to={ROUTES.CART} aria-label={t('storefront.cart')}>
+              <ActionIcon>
+                <ShoppingBag size={19} aria-hidden="true" />
+                {header.cartCount > 0 && <Badge>{header.cartCount}</Badge>}
+              </ActionIcon>
+              <ActionLabel>{t('storefront.cart')}</ActionLabel>
+            </ActionLink>
 
             <DesktopOnly>
               {isSignedIn ? (
@@ -95,8 +101,8 @@ export function StoreHeader() {
       <MobileMenu
         open={header.menuOpen}
         onClose={header.closeMenu}
-        wishlistCount={header.wishlistCount}
         loginPath={header.loginPath}
+        bookingsPath={header.bookingsPath}
         onOpenBecomeVendor={openVendorApplication}
       />
     </HeaderRoot>

@@ -4,7 +4,7 @@ import { breakpoints } from '@/theme';
 import { addonsSubtotal, formatPrice } from '@/utils/storefront/pricing';
 
 export function useCartDrawer(onClose: () => void) {
-  const { lines, totals, basket, isLoading } = useCartLines();
+  const { lines, totals, basket, isLoading, isError, retry } = useCartLines();
   const goToCheckout = useBookingGate();
   const isPhone = window.innerWidth < breakpoints.md;
 
@@ -17,8 +17,10 @@ export function useCartDrawer(onClose: () => void) {
       extras: line.addons?.length ?? 0,
       price: formatPrice(line.service.price + addonsSubtotal(line.addons)),
     })),
-    total: formatPrice(totals.subtotal),
+    total: lines.length > 0 ? formatPrice(totals.subtotal) : null,
     isLoading,
+    isError,
+    retry,
     remove: basket.removeFromCart,
     checkout: () => {
       onClose();

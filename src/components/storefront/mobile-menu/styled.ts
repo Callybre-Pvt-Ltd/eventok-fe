@@ -280,19 +280,6 @@ export const MenuAction = styled.button`
   }
 `;
 
-export const MenuCount = styled.span`
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: ${radii.full};
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  background: var(--color-primary);
-  color: #ffffff;
-`;
-
 export const AccordionHeader = styled.button<{ $expanded: boolean }>`
   display: flex;
   align-items: center;

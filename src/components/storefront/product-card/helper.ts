@@ -1,4 +1,4 @@
-import { useCallback, type MouseEvent } from 'react';
+import { useCallback } from 'react';
 import { useBasket } from '@/hooks/storefront/use-basket';
 import { useBookingGate } from '@/hooks/storefront/use-booking-gate';
 import type { CatalogService } from '@/types/catalog';
@@ -9,7 +9,7 @@ import {
 } from '@/utils/storefront/pricing';
 
 export function useProductCard(service: CatalogService) {
-  const { addToCart, toggleWishlist, isWishlisted } = useBasket();
+  const { cart, addToCart, removeFromCart } = useBasket();
   const goToCheckout = useBookingGate();
 
   const book = useCallback(() => {
@@ -17,18 +17,17 @@ export function useProductCard(service: CatalogService) {
     goToCheckout();
   }, [addToCart, goToCheckout, service.slug]);
 
+  const isAdded = cart.some(line => line.serviceSlug === service.slug);
+
   return {
     to: `/product/${service.slug}`,
     price: formatPrice(service.price),
     original: formatPrice(service.originalPrice),
     saved: formatPrice(savedAmount(service)),
     discount: discountPercent(service),
-    wishlisted: isWishlisted(service.slug),
-    toggleWish: (event: MouseEvent) => {
-      // The heart sits inside the card's link.
-      event.preventDefault();
-      toggleWishlist(service.slug);
-    },
+    isAdded,
+    toggleAdded: () =>
+      isAdded ? removeFromCart(service.slug) : addToCart(service.slug),
     book,
   };
 }

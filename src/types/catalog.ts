@@ -140,6 +140,5 @@ export interface CatalogFilters {
 
 export interface CartLine {
   serviceSlug: string;
-  eventDate?: string;
   addons?: CartAddonSelection[];
 }

@@ -2,6 +2,7 @@ import { Button, Drawer } from 'antd';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { ServicePhoto } from '@/components/storefront/service-photo';
 import { ROUTES } from '@/constants/routes';
@@ -37,11 +38,19 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
       onClose={onClose}
       footer={
         <Actions>
-          <Total>
-            <span>{t('storefront.cartTotal')}</span>
-            <strong>{cart.total}</strong>
-          </Total>
-          <Button type="primary" size="large" block onClick={cart.checkout}>
+          {cart.total && (
+            <Total>
+              <span>{t('storefront.cartTotal')}</span>
+              <strong>{cart.total}</strong>
+            </Total>
+          )}
+          <Button
+            type="primary"
+            size="large"
+            block
+            disabled={!cart.total}
+            onClick={cart.checkout}
+          >
             {t('storefront.cartCheckout')}
           </Button>
           <Link to={ROUTES.CART} onClick={onClose}>
@@ -54,6 +63,8 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
     >
       {cart.isLoading ? (
         <LoadingState />
+      ) : cart.isError ? (
+        <ErrorState message={t('storefront.cartFailed')} onRetry={cart.retry} />
       ) : (
         <Lines>
           {cart.lines.map(line => (

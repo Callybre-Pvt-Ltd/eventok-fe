@@ -1,21 +1,21 @@
-import { Heart, Star } from 'lucide-react';
+import { Check, Plus, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ServicePhoto } from '@/components/storefront/service-photo';
 import type { CatalogService } from '@/types/catalog';
 import { useProductCard } from './helper';
 import {
+  Actions,
+  AddButton,
   Body,
   BookButton,
   Card,
   Media,
   OnwardsLabel,
   Price,
-  PriceGroup,
   PriceRow,
   Rating,
   TitleLink,
   TitleRow,
-  WishButton,
 } from './styled';
 
 interface ProductCardProps {
@@ -35,18 +35,6 @@ export function ProductCard({ service, width }: ProductCardProps) {
           categorySlug={service.categorySlug}
           size="card"
         />
-        <WishButton
-          type="button"
-          $active={card.wishlisted}
-          onClick={card.toggleWish}
-          aria-label={
-            card.wishlisted
-              ? t('storefront.removeFromWishlist')
-              : t('storefront.addToWishlist')
-          }
-        >
-          <Heart size={15} fill={card.wishlisted ? 'currentColor' : 'none'} />
-        </WishButton>
       </Media>
 
       <Body>
@@ -61,14 +49,32 @@ export function ProductCard({ service, width }: ProductCardProps) {
         </TitleRow>
 
         <PriceRow>
-          <PriceGroup>
-            <Price>{card.price}</Price>
-            <OnwardsLabel>{t('storefront.onwards')}</OnwardsLabel>
-          </PriceGroup>
+          <Price>{card.price}</Price>
+          <OnwardsLabel>{t('storefront.onwards')}</OnwardsLabel>
+        </PriceRow>
+
+        <Actions>
           <BookButton type="button" onClick={card.book}>
             {t('storefront.bookNow')}
           </BookButton>
-        </PriceRow>
+          <AddButton
+            type="button"
+            $added={card.isAdded}
+            aria-pressed={card.isAdded}
+            title={t(
+              card.isAdded ? 'storefront.inCart' : 'storefront.addToCart',
+            )}
+            aria-label={t(
+              card.isAdded
+                ? 'storefront.cartRemoveNamed'
+                : 'storefront.addNamed',
+              { name: service.title },
+            )}
+            onClick={card.toggleAdded}
+          >
+            {card.isAdded ? <Check size={18} /> : <Plus size={18} />}
+          </AddButton>
+        </Actions>
       </Body>
     </Card>
   );

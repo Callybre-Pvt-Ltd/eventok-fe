@@ -33,7 +33,6 @@ export const seo = {
   registerTitle: 'Create an account',
   cartTitle: 'Your cart',
   checkoutTitle: 'Checkout',
-  wishlistTitle: 'Wishlist',
   accountTitle: 'My account',
   vendorTitle: 'Vendor portal',
   adminTitle: 'Admin',

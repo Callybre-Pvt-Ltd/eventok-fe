@@ -86,7 +86,6 @@ export const PRIVATE_ROUTE_SEO: RouteSeo[] = [
   { path: ROUTES.REGISTER, titleKey: 'seo.registerTitle' },
   { path: ROUTES.CART, titleKey: 'seo.cartTitle' },
   { path: ROUTES.CHECKOUT, titleKey: 'seo.checkoutTitle' },
-  { path: ROUTES.WISHLIST, titleKey: 'seo.wishlistTitle' },
   { path: `${ROUTES.CUSTOMER}/*`, titleKey: 'seo.accountTitle' },
   { path: `${ROUTES.VENDOR}/*`, titleKey: 'seo.vendorTitle' },
   { path: `${ROUTES.ADMIN}/*`, titleKey: 'seo.adminTitle' },

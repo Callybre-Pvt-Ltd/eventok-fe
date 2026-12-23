@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/auth/use-auth';
 import { usePlanCatalog } from '@/hooks/one-click-booking/use-plan-catalog';
 import { usePlanReview } from '@/hooks/one-click-booking/use-plan-review';
 import { usePlanSelections } from '@/hooks/one-click-booking/use-plan-selections';
+import { useBasket } from '@/hooks/storefront/use-basket';
 import { formatVenueStreetFromAddress } from '@/services/addressService';
 import type { CustomerAddress, SmartPackage } from '@/types';
 import type {
@@ -32,8 +33,11 @@ import {
 } from '@/utils/storefront/checkout-draft';
 
 /** Never lands on a step whose earlier answers are missing or out of date. */
-const startingStep = (draft: Partial<OneClickDraft> | null): WizardStep => {
-  const details = { ...emptyEventDetails(), ...draft?.details };
+const startingStep = (
+  draft: Partial<OneClickDraft> | null,
+  eventDate: string,
+): WizardStep => {
+  const details = { ...emptyEventDetails(), ...draft?.details, eventDate };
   if (!draft?.step || !isClean(eventErrors(details))) return 1;
   if (draft.step >= 3) return draft.selections?.length ? 3 : 2;
   return draft.step;
@@ -52,10 +56,13 @@ export function useOneClickBooking(defaultMode: BookingMode) {
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { session } = useAuth();
+  const { eventDate, setEventDate } = useBasket();
   const draft = useMemo(() => readOneClickDraft<OneClickDraft>(), []);
   const urlMode = searchParams.get('mode');
 
-  const [step, setStep] = useState<WizardStep>(() => startingStep(draft));
+  const [step, setStep] = useState<WizardStep>(() =>
+    startingStep(draft, eventDate),
+  );
   // A link that names a way of choosing wins over what was open last time.
   const [mode, setMode] = useState<BookingMode>(
     urlMode === 'custom' || urlMode === 'smart'
@@ -64,10 +71,11 @@ export function useOneClickBooking(defaultMode: BookingMode) {
       ? 'custom'
       : draft?.mode ?? defaultMode,
   );
-  const [details, setDetails] = useState<OneClickEventDetails>(() => ({
+  const [typed, setDetails] = useState<OneClickEventDetails>(() => ({
     ...emptyEventDetails(),
     ...draft?.details,
   }));
+  const details = useMemo(() => ({ ...typed, eventDate }), [typed, eventDate]);
   const [savedAddress, setSavedAddress] = useState<CustomerAddress | null>(
     null,
   );
@@ -112,12 +120,16 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     saveOneClickDraft({ ...snapshot, step: step === 4 ? 3 : step });
   }, [review.receipt, snapshot, step]);
 
-  const updateDetail = useCallback<UpdateEventDetail>((field, value) => {
-    setDetails(prev => ({ ...prev, [field]: value }));
-    setErrors(prev => ({ ...prev, [field]: undefined }));
-    // A saved address belongs to its own city.
-    if (field === 'city' || field === 'state') setSavedAddress(null);
-  }, []);
+  const updateDetail = useCallback<UpdateEventDetail>(
+    (field, value) => {
+      if (field === 'eventDate') setEventDate(String(value));
+      setDetails(prev => ({ ...prev, [field]: value }));
+      setErrors(prev => ({ ...prev, [field]: undefined }));
+      // A saved address belongs to its own city.
+      if (field === 'city' || field === 'state') setSavedAddress(null);
+    },
+    [setEventDate],
+  );
 
   /** Shows what is missing and says whether the customer may go on. */
   const passes = (found: EventErrors): boolean => {
@@ -176,6 +188,10 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     if (!session) {
       // The draft is already saved, so login can come straight back here.
       navigate(withNextPath(ROUTES.LOGIN, `${pathname}${search}`));
+    } else if (!isClean(eventErrors(details))) {
+      // The date in the top bar was removed after the first step.
+      setErrors(eventErrors(details));
+      setStep(1);
     } else if (passes(contactErrors(details))) {
       review.submit();
     }
@@ -192,6 +208,7 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     review.reset();
     plan.clear();
     setDetails(emptyEventDetails());
+    setEventDate('');
     setSavedAddress(null);
     setErrors({});
     setStep(1);

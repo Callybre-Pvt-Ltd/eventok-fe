@@ -111,6 +111,31 @@ export const iconButton = css`
   }
 `;
 
+/** A shortcut in the top bar: an icon with its name, or the icon alone on a phone. */
+export const headerAction = css`
+  ${pressable}
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.625rem;
+  border: none;
+  border-radius: ${radii.control};
+  background: transparent;
+  color: var(--color-text);
+  font-family: ${fontFamily.body};
+  font-size: ${fontSizes.caption};
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary-hover);
+  }
+`;
+
 /** A filter choice. The chosen one is tinted, so it never competes with the main button. */
 export const chip = css<{ $active?: boolean }>`
   ${pressable}

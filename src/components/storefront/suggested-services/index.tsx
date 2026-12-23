@@ -8,7 +8,7 @@ interface SuggestedServicesProps {
   personalOnly?: boolean;
 }
 
-/** Services picked from what this visitor looked at, saved or added; otherwise popular ones. */
+/** Services picked from what this visitor looked at or added; otherwise popular ones. */
 export function SuggestedServices({
   exclude,
   personalOnly = false,

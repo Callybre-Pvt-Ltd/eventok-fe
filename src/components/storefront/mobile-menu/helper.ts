@@ -25,5 +25,6 @@ export function useMobileMenu(open: boolean, onClose: () => void) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  return { groups };
+  // The menu lists the pages without an occasion itself, with icons.
+  return { groups: groups.filter(group => group.eventType) };
 }

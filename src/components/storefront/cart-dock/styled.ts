@@ -1,5 +1,12 @@
 import styled, { css, keyframes } from 'styled-components';
-import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  iconButton,
+  media,
+  radii,
+  shadows,
+} from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 const arrive = keyframes`
@@ -105,4 +112,33 @@ export const Detail = styled.span`
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0.86;
+`;
+
+export const Notice = styled.div`
+  position: fixed;
+  right: 1rem;
+  bottom: calc(5.5rem + var(--bottom-bar, 0px) + env(safe-area-inset-bottom));
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: ${radii.control};
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: ${fontSizes.sm};
+  line-height: 1.45;
+  box-shadow: ${shadows.lg};
+
+  ${media.lg} {
+    right: 1.75rem;
+    bottom: 6.25rem;
+  }
+`;
+
+export const Dismiss = styled.button`
+  ${iconButton}
+  border-color: transparent;
 `;

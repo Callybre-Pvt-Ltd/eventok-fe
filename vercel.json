@@ -51,6 +51,11 @@
       "permanent": true
     },
     {
+      "source": "/wishlist",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
       "source": "/event-organizers-in-india",
       "destination": "/event-organisers-in-india",
       "permanent": true

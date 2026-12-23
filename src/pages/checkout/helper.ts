@@ -124,14 +124,16 @@ export function validateCheckoutForm(
 export function useCheckoutPage() {
   const { t } = useTranslation();
   const { lines, totals, basket, isLoading, isError, retry } = useCartLines();
+  const { eventDate, setEventDate } = basket;
   const { session, isLoading: authLoading } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<CheckoutForm>(() => ({
+  const [typed, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_CHECKOUT_FORM,
     ...readCheckoutDraft<CheckoutForm>(),
   }));
+  const form = useMemo(() => ({ ...typed, eventDate }), [typed, eventDate]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
@@ -157,13 +159,14 @@ export function useCheckoutPage() {
   const setField = useCallback(
     <K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) => {
       setFailureMessage(null);
+      if (key === 'eventDate') setEventDate(String(value));
       setForm(prev => {
         const next = { ...prev, [key]: value };
         saveCheckoutDraft(next);
         return next;
       });
     },
-    [],
+    [setEventDate],
   );
 
   const selectSavedAddress = useCallback((address: CustomerAddress) => {

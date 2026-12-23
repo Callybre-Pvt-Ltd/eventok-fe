@@ -31,7 +31,6 @@ const CartPage = lazy(loadCartPage);
 const AuthContinuePage = lazy(() => import('@/pages/auth-continue'));
 const SsoCallbackPage = lazy(() => import('@/pages/sso-callback'));
 const CheckoutPage = lazy(() => import('@/pages/checkout'));
-const WishlistPage = lazy(() => import('@/pages/wishlist'));
 const EventOrganisersPage = lazy(() => import('@/pages/event-organisers'));
 const AboutPage = lazy(() => import('@/pages/about'));
 const ContactPage = lazy(() => import('@/pages/contact'));
@@ -101,7 +100,6 @@ export function AppRouter() {
             />
             <Route path={ROUTES.CART} element={<CartPage />} />
             <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-            <Route path={ROUTES.WISHLIST} element={<WishlistPage />} />
             <Route path={ROUTES.ABOUT} element={<AboutPage />} />
             <Route
               path={ROUTES.EVENT_ORGANISERS}

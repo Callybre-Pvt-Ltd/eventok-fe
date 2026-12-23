@@ -12,7 +12,6 @@ export const ROUTES = {
   PACKAGE_BUILDER: '/packages/custom',
   PACKAGE_DETAIL: '/packages/:packageId',
   CART: '/cart',
-  WISHLIST: '/wishlist',
   CHECKOUT: '/checkout',
   VENDOR_LOGIN: '/vendor-login',
   SERVICE_DETAIL: '/services/:id',

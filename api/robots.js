@@ -4,7 +4,6 @@ const PRIVATE_PATHS = [
   '/customer',
   '/cart',
   '/checkout',
-  '/wishlist',
   '/auth/',
   '/sso-callback',
   '/api/',

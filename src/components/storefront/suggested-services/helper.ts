@@ -15,17 +15,14 @@ export function useSuggestedServices(
   personalOnly = false,
 ) {
   const { t } = useTranslation();
-  const { cart, wishlist } = useBasket();
+  const { cart } = useBasket();
   const { viewed } = useRecentlyViewed();
   // Fixed while the page is open: adding a card must not reshuffle the row under the finger.
   const [clues] = useState(() =>
-    [
-      ...new Set([
-        ...cart.map(line => line.serviceSlug),
-        ...wishlist,
-        ...viewed,
-      ]),
-    ].slice(0, CLUES),
+    [...new Set([...cart.map(line => line.serviceSlug), ...viewed])].slice(
+      0,
+      CLUES,
+    ),
   );
 
   const { data } = useQuery({

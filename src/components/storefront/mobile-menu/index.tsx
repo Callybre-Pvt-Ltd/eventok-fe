@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  Boxes,
   ChevronDown,
   Gift,
-  Heart,
   HelpCircle,
   Info,
   LogIn,
@@ -33,7 +33,6 @@ import {
   DrawerHead,
   LogoutButton,
   MenuAction,
-  MenuCount,
   MenuLink,
   Overlay,
   PortalCardLink,
@@ -53,16 +52,16 @@ import {
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
-  wishlistCount: number;
   loginPath: string;
+  bookingsPath: string;
   onOpenBecomeVendor?: () => void;
 }
 
 export function MobileMenu({
   open,
   onClose,
-  wishlistCount,
   loginPath,
+  bookingsPath,
   onOpenBecomeVendor,
 }: MobileMenuProps) {
   const { t } = useTranslation();
@@ -182,10 +181,6 @@ export function MobileMenu({
                 <User size={18} />
                 <span>{t('customer.dashboard')}</span>
               </MenuLink>
-              <MenuLink to={ROUTES.CUSTOMER_BOOKINGS} onClick={onClose}>
-                <Package size={18} />
-                <span>{t('customer.bookings')}</span>
-              </MenuLink>
               <MenuLink to={ROUTES.CUSTOMER_PROFILE} onClick={onClose}>
                 <User size={18} />
                 <span>{t('customer.profile')}</span>
@@ -198,10 +193,9 @@ export function MobileMenu({
             </MenuLink>
           )}
 
-          <MenuLink to={ROUTES.WISHLIST} onClick={onClose}>
-            <Heart size={18} />
-            <span>{t('storefront.wishlist')}</span>
-            {wishlistCount > 0 && <MenuCount>{wishlistCount}</MenuCount>}
+          <MenuLink to={bookingsPath} onClick={onClose}>
+            <Package size={18} />
+            <span>{t('storefront.myBookings')}</span>
           </MenuLink>
 
           {!hasVendorAccount && onOpenBecomeVendor ? (
@@ -228,6 +222,10 @@ export function MobileMenu({
           <MenuLink to={ROUTES.ONE_CLICK_BOOKING} onClick={onClose}>
             <Gift size={18} />
             <span>{t('storefront.navOneClickBooking')}</span>
+          </MenuLink>
+          <MenuLink to={ROUTES.PACKAGES} onClick={onClose}>
+            <Boxes size={18} />
+            <span>{t('storefront.navPackages')}</span>
           </MenuLink>
           <MenuLink to={ROUTES.PACKAGE_BUILDER} onClick={onClose}>
             <Package size={18} />

@@ -9,6 +9,7 @@ export {
   cardHover,
   cardSurface,
   chip,
+  headerAction,
   iconButton,
   primaryButton,
   secondaryButton,

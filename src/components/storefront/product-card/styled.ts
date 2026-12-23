@@ -1,13 +1,13 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { Link } from 'react-router-dom';
 import {
   cardHover,
   cardSurface,
   fontFamily,
   fontSizes,
+  iconButton,
   media,
   primaryButton,
-  radii,
   smallButton,
 } from '@/theme';
 
@@ -30,37 +30,6 @@ export const Media = styled(Link)`
 
   ${Card}:hover & > img {
     transform: scale(1.04);
-  }
-`;
-
-export const WishButton = styled.button<{ $active: boolean }>`
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  min-width: 36px;
-  min-height: 36px;
-  border: none;
-  border-radius: ${radii.full};
-  background: var(--color-glass);
-  color: ${({ $active }) =>
-    $active ? 'var(--color-primary)' : 'var(--color-text-secondary)'};
-  cursor: pointer;
-  opacity: ${({ $active }) => ($active ? 1 : 0.86)};
-  transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
-
-  &:hover {
-    color: var(--color-primary);
-    opacity: 1;
-    transform: scale(1.08);
-  }
-
-  &:active {
-    transform: scale(0.92);
   }
 `;
 
@@ -112,19 +81,25 @@ export const TitleLink = styled(Link)`
 export const PriceRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.5rem;
-  margin-top: auto;
-  padding-top: 0.15rem;
-`;
-
-export const PriceGroup = styled.div`
-  display: inline-flex;
   align-items: baseline;
   gap: 0.25rem;
-  min-width: 0;
-  flex-wrap: wrap;
+  margin-top: auto;
+`;
+
+export const Actions = styled.div`
+  display: flex;
+  gap: 0.5rem;
+`;
+
+export const AddButton = styled.button<{ $added: boolean }>`
+  ${iconButton}
+  ${({ $added }) =>
+    $added &&
+    css`
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+      color: var(--color-primary-hover);
+    `}
 `;
 
 export const Price = styled.span`
@@ -157,9 +132,6 @@ export const OnwardsLabel = styled.span`
 export const BookButton = styled.button`
   ${primaryButton}
   ${smallButton}
-
-  ${media.belowSm} {
-    width: 100%;
-    min-height: 40px;
-  }
+  flex: 1 1 auto;
+  min-height: 40px;
 `;

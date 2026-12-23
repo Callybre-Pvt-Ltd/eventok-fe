@@ -5,6 +5,7 @@ import { useCartLines } from '@/hooks/storefront/use-cart-lines';
 import { formatPrice } from '@/utils/storefront/pricing';
 
 const CONFIRM_MS = 3500;
+const NOTICE_MS = 9000;
 
 /** Pages that already show the selection, or have their own bar at the bottom. */
 const HIDDEN_ON: string[] = [
@@ -17,7 +18,7 @@ const HIDDEN_ON: string[] = [
 export function useCartDock() {
   const { pathname } = useLocation();
   const { lines, totals, basket } = useCartLines();
-  const { lastAdded, cartCount } = basket;
+  const { lastAdded, cartCount, droppedCount, dismissDropped } = basket;
   const [doneAt, setDoneAt] = useState(() => lastAdded?.at ?? 0);
   const [isOpen, setIsOpen] = useState(false);
   const [wasOpened, setWasOpened] = useState(false);
@@ -28,11 +29,19 @@ export function useCartDock() {
     return () => window.clearTimeout(timer);
   }, [lastAdded]);
 
+  useEffect(() => {
+    if (!droppedCount) return;
+    const timer = window.setTimeout(dismissDropped, NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [droppedCount, dismissDropped]);
+
   const added = lines.find(line => line.serviceSlug === lastAdded?.serviceSlug);
   const isConfirming = lastAdded !== null && lastAdded.at > doneAt;
 
   return {
     isVisible: cartCount > 0 && !HIDDEN_ON.includes(pathname),
+    droppedCount,
+    dismissDropped,
     count: cartCount,
     total: lines.length > 0 ? formatPrice(totals.subtotal) : '',
     confirming: isConfirming

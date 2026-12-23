@@ -7,6 +7,7 @@ import { usePageSeo } from '@/hooks/seo/use-page-seo';
 import { breadcrumbSchema, offerSchema } from '@/utils/seo';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
+import { useBasket } from '@/hooks/storefront/use-basket';
 import { bookingService, catalogService } from '@/services';
 import { withNextPath } from '@/utils/auth/auth-return';
 import { marketplaceService } from '@/services/marketplaceService';
@@ -19,7 +20,6 @@ import {
 } from '@/utils/storefront/checkout-draft';
 
 interface PackageDraft {
-  eventDate: string;
   eventType: string;
   eventTime: string;
   notes: string;
@@ -44,7 +44,7 @@ export function usePackageDetailPage() {
   const navigate = useNavigate();
   // What was filled in before signing in is still there afterwards.
   const [draft] = useState(() => readPackageDraft<PackageDraft>(packageId));
-  const [eventDate, setEventDate] = useState(draft?.eventDate ?? '');
+  const { eventDate, setEventDate } = useBasket();
   const [eventType, setEventType] = useState(draft?.eventType ?? 'Wedding');
   const [eventTime, setEventTime] = useState(draft?.eventTime ?? '');
   const [notes, setNotes] = useState(draft?.notes ?? '');
@@ -139,7 +139,6 @@ export function usePackageDetailPage() {
   const book = useCallback(() => {
     if (!session) {
       savePackageDraft(packageId, {
-        eventDate,
         eventType,
         eventTime,
         notes,
