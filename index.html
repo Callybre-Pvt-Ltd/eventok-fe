@@ -37,62 +37,291 @@
       crossorigin
     />
     <style>
+      body {
+        margin: 0;
+        background: #faf7f2;
+      }
       .first-view {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 0 clamp(1rem, 2.5vw, 2rem) 3rem;
         font-family: 'Plus Jakarta Sans', sans-serif;
         line-height: 1.6;
         color: #1c1917;
       }
-      .first-view header {
-        padding: 1.25rem 0;
-        font-size: 1.25rem;
-        font-weight: 800;
-      }
       .first-view a {
-        color: #c2410c;
+        color: inherit;
         text-decoration: none;
       }
+      .first-view header {
+        position: relative;
+        border-bottom: 1px solid #e8e1d5;
+        background: #fff;
+      }
+      .first-view header::after {
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 35%;
+        height: 3px;
+        background: #ea580c;
+        content: '';
+        animation: first-view-loading 1.4s ease-in-out infinite;
+      }
+      @keyframes first-view-loading {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(300%);
+        }
+      }
+      .first-view .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.875rem clamp(0.75rem, 3vw, 2.5rem);
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .first-view .brand b {
+        margin-left: -0.625rem;
+        color: #ea580c;
+      }
+      .first-view .menu {
+        display: flex;
+        gap: clamp(0.875rem, 2.5vw, 2rem);
+        padding: 0.5rem clamp(0.75rem, 3vw, 2.5rem);
+        overflow: hidden;
+        border-top: 1px solid #e8e1d5;
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .first-view main {
+        max-width: 1280px;
+        min-height: 60vh;
+        margin: 0 auto;
+        padding: 1rem clamp(0.75rem, 2.5vw, 2rem) 2rem;
+      }
+      .first-view .trail {
+        font-size: 0.8125rem;
+        color: #57534e;
+      }
       .first-view h1 {
-        margin: 1rem 0 0.5rem;
+        max-width: 40rem;
+        margin: 0.75rem 0 0.5rem;
         font-size: clamp(1.5rem, 4vw, 2.25rem);
-        line-height: 1.25;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
       }
       .first-view h2 {
-        margin: 2rem 0 0.5rem;
+        margin: 2rem 0 0.75rem;
         font-size: 1.25rem;
       }
       .first-view h3 {
         margin: 1rem 0 0.25rem;
         font-size: 1rem;
       }
-      .first-view p,
-      .first-view li {
+      .first-view p {
         max-width: 46rem;
+        margin: 0.5rem 0;
+        color: #57534e;
       }
-      .first-view img {
+      .first-view .price {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1c1917;
+      }
+      .first-view .photo {
         display: block;
         width: 100%;
-        max-width: 46rem;
-        max-height: 26rem;
-        margin-top: 1rem;
-        border-radius: 1rem;
+        max-width: 50rem;
+        aspect-ratio: 4 / 3;
+        max-height: 30rem;
+        margin: 1rem 0;
+        border-radius: 1.5rem;
         object-fit: cover;
       }
-      .first-view ul,
-      .first-view ol {
+      .first-view .hero {
+        position: relative;
+        display: grid;
+        align-items: center;
+        min-height: clamp(20rem, 45vw, 27rem);
+        overflow: hidden;
+        border-radius: 1.25rem;
+      }
+      .first-view .hero img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .first-view .hero div {
+        position: relative;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        height: 100%;
+        padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+        background: linear-gradient(90deg, #faf7f2 25%, #faf7f266);
+      }
+      .first-view .button {
+        margin-top: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.625rem;
+        background: #ea580c;
+        color: #fff;
+        font-weight: 600;
+      }
+      .first-view ol,
+      .first-view ul {
         margin: 0.5rem 0;
         padding-left: 1.25rem;
       }
-      .first-view footer {
-        margin-top: 2.5rem;
+      .first-view .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0;
+        list-style: none;
       }
-      .first-view footer a {
-        display: inline-block;
-        margin: 0 1rem 0.5rem 0;
+      .first-view .links a {
+        display: block;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid #e8e1d5;
+        border-radius: 0.625rem;
+        background: #fff;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+      .first-view footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        padding: 2rem clamp(0.75rem, 3vw, 2.5rem);
+        background: #f3ece2;
+        font-size: 0.875rem;
+      }
+      #slow-start {
+        position: fixed;
+        inset: auto 1rem 1rem;
+        z-index: 99;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        max-width: 26rem;
+        margin: 0 auto;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: #1c1917;
+        color: #fff;
+        font: 500 0.875rem/1.45 'Plus Jakarta Sans', sans-serif;
+      }
+      #slow-start button {
+        flex-shrink: 0;
+        padding: 0.5rem 0.875rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #ea580c;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
       }
     </style>
+    <script>
+      // The app cannot start when one of its files breaks off on a weak connection, and a
+      // browser never asks for that file again by itself. This fetches the files again while
+      // the page stays readable, then reopens it with everything already saved.
+      (function () {
+        var SLOW_AFTER = 6000;
+        var MAX_TRIES = 6;
+        var MAX_REOPENS = 3;
+        var KEY = 'eventok.reopened';
+        var tries = 0;
+        var isRetrying = false;
+        var slowTimer = setTimeout(function () {
+          tell('Your connection is slow. Still loading…');
+        }, SLOW_AFTER);
+
+        function tell(text, canRetry) {
+          var box = document.getElementById('slow-start');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'slow-start';
+            box.setAttribute('role', 'status');
+            document.body.append(box);
+          }
+          box.textContent = text;
+          if (!canRetry) return;
+          var button = document.createElement('button');
+          button.textContent = 'Try again';
+          button.onclick = function () {
+            sessionStorage.removeItem(KEY);
+            location.reload();
+          };
+          box.append(button);
+        }
+
+        function giveUp() {
+          tell('This page did not finish loading. Check your internet.', true);
+        }
+
+        function reopen() {
+          try {
+            var count = Number(sessionStorage.getItem(KEY)) || 0;
+            if (count >= MAX_REOPENS) return giveUp();
+            sessionStorage.setItem(KEY, count + 1);
+          } catch (e) {
+            return giveUp();
+          }
+          location.reload();
+        }
+
+        function fetchAgain() {
+          var files = document.querySelectorAll(
+            'script[type="module"][src], link[rel="modulepreload"]',
+          );
+          Promise.all(
+            Array.from(files, function (file) {
+              return fetch(file.src || file.href).then(function (response) {
+                // Gone after a new release: reopening the page finds the new files.
+                if (response.status === 404) return;
+                if (!response.ok) throw new Error(response.status);
+                return response.arrayBuffer();
+              });
+            }),
+          ).then(reopen, function () {
+            tries += 1;
+            if (tries >= MAX_TRIES) return giveUp();
+            setTimeout(fetchAgain, Math.min(1000 * 2 ** tries, 10000));
+          });
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var element = event.target;
+            if (isRetrying || element.tagName !== 'SCRIPT') return;
+            if (element.type !== 'module') return;
+            isRetrying = true;
+            clearTimeout(slowTimer);
+            tell('Your connection is slow. Still loading…');
+            fetchAgain();
+          },
+          true,
+        );
+
+        window.addEventListener('eventok:started', function () {
+          clearTimeout(slowTimer);
+          document.getElementById('slow-start')?.remove();
+          try {
+            sessionStorage.removeItem(KEY);
+          } catch (e) {}
+        });
+      })();
+    </script>
     <script>
       (function () {
         try {
@@ -104,7 +333,7 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--page--><!--/page--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

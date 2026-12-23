@@ -310,6 +310,7 @@ export function prerenderPages(siteUrl: string): Plugin {
               trail: page.path === '/' ? [] : [HOME],
               heading: page.heading,
               intro: page.intro,
+              photo: page.photo,
               sections: page.sections,
             }),
           }),

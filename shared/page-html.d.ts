@@ -15,6 +15,8 @@ export interface PageContent {
   trail?: PageLink[];
   intro?: string;
   image?: string;
+  /** One of our own photos, shown wide behind the heading. */
+  photo?: string;
   price?: string;
   sections?: PageSection[];
 }

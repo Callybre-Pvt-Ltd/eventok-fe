@@ -1,8 +1,9 @@
+import { localPhotoSet, MAIN_PHOTO_SIZES } from './photos.js';
 import { SITE_NAME, summarize } from './schema.js';
 
 const DEFAULT_IMAGE = '/og-image.webp';
 const HEAD_REGION = /<!--seo-->[\s\S]*<!--\/seo-->/;
-const ROOT = '<div id="root"></div>';
+const CONTENT_REGION = /<!--page-->[\s\S]*<!--\/page-->/;
 
 const ENTITIES = {
   '&': '&amp;',
@@ -63,14 +64,18 @@ export function renderPage(shell, page) {
   const data = page.data
     ? `<script id="page-data" type="application/json">${scriptJson(
         page.data,
-      )}</script>`
-    : '';
+      )}</script></body>`
+    : '</body>';
   // Functions as replacements, so a "$&" in someone's text stays plain text.
   return (
     shell
       // The marks stay, because a page without content is itself a shell to fill later.
       .replace(HEAD_REGION, () => `<!--seo-->${headTags(page)}<!--/seo-->`)
-      .replace(ROOT, () => `<div id="root">${page.content ?? ''}</div>${data}`)
+      .replace(
+        CONTENT_REGION,
+        () => `<!--page-->${page.content ?? loadingContent()}<!--/page-->`,
+      )
+      .replace('</body>', () => data)
   );
 }
 
@@ -78,15 +83,28 @@ const link = ({ name, path }) =>
   `<a href="${escapeMarkup(path)}">${escapeMarkup(name)}</a>`;
 
 const NAVIGATION = [
-  { name: 'All services', path: '/shop' },
+  { name: 'All Services', path: '/shop' },
+  { name: 'Plan My Event', path: '/one-click-booking' },
   { name: 'Packages', path: '/packages' },
-  { name: 'Plan my event', path: '/one-click-booking' },
+  { name: 'Become a Vendor', path: '/become-a-vendor' },
   { name: 'Event organisers in India', path: '/event-organisers-in-india' },
-  { name: 'Become a vendor', path: '/become-a-vendor' },
   { name: 'About', path: '/about' },
   { name: 'Questions', path: '/faq' },
   { name: 'Contact', path: '/contact' },
 ];
+const MENU_LENGTH = 4;
+
+const header = `<header><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" />Event<b>OK</b></a><nav class="menu">${NAVIGATION.slice(
+  0,
+  MENU_LENGTH,
+)
+  .map(link)
+  .join('')}</nav></header>`;
+const footer = `<footer>${NAVIGATION.map(link).join('')}</footer>`;
+
+/** For pages without text of their own: the site is recognisable while the app loads. */
+const loadingContent = () =>
+  `<div class="first-view">${header}<main></main></div>`;
 
 const section = ({ heading, text, items, ordered, links, faqs }) => {
   const list = ordered ? 'ol' : 'ul';
@@ -99,12 +117,13 @@ const section = ({ heading, text, items, ordered, links, faqs }) => {
         .map(item => `<li>${escapeMarkup(item)}</li>`)
         .join('')}</${list}>`,
     links?.length &&
-      `<ul>${links
+      `<ul class="links">${links
         .map(
-          item =>
-            `<li>${link(item)}${
-              item.note ? ` ${escapeMarkup(item.note)}` : ''
-            }</li>`,
+          ({ name, path, note }) =>
+            `<li>${link({
+              name: note ? `${name} · ${note}` : name,
+              path,
+            })}</li>`,
         )
         .join('')}</ul>`,
     ...(faqs ?? []).map(
@@ -117,21 +136,39 @@ const section = ({ heading, text, items, ordered, links, faqs }) => {
     .join('');
 };
 
+/** The text over a wide photo, as the app opens on the home page. */
+const hero = ({ heading, intro, photo }) =>
+  `<div class="hero"><img src="${photo}" srcset="${localPhotoSet(
+    photo,
+  )}" sizes="${MAIN_PHOTO_SIZES}" alt="" fetchpriority="high" /><div><h1>${escapeMarkup(
+    heading,
+  )}</h1><p>${escapeMarkup(
+    intro,
+  )}</p><a class="button" href="/shop">Browse all services</a></div></div>`;
+
 /** Readable HTML for one page: the same facts the web app shows, without its controls. */
-export function pageContent({ trail, heading, intro, image, price, sections }) {
+export function pageContent(page) {
+  const { trail, heading, intro, image, price, sections } = page;
   return [
     '<div class="first-view">',
-    `<header><a href="/">${SITE_NAME}</a></header>`,
+    header,
     '<main>',
-    trail?.length && `<nav>${trail.map(link).join(' / ')}</nav>`,
-    `<h1>${escapeMarkup(heading)}</h1>`,
-    price && `<p><strong>${escapeMarkup(price)}</strong></p>`,
-    intro && `<p>${escapeMarkup(intro)}</p>`,
-    image &&
-      `<img src="${escapeMarkup(image)}" alt="${escapeMarkup(heading)}" />`,
+    ...(page.photo
+      ? [hero(page)]
+      : [
+          trail?.length &&
+            `<nav class="trail">${trail.map(link).join(' › ')}</nav>`,
+          `<h1>${escapeMarkup(heading)}</h1>`,
+          price && `<p class="price">${escapeMarkup(price)}</p>`,
+          image &&
+            `<img class="photo" src="${escapeMarkup(
+              image,
+            )}" alt="${escapeMarkup(heading)}" />`,
+          intro && `<p>${escapeMarkup(intro)}</p>`,
+        ]),
     ...(sections ?? []).map(section),
     '</main>',
-    `<footer><nav>${NAVIGATION.map(link).join(' ')}</nav></footer>`,
+    footer,
     '</div>',
   ]
     .filter(Boolean)

@@ -46,5 +46,6 @@ void preloadEntryPage(window.location.pathname).then(() => {
       </ClerkProvider>
     </StrictMode>,
   );
+  window.dispatchEvent(new Event('eventok:started'));
   preloadNextPages();
 });

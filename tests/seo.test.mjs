@@ -65,7 +65,7 @@ test('sitemap still answers, uncached, when the API is down', async () => {
 });
 
 const SHELL =
-  '<head><!--seo--><title>App</title><!--/seo--></head><body><div id="root"></div></body>';
+  '<head><!--seo--><title>App</title><!--/seo--></head><body><div id="root"><!--page--><!--/page--></div></body>';
 
 /** Answers the app shell and the API paths given; everything else fails. */
 const serve = (answers, shell = SHELL) => {
@@ -169,7 +169,7 @@ test('when the API is down the app still opens, and nothing is kept', async () =
   const response = await open('product', 'abc');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.ok((await response.text()).includes('<div id="root"></div>'));
+  assert.ok((await response.text()).includes('<!--page--><!--/page-->'));
 });
 
 test('an empty app page can be filled in again later', () => {
@@ -180,7 +180,7 @@ test('an empty app page can be filled in again later', () => {
   });
   assert.ok(body.includes('<title>Second | EventOK</title>'));
   assert.ok(!body.includes('First'));
-  assert.ok(body.includes('<div id="root"><h1>Hello</h1></div>'));
+  assert.ok(body.includes('<!--page--><h1>Hello</h1><!--/page-->'));
 });
 
 test('the page data cannot close its own script element', () => {
