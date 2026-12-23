@@ -1,6 +1,8 @@
 import styled from 'styled-components';
+import { media } from '@/theme';
 
-export const Shell = styled.div`
+export const Shell = styled.div<{ $hasBottomBar: boolean }>`
+  --bottom-bar: ${({ $hasBottomBar }) => ($hasBottomBar ? '4.75rem' : '0px')};
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -8,6 +10,10 @@ export const Shell = styled.div`
   background: var(--color-bg);
   color: var(--color-text);
   overflow-x: clip;
+
+  ${media.lg} {
+    --bottom-bar: 0px;
+  }
 `;
 
 export const Main = styled.main`

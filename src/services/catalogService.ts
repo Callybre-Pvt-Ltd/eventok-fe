@@ -1,4 +1,3 @@
-import i18n from '@/i18n';
 import { CATALOG_MAX_PRICE, DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { photography } from '@/design-system/tokens/photography';
 import {
@@ -18,6 +17,7 @@ import type {
   HeroSlide,
   PreviousWorkItem,
   RecommendationItem,
+  SearchSuggestion,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
@@ -161,8 +161,9 @@ const toRecommendationItem = (
 export const catalogService = {
   async list(
     filters: CatalogFilters = {},
-  ): Promise<ServiceResponse<CatalogService[]>> {
-    return wrap(async () => {
+  ): Promise<ServiceResponse<CatalogService[]> & { isClosestMatch: boolean }> {
+    let isClosestMatch = false;
+    const result = await wrap(async () => {
       const categoriesRes = await marketplaceService.listCategories();
       const categories = categoriesRes.data ?? [];
       const bySlug = new Map(categories.map(c => [c.slug, c]));
@@ -197,6 +198,7 @@ export const catalogService = {
         if (res.error || !res.data) {
           throw new Error(res.error ?? 'Failed to load services');
         }
+        isClosestMatch = res.data.isClosestMatch;
         return res.data;
       };
       // Filters below run in the browser, so without a `pageSize` every service is needed.
@@ -247,6 +249,7 @@ export const catalogService = {
       }
       return items;
     });
+    return { ...result, isClosestMatch };
   },
 
   async getBySlug(slug: string): Promise<ServiceResponse<CatalogService>> {
@@ -264,53 +267,60 @@ export const catalogService = {
     });
   },
 
+  /** In the order asked for. A service that is no longer offered is left out. */
   async getManyBySlug(slugs: string[]): Promise<CatalogService[]> {
-    const results = await Promise.all(
-      slugs.map(async id => {
-        const res = await catalogService.getBySlug(id);
-        return res.data;
-      }),
+    if (!slugs.length) return [];
+    const [servicesRes, categoriesRes] = await Promise.all([
+      marketplaceService.listServicesByIds(slugs),
+      marketplaceService.listCategories(),
+    ]);
+    if (servicesRes.error) throw new Error(servicesRes.error);
+    const categories = new Map(
+      (categoriesRes.data ?? []).map(category => [category.id, category]),
     );
-    return results.filter((item): item is CatalogService => Boolean(item));
+    const services = new Map(
+      (servicesRes.data ?? []).map(service => [
+        service.id,
+        toCatalog(
+          service,
+          categories.get(service.category_id),
+          service.image_urls ?? [],
+        ),
+      ]),
+    );
+    return slugs
+      .map(slug => services.get(slug))
+      .filter(service => service !== undefined);
   },
 
-  /** Pass the already-loaded `categorySlug` to skip re-fetching the product itself. */
   async getRelated(
-    slug: string,
-    categorySlug?: string,
-  ): Promise<ServiceResponse<CatalogService[]>> {
-    const category =
-      categorySlug ?? (await catalogService.getBySlug(slug)).data?.categorySlug;
-    const list = await catalogService.list(
-      category ? { categorySlug: category } : {},
-    );
-    return {
-      data: (list.data ?? []).filter(item => item.slug !== slug).slice(0, 5),
-      error: list.error,
-    };
-  },
-
-  async getRecommendations(
     serviceId: string,
-    limit = 6,
-  ): Promise<ServiceResponse<RecommendationItem[]>> {
+  ): Promise<
+    ServiceResponse<Record<'similar' | 'goesWell', RecommendationItem[]>>
+  > {
     return wrap(async () => {
-      const [recRes, catRes] = await Promise.all([
-        marketplaceService.getServiceRecommendations(serviceId, limit),
+      const [relatedRes, categoriesRes] = await Promise.all([
+        marketplaceService.getRelatedServices(serviceId),
         marketplaceService.listCategories(),
       ]);
-      if (recRes.error || !recRes.data) {
-        throw new Error(recRes.error ?? 'Failed to load recommendations');
+      if (relatedRes.error || !relatedRes.data) {
+        throw new Error(relatedRes.error ?? 'Failed to load related services');
       }
-      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
-      return recRes.data.map(item => toRecommendationItem(item, byId));
+      const byId = new Map((categoriesRes.data ?? []).map(c => [c.id, c]));
+      return {
+        similar: relatedRes.data.similar.map(item =>
+          toRecommendationItem(item, byId),
+        ),
+        goesWell: relatedRes.data.goes_well.map(item =>
+          toRecommendationItem(item, byId),
+        ),
+      };
     });
   },
 
   async getBatchRecommendations(
     serviceIds: string[],
     limit = 8,
-    fallbackCategorySlug?: string,
   ): Promise<ServiceResponse<RecommendationItem[]>> {
     return wrap(async () => {
       if (!serviceIds.length) return [];
@@ -318,28 +328,41 @@ export const catalogService = {
         marketplaceService.getBatchRecommendations(serviceIds, limit),
         marketplaceService.listCategories(),
       ]);
-      if (!recRes.error && recRes.data && recRes.data.length > 0) {
-        const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
-        return recRes.data.map(item => toRecommendationItem(item, byId));
-      }
-      const excluded = new Set(serviceIds);
-      const related = await catalogService.getRelated(
-        serviceIds[0],
-        fallbackCategorySlug,
-      );
-      return (related.data ?? [])
-        .filter(item => !excluded.has(item.id))
-        .slice(0, limit)
-        .map(item => ({
-          service: item,
-          categoryName: item.tags[0] ?? null,
-          categorySlug: item.categorySlug,
-          imageUrl: item.images[0] ?? null,
-          reason: i18n.t('storefront.goesWellReason'),
-          matchType: 'complementary',
-          compatibleWithSelection: true,
-        }));
+      if (recRes.error) throw new Error(recRes.error);
+      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
+      return (recRes.data ?? []).map(item => toRecommendationItem(item, byId));
     });
+  },
+
+  /** Suggestions while typing: categories first, since they lead to more to choose from. */
+  async suggest(term: string): Promise<SearchSuggestion[]> {
+    const [found, categoriesRes] = await Promise.all([
+      marketplaceService.suggestSearches(term),
+      marketplaceService.listCategories(),
+    ]);
+    const slugs = new Map(
+      (categoriesRes.data ?? []).map(category => [category.id, category.slug]),
+    );
+    const suggestions = (found.data ?? []).flatMap(item => {
+      if (item.type === 'service') {
+        return {
+          kind: 'service' as const,
+          id: item.id,
+          label: item.label,
+          to: `/product/${item.id}`,
+        };
+      }
+      const slug = slugs.get(item.id);
+      return item.type === 'category' && slug
+        ? {
+            kind: 'category' as const,
+            id: item.id,
+            label: item.label,
+            to: `/category/${slug}`,
+          }
+        : [];
+    });
+    return suggestions.sort((a, b) => a.kind.localeCompare(b.kind));
   },
 
   async getCategories(): Promise<ServiceResponse<CatalogCategory[]>> {

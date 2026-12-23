@@ -1,14 +1,18 @@
 import styled from 'styled-components';
 import { brandColors, brandRgb } from '@/theme/brand';
-import { fontSizes, radii } from '@/theme';
+import { fontSizes, media, radii } from '@/theme';
 
-export const Frame = styled.div`
+export const Frame = styled.div<{ $compact: boolean }>`
   position: relative;
   overflow: hidden;
   border-radius: ${radii.xl};
   border: 1px solid var(--color-border);
   background: var(--color-bg-alt);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: ${({ $compact }) => ($compact ? '16 / 10' : '4 / 3')};
+
+  ${media.md} {
+    aspect-ratio: ${({ $compact }) => ($compact ? '5 / 2' : '4 / 3')};
+  }
 `;
 
 export const Image = styled.img`
@@ -27,16 +31,19 @@ export const Image = styled.img`
   }
 `;
 
-export const EmptyFrame = styled.div`
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 12rem;
-  color: var(--color-text-muted);
+export const SampleNote = styled.p`
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  background: linear-gradient(
+    rgba(${brandRgb.black}, 0.62),
+    rgba(${brandRgb.black}, 0.08) 55%
+  );
+  color: ${brandColors.white};
   font-size: ${fontSizes.sm};
-  font-weight: 650;
-  background: var(--color-bg-alt);
+  font-weight: 600;
+  line-height: 1.45;
 `;
 
 export const BadgeRow = styled.div`
@@ -122,23 +129,4 @@ export const ThumbImage = styled.img`
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
-`;
-
-export const Chips = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-`;
-
-export const Chip = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.3125rem 0.75rem;
-  border-radius: ${radii.full};
-  background: ${brandColors.pink100};
-  color: ${brandColors.pink500};
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
 `;

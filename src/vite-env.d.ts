@@ -10,3 +10,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** True in builds made by Vercel, where its image resizing is available. */
+declare const __IMAGE_OPTIMIZER__: boolean;

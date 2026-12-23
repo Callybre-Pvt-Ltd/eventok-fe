@@ -8,12 +8,16 @@ import {
   EVENT_TYPE_FILTERS,
   SORT_OPTIONS,
 } from '@/constants/catalog';
+import { useGuide } from '@/components/storefront/guide-article/helper';
+import { ROUTES } from '@/constants/routes';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { catalogService } from '@/services';
 import type { CatalogEventType, CatalogSortOption } from '@/types/catalog';
+import { breadcrumbSchema, faqSchema, listSchema } from '@/utils/seo';
 import { formatPrice } from '@/utils/storefront/pricing';
 
 const PAGE_STEP = 24;
+const FULL_PAGE = 9;
 
 export interface ActiveFilterChip {
   key: string;
@@ -78,14 +82,14 @@ export function useShopPage() {
         sort,
       });
       if (res.error) throw new Error(res.error);
-      return res.data ?? [];
+      return { items: res.data ?? [], isClosestMatch: res.isClosestMatch };
     },
     placeholderData: keepPreviousData,
   });
 
   const services = useMemo(
     () =>
-      (fetched ?? []).filter(item => {
+      (fetched?.items ?? []).filter(item => {
         if (eventType !== 'all' && item.eventType !== eventType) return false;
         if (
           selectedTags.length > 0 &&
@@ -164,13 +168,36 @@ export function useShopPage() {
   );
 
   const category = (categories ?? []).find(item => item.slug === categorySlug);
+  const guide = useGuide(categorySlug ?? '');
+  const isWholeList = !params.toString();
   usePageSeo(
     category
       ? {
-          title: t('seo.categoryTitle', { category: category.name }),
-          description: t('seo.categoryDescription', {
-            category: category.name.toLowerCase(),
-          }),
+          title:
+            guide?.title ?? t('seo.categoryTitle', { category: category.name }),
+          description:
+            guide?.description ??
+            t('seo.categoryDescription', {
+              category: category.name.toLowerCase(),
+            }),
+          schema: [
+            breadcrumbSchema([
+              { name: t('storefront.shopBreadcrumbHome'), path: ROUTES.HOME },
+              { name: t('storefront.navAllServices'), path: ROUTES.SHOP },
+              { name: category.name, path: `/category/${category.slug}` },
+            ]),
+            ...(isWholeList && services.length > 0
+              ? [
+                  listSchema(
+                    services.map(service => ({
+                      name: service.title,
+                      path: `/product/${service.slug}`,
+                    })),
+                  ),
+                ]
+              : []),
+            ...(guide ? [faqSchema(guide.faqs)] : []),
+          ],
         }
       : null,
   );
@@ -238,6 +265,11 @@ export function useShopPage() {
     visibleServices: services.slice(0, visibleCount),
     hasMore: services.length > visibleCount,
     showMore: () => setShown({ key: listKey, count: visibleCount + PAGE_STEP }),
+    /** Nothing matched the whole search, so these are only the nearest. */
+    isClosestMatch: fetched?.isClosestMatch === true && services.length > 0,
+    shownIds: services.map(service => service.id),
+    /** A short list leaves the page bare; suggestions fill it. */
+    needsIdeas: !isLoading && services.length < FULL_PAGE,
     isError: isError && !fetched,
     retry: () => void refetch(),
     isLoading,

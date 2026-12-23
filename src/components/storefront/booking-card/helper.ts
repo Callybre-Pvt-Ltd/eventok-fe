@@ -17,7 +17,8 @@ export function useServiceBooking(
 ) {
   const navigate = useNavigate();
   const goToCheckout = useBookingGate();
-  const { addToCart } = useBasket();
+  const { cart, addToCart } = useBasket();
+  const isInCart = cart.some(line => line.serviceSlug === service?.slug);
 
   const addonsTotal = addonsSubtotal(addons);
   const total = (service?.price ?? 0) + addonsTotal;
@@ -35,9 +36,11 @@ export function useServiceBooking(
       saveSelection();
       goToCheckout();
     },
+    isInCart,
+    /** Adds and stays here; once added, the same button leads to the cart. */
     addToCart: () => {
-      saveSelection();
-      navigate(ROUTES.CART);
+      if (isInCart) navigate(ROUTES.CART);
+      else saveSelection();
     },
   };
 }

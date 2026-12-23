@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
-import { getCategoryPhoto } from '@/pages/categories/helper';
+import { getCategoryPhoto } from '@/utils/storefront/category-photos';
 import { useLuxuryCollection } from './helper';
 import {
   CollectionCta,

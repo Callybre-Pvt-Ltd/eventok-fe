@@ -7,3 +7,12 @@ export const PageWrap = styled.div`
   overflow-x: clip;
   position: relative;
 `;
+
+export const HomeSuggestions = styled.div`
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+
+  & > section {
+    max-width: 1400px;
+    margin: 0 auto 2rem;
+  }
+`;

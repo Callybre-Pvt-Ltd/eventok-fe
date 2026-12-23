@@ -4,7 +4,10 @@ import { EmptyState } from '@/components/global/empty-state';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
+import { RecentlyViewed } from '@/components/storefront/recently-viewed';
+import { ServicePhoto } from '@/components/storefront/service-photo';
 import { StoreLayout } from '@/components/storefront/store-layout';
+import { SuggestedServices } from '@/components/storefront/suggested-services';
 import { ENV } from '@/config/env';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
@@ -16,8 +19,7 @@ import {
   LineBody,
   LineCard,
   LineExtra,
-  LineImage,
-  LineNoImage,
+  LinePhoto,
   LinePrice,
   Lines,
   LineTitle,
@@ -50,6 +52,7 @@ export default function CartPage() {
           <EmptyState
             icon={ShoppingBag}
             title={t('storefront.cartEmpty')}
+            description={t('storefront.cartEmptyText')}
             action={
               <EmptyLink to={ROUTES.SHOP}>
                 {t('storefront.cartEmptyAction')}
@@ -62,11 +65,13 @@ export default function CartPage() {
               <Lines>
                 {cart.lines.map(line => (
                   <LineCard key={line.serviceSlug}>
-                    {line.image ? (
-                      <LineImage src={line.image} alt="" loading="lazy" />
-                    ) : (
-                      <LineNoImage>{t('storefront.noPhoto')}</LineNoImage>
-                    )}
+                    <LinePhoto>
+                      <ServicePhoto
+                        image={line.image}
+                        categorySlug={line.service.categorySlug}
+                        size="thumb"
+                      />
+                    </LinePhoto>
                     <LineBody>
                       <LineTitle to={`/product/${line.serviceSlug}`}>
                         {line.service.title}
@@ -122,10 +127,14 @@ export default function CartPage() {
 
             <RecommendationStrip
               title={t('storefront.pdpRelated')}
+              subtitle={t('storefront.pdpRelatedText')}
               items={cart.recommendations}
             />
           </>
         )}
+
+        {cart.needsIdeas && <SuggestedServices />}
+        <RecentlyViewed />
       </Page>
     </StoreLayout>
   );

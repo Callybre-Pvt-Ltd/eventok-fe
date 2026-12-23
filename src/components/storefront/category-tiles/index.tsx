@@ -27,7 +27,7 @@ export function CategoryTiles({ limit }: CategoryTilesProps) {
       <SectionInner>
         <SectionHead>
           <SectionTitle>{t('storefront.categoriesTitle')}</SectionTitle>
-          <TextLink to={ROUTES.CATEGORIES}>
+          <TextLink to={ROUTES.SHOP}>
             {t('storefront.categoriesAll')}
             <ArrowRight size={15} aria-hidden="true" />
           </TextLink>

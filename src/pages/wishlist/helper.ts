@@ -1,15 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services';
 import { useBasket } from '@/hooks/storefront/use-basket';
 
 export function useWishlistPage() {
-  const basket = useBasket();
+  const { wishlist } = useBasket();
 
-  const { data } = useQuery({
-    queryKey: ['storefront', 'wishlist-services', basket.wishlist],
-    queryFn: () => catalogService.getManyBySlug(basket.wishlist),
-    enabled: basket.wishlist.length > 0,
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['storefront', 'wishlist-services', wishlist],
+    queryFn: () => catalogService.getManyBySlug(wishlist),
+    enabled: wishlist.length > 0,
+    placeholderData: keepPreviousData,
   });
 
-  return { services: data ?? [], basket };
+  return {
+    services: (data ?? []).filter(service => wishlist.includes(service.slug)),
+    savedIds: wishlist,
+    isLoading,
+    isError: isError && !data,
+    retry: () => void refetch(),
+  };
 }

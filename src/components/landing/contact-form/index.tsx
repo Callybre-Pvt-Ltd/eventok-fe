@@ -24,7 +24,7 @@ export function ContactForm() {
     return (
       <Section $palette={palette}>
         <SuccessMsg $palette={palette}>
-          {t('landing.contactSuccess')}
+          {t('storefront.contactSuccess')}
         </SuccessMsg>
       </Section>
     );
@@ -34,7 +34,7 @@ export function ContactForm() {
     <Section $palette={palette}>
       <SectionHeader>
         <SectionSubtitle $palette={palette}>
-          {t('landing.contactSubtitle')}
+          {t('storefront.contactSubtitle')}
         </SectionSubtitle>
       </SectionHeader>
       <Form
@@ -49,32 +49,32 @@ export function ContactForm() {
         }}
       >
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactName')}</Label>
+          <Label $palette={palette}>{t('storefront.contactName')}</Label>
           <Input
             $palette={palette}
             name="name"
             maxLength={100}
-            placeholder={t('landing.contactName')}
+            placeholder={t('storefront.contactName')}
             required
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactEmail')}</Label>
+          <Label $palette={palette}>{t('storefront.contactEmail')}</Label>
           <Input
             $palette={palette}
             name="email"
             type="email"
-            placeholder={t('landing.contactEmail')}
+            placeholder={t('storefront.contactEmail')}
             required
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactMessage')}</Label>
+          <Label $palette={palette}>{t('storefront.contactMessage')}</Label>
           <TextArea
             $palette={palette}
             name="message"
             maxLength={2000}
-            placeholder={t('landing.contactMessage')}
+            placeholder={t('storefront.contactMessage')}
             required
           />
         </Field>
@@ -86,7 +86,7 @@ export function ContactForm() {
           fullWidth
           loading={loading}
         >
-          {t('landing.contactSend')}
+          {t('storefront.contactSend')}
         </Button>
       </Form>
     </Section>

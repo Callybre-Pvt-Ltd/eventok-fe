@@ -12,7 +12,7 @@ export default function ContactPage() {
       <PageWrap>
         <Main>
           <Content>
-            <PageTitle>{t('landing.contactTitle')}</PageTitle>
+            <PageTitle>{t('storefront.contactTitle')}</PageTitle>
             <ContactForm />
           </Content>
         </Main>

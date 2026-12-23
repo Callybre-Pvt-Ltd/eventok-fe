@@ -1,13 +1,12 @@
 import { Heart, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ServicePhoto } from '@/components/storefront/service-photo';
 import type { CatalogService } from '@/types/catalog';
 import { useProductCard } from './helper';
 import {
   Body,
   BookButton,
   Card,
-  EmptyMedia,
-  Image,
   Media,
   OnwardsLabel,
   Price,
@@ -27,16 +26,15 @@ interface ProductCardProps {
 export function ProductCard({ service, width }: ProductCardProps) {
   const { t } = useTranslation();
   const card = useProductCard(service);
-  const cover = service.images[0];
 
   return (
     <Card $width={width}>
       <Media to={card.to}>
-        {cover ? (
-          <Image src={cover} alt="" loading="lazy" />
-        ) : (
-          <EmptyMedia aria-hidden>{t('storefront.noPhoto')}</EmptyMedia>
-        )}
+        <ServicePhoto
+          image={service.images[0]}
+          categorySlug={service.categorySlug}
+          size="card"
+        />
         <WishButton
           type="button"
           $active={card.wishlisted}

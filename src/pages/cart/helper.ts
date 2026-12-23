@@ -4,13 +4,12 @@ import { useCartLines } from '@/hooks/storefront/use-cart-lines';
 import { catalogService } from '@/services';
 import { addonsSubtotal } from '@/utils/storefront/pricing';
 
-const RECOMMENDATION_LIMIT = 4;
+const RECOMMENDATION_LIMIT = 8;
 
 export function useCartPage() {
   const { lines, totals, basket, isLoading, isError, retry } = useCartLines();
   const goToCheckout = useBookingGate();
   const serviceIds = lines.map(line => line.service.id);
-  const firstCategorySlug = lines[0]?.service.categorySlug;
 
   const { data: recommendations } = useQuery({
     queryKey: ['storefront', 'cart-recommendations', serviceIds],
@@ -19,12 +18,15 @@ export function useCartPage() {
         await catalogService.getBatchRecommendations(
           serviceIds,
           RECOMMENDATION_LIMIT,
-          firstCategorySlug,
         )
       ).data ?? [],
     enabled: serviceIds.length > 0,
     placeholderData: keepPreviousData,
   });
+
+  const shownRecommendations = (recommendations ?? []).filter(
+    item => !basket.cart.some(line => line.serviceSlug === item.service.slug),
+  );
 
   return {
     lines: lines.map(line => ({
@@ -38,8 +40,8 @@ export function useCartPage() {
     retry,
     remove: basket.removeFromCart,
     checkout: () => goToCheckout(),
-    recommendations: (recommendations ?? []).filter(
-      item => !basket.cart.some(line => line.serviceSlug === item.service.slug),
-    ),
+    recommendations: shownRecommendations,
+    /** Nothing goes with an empty cart, so popular services are shown instead. */
+    needsIdeas: !isLoading && lines.length === 0,
   };
 }

@@ -55,6 +55,17 @@ export interface ApiRecommendationItem {
   compatible_with_selection: boolean;
 }
 
+export interface ApiRelatedServices {
+  similar: ApiRecommendationItem[];
+  goes_well: ApiRecommendationItem[];
+}
+
+export interface ApiSearchSuggestion {
+  type: string;
+  id: string;
+  label: string;
+}
+
 export interface ApiServiceAddon {
   id: string;
   service_id: string;
@@ -207,19 +218,39 @@ const fetchServiceImages = (id: string): Promise<string[]> =>
 export const marketplaceService = {
   listServiceImages: fetchServiceImages,
 
-  async getServiceRecommendations(
+  async getRelatedServices(
     serviceId: string,
-    limit = 8,
-  ): Promise<ServiceResponse<ApiRecommendationItem[]>> {
+  ): Promise<ServiceResponse<ApiRelatedServices>> {
     return wrap(() =>
-      apiRequest<ApiRecommendationItem[]>(
-        `/services/${serviceId}/recommendations`,
-        {
-          auth: false,
-          query: { limit },
-        },
-      ),
+      apiRequest<ApiRelatedServices>(`/services/${serviceId}/related`, {
+        auth: false,
+      }),
     );
+  },
+
+  async suggestSearches(
+    term: string,
+  ): Promise<ServiceResponse<ApiSearchSuggestion[]>> {
+    return wrap(() =>
+      apiRequest<ApiSearchSuggestion[]>('/search/autocomplete', {
+        auth: false,
+        query: { q: term },
+      }),
+    );
+  },
+
+  /** Full listings for these ids, in one request; hidden services are left out. */
+  async listServicesByIds(
+    ids: string[],
+  ): Promise<ServiceResponse<ApiService[]>> {
+    return wrap(async () => {
+      const params = ids.map(id => `ids=${encodeURIComponent(id)}`).join('&');
+      const page = await apiRequestPaginated<ApiService>(
+        `/services?page_size=50&${params}`,
+        { auth: false },
+      );
+      return page.items;
+    });
   },
 
   async getBatchRecommendations(
@@ -239,10 +270,13 @@ export const marketplaceService = {
     return wrap(async () => fetchCategories());
   },
 
-  async listServices(
-    filters: ServiceListFilters = {},
-  ): Promise<
-    ServiceResponse<{ items: DiscoveryVendor[]; total: number; pages: number }>
+  async listServices(filters: ServiceListFilters = {}): Promise<
+    ServiceResponse<{
+      items: DiscoveryVendor[];
+      total: number;
+      pages: number;
+      isClosestMatch: boolean;
+    }>
   > {
     return wrap(async () => {
       const [categories, page] = await Promise.all([
@@ -273,7 +307,12 @@ export const marketplaceService = {
         }),
       );
 
-      return { items, total: page.total, pages: page.pages };
+      return {
+        items,
+        total: page.total,
+        pages: page.pages,
+        isClosestMatch: page.is_closest_match === true,
+      };
     });
   },
 

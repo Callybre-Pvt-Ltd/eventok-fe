@@ -50,6 +50,10 @@ export function useStoreFooter() {
       titleKey: 'storefront.footerCompany',
       links: [
         { labelKey: 'storefront.footerLinks.about', to: ROUTES.ABOUT },
+        {
+          labelKey: 'storefront.footerLinks.organisers',
+          to: ROUTES.EVENT_ORGANISERS,
+        },
         { labelKey: 'storefront.footerLinks.contact', to: ROUTES.CONTACT },
         { labelKey: 'storefront.footerLinks.vendor', to: ROUTES.BECOME_VENDOR },
       ],

@@ -1,5 +1,5 @@
 import { Button } from 'antd';
-import { ArrowRight, Check, SearchX } from 'lucide-react';
+import { ArrowRight, Check, PackageOpen, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChipGroup } from '@/components/global/chip-group';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
@@ -15,6 +15,7 @@ import {
 } from '@/components/storefront/shared/styled';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { photoProps } from '@/utils/images';
 import { usePackagesShowcase } from './helper';
 import {
   Body,
@@ -54,7 +55,11 @@ export function PackagesShowcase() {
             onRetry={showcase.retry}
           />
         ) : showcase.isEmpty ? (
-          <EmptyState description={t('storefront.packagesEmpty')} />
+          <EmptyState
+            icon={PackageOpen}
+            title={t('storefront.packagesEmptyTitle')}
+            description={t('storefront.packagesEmpty')}
+          />
         ) : (
           <>
             <Toolbar>
@@ -94,7 +99,11 @@ export function PackagesShowcase() {
                   <Card key={item.id} to={`${ROUTES.PACKAGES}/${item.id}`}>
                     <ImageWrap>
                       {item.image ? (
-                        <Image src={item.image} alt="" loading="lazy" />
+                        <Image
+                          {...photoProps(item.image, 'card')}
+                          alt=""
+                          loading="lazy"
+                        />
                       ) : (
                         <ImageFallback>{t('storefront.noPhoto')}</ImageFallback>
                       )}

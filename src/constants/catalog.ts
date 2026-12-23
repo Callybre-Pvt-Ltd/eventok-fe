@@ -247,6 +247,8 @@ export const SORT_OPTIONS: {
 
 export const CART_STORAGE_KEY = 'eventok.cart.v1';
 export const WISHLIST_STORAGE_KEY = 'eventok.wishlist.v1';
+export const RECENTLY_VIEWED_STORAGE_KEY = 'eventok.viewed.v1';
+export const RECENT_SEARCHES_STORAGE_KEY = 'eventok.searches.v1';
 
 export const EVENT_TYPE_FILTERS: {
   value: CatalogEventType | 'all';

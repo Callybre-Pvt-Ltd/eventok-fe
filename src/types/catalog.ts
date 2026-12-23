@@ -68,6 +68,13 @@ export interface RecommendationItem {
   compatibleWithSelection: boolean;
 }
 
+export interface SearchSuggestion {
+  kind: 'category' | 'service';
+  id: string;
+  label: string;
+  to: string;
+}
+
 export interface CatalogPackage {
   id: string;
   slug: string;

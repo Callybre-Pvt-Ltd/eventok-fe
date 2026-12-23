@@ -1,4 +1,3 @@
-import i18n from '@/i18n';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -6,9 +5,10 @@ import { useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { usePageSeo } from '@/hooks/seo/use-page-seo';
 import { breadcrumbSchema, offerSchema } from '@/utils/seo';
+import { useRecentlyViewed } from '@/hooks/storefront/use-recently-viewed';
 import { useServiceBooking } from '@/components/storefront/booking-card/helper';
 import { catalogService } from '@/services';
-import type { CartAddonSelection, RecommendationItem } from '@/types/catalog';
+import type { CartAddonSelection } from '@/types/catalog';
 
 export function useProductPage() {
   const { t } = useTranslation();
@@ -40,32 +40,25 @@ export function useProductPage() {
     setSelectedAddons([]);
   }, [slug]);
 
-  const { data: recommendations } = useQuery<RecommendationItem[]>({
-    queryKey: ['storefront', 'product', slug, 'recommendations'],
-    queryFn: async () => {
-      const smart = await catalogService.getRecommendations(slug, 4);
-      if (smart.data && smart.data.length > 0) return smart.data;
-      const related = await catalogService.getRelated(
-        slug,
-        service?.categorySlug,
-      );
-      return (related.data ?? []).map(item => ({
-        service: item,
-        categoryName: item.tags[0] ?? null,
-        categorySlug: item.categorySlug,
-        imageUrl: item.images[0] ?? null,
-        reason: i18n.t('storefront.goesWellReason'),
-        matchType: 'complementary',
-        compatibleWithSelection: true,
-      }));
-    },
-    enabled: Boolean(slug && service),
+  const { data: related, isFetched: relatedKnown } = useQuery({
+    queryKey: ['storefront', 'product', slug, 'related'],
+    queryFn: async () => (await catalogService.getRelated(slug)).data,
+    enabled: Boolean(slug),
+    staleTime: 5 * 60_000,
   });
+
+  const { remember } = useRecentlyViewed();
+  const viewedId = service?.id;
+  useEffect(() => {
+    if (viewedId) remember(viewedId);
+  }, [remember, viewedId]);
 
   usePageSeo(
     service
       ? {
-          title: service.title,
+          title: service.tags[0]
+            ? `${service.title}: ${service.tags[0]}`
+            : service.title,
           description: service.description,
           image: service.images[0],
           schema: [
@@ -74,6 +67,7 @@ export function useProductPage() {
               description: service.description,
               images: service.images,
               price: service.price,
+              category: service.tags[0],
             }),
             breadcrumbSchema([
               { name: t('seo.shopTitle'), path: ROUTES.SHOP },
@@ -103,7 +97,10 @@ export function useProductPage() {
     ].filter(note => note.items.length > 0),
     isError,
     retry: () => void refetch(),
-    recommendations: recommendations ?? [],
+    similar: related?.similar ?? [],
+    goesWell: related?.goesWell ?? [],
+    needsIdeas:
+      relatedKnown && !related?.similar.length && !related?.goesWell.length,
     isLoading,
     selectedAddons,
     setSelectedAddons,

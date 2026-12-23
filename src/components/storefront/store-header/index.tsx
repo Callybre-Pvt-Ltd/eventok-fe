@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { Heart, Menu, ShoppingBag, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProfileMenu } from '@/components/auth/profile-menu';
 import { BrandLogo } from '@/components/global/brand-logo';
 import { CategoryNav } from '@/components/storefront/category-nav';
+import { HeaderSearch } from '@/components/storefront/header-search';
 import { MobileMenu } from '@/components/storefront/mobile-menu';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
@@ -20,10 +21,6 @@ import {
   MainBarOuter,
   MenuButton,
   MobileOnly,
-  SearchForm,
-  SearchIcon,
-  SearchInput,
-  SearchSubmit,
   VendorButton,
 } from './styled';
 
@@ -43,25 +40,7 @@ export function StoreHeader() {
         <MainBar>
           <BrandLogo size={28} accentColor="#ea580c" to={ROUTES.HOME} />
 
-          <SearchForm onSubmit={header.submit} role="search">
-            <SearchIcon>
-              <Search size={16} />
-            </SearchIcon>
-            <SearchInput
-              value={header.term}
-              onChange={event => header.setTerm(event.target.value)}
-              placeholder={t('storefront.searchPlaceholder', {
-                term: header.placeholder,
-              })}
-              aria-label={t('storefront.searchSubmit')}
-            />
-            <SearchSubmit
-              type="submit"
-              aria-label={t('storefront.searchSubmit')}
-            >
-              <Search size={16} />
-            </SearchSubmit>
-          </SearchForm>
+          <HeaderSearch />
 
           <Actions>
             <DesktopOnly>

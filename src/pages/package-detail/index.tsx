@@ -10,6 +10,7 @@ import { StoreLayout } from '@/components/storefront/store-layout';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { photoProps } from '@/utils/images';
 import { usePackageDetailPage } from './helper';
 import {
   Aside,
@@ -106,7 +107,7 @@ export default function PackageDetailPage() {
                 <ServiceCard key={service.id}>
                   {service.images[0] ? (
                     <ServiceThumb
-                      src={service.images[0]}
+                      {...photoProps(service.images[0], 'card')}
                       alt={service.title}
                       loading="lazy"
                     />

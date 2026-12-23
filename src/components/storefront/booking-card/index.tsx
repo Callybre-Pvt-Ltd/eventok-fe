@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { Check, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CartAddonSelection, CatalogService } from '@/types/catalog';
 import { formatPrice } from '@/utils/storefront/pricing';
@@ -51,7 +51,10 @@ export function BookingCard({ service, booking, addons }: BookingCardProps) {
         {t('storefront.bookNow')}
       </PrimaryButton>
       <SecondaryButton type="button" onClick={booking.addToCart}>
-        {t('storefront.pdpAddToCart')}
+        {booking.isInCart && <Check size={16} aria-hidden="true" />}
+        {t(
+          booking.isInCart ? 'storefront.pdpInCart' : 'storefront.pdpAddToCart',
+        )}
       </SecondaryButton>
 
       <Note>

@@ -5,6 +5,7 @@ import {
   cardSurface,
   fontFamily,
   fontSizes,
+  media,
   secondaryButton,
   smallButton,
 } from '@/theme';
@@ -29,22 +30,6 @@ export const CoverLink = styled(Link)`
   aspect-ratio: 16 / 10;
   background: var(--color-bg-alt);
   overflow: hidden;
-`;
-
-export const CoverImg = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-`;
-
-export const FallbackCover = styled.div`
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  color: var(--color-text-muted);
 `;
 
 export const CardBody = styled.div`
@@ -89,18 +74,54 @@ export const PriceText = styled.span`
   color: var(--color-text);
 `;
 
+export const Reason = styled.p`
+  margin: 0;
+  font-size: ${fontSizes.caption};
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+`;
+
 export const Heading = styled.h2`
-  margin: 0 0 1rem;
+  margin: 0;
   font-family: ${fontFamily.display};
   font-size: ${fontSizes.lg};
   font-weight: 700;
   color: var(--color-text);
 `;
 
-export const Grid = styled.div`
+export const Subheading = styled.p`
+  margin: 0.15rem 0 0;
+  font-size: ${fontSizes.sm};
+  color: var(--color-text-secondary);
+`;
+
+export const Rail = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
-  gap: 1rem;
+  grid-auto-flow: column;
+  grid-auto-columns: min(72%, 15rem);
+  gap: 0.875rem;
+  margin: 1rem calc(clamp(1rem, 2.5vw, 2rem) * -1) 0;
+  padding: 0 clamp(1rem, 2.5vw, 2rem) 0.5rem;
+  scroll-padding-inline: clamp(1rem, 2.5vw, 2rem);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > * {
+    scroll-snap-align: start;
+  }
+
+  ${media.lg} {
+    grid-auto-columns: calc((100% - 3 * 1rem) / 4);
+    gap: 1rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
 `;
 
 export const AddBtn = styled.button`

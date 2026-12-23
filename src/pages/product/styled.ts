@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { fontFamily, fontSizes, media, primaryButton } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  primaryButton,
+  secondaryButton,
+} from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const Page = styled.div`
@@ -47,6 +53,16 @@ export const Layout = styled.div`
     grid-template-columns: minmax(0, 1fr) 22rem;
     align-items: start;
     gap: 2.5rem;
+  }
+`;
+
+export const Side = styled.div`
+  display: grid;
+  gap: 1.25rem;
+
+  ${media.lg} {
+    position: sticky;
+    top: 9.5rem;
   }
 `;
 
@@ -123,7 +139,7 @@ export const BottomBar = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.625rem;
   padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -145,8 +161,15 @@ export const BottomBarPrice = styled.div`
   color: var(--color-text);
 `;
 
+export const BottomCartButton = styled.button`
+  ${secondaryButton}
+  min-height: 48px;
+  margin-left: auto;
+  padding-inline: 0.875rem;
+`;
+
 export const BottomBookButton = styled.button`
   ${primaryButton}
-  min-width: 9.5rem;
+  min-width: 7.5rem;
   min-height: 48px;
 `;

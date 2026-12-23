@@ -1,6 +1,7 @@
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { ROUTES } from '@/constants/routes';
 import { photography } from '@/design-system/tokens/photography';
+import { photoProps } from '@/utils/images';
 import { useAboutPage } from './helper';
 import {
   Card,
@@ -31,7 +32,7 @@ export default function AboutPage() {
             <IntroText>{t('marketplace.aboutIntro')}</IntroText>
             <IntroText>{t('marketplace.aboutIntroVendors')}</IntroText>
           </div>
-          <IntroPhoto src={photography.weddings[0]} alt="" />
+          <IntroPhoto {...photoProps(photography.weddings[0], 'half')} alt="" />
         </Intro>
 
         <Section>

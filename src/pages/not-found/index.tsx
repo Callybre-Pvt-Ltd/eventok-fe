@@ -1,7 +1,8 @@
 import { Button } from 'antd';
 import { StoreLayout } from '@/components/storefront/store-layout';
+import { SuggestedServices } from '@/components/storefront/suggested-services';
 import { useNotFoundPage } from './helper';
-import { Text, Title, Wrap } from './styled';
+import { Ideas, Text, Title, Wrap } from './styled';
 
 export default function NotFoundPage() {
   const { t, browseServices } = useNotFoundPage();
@@ -14,6 +15,9 @@ export default function NotFoundPage() {
           {t('seo.notFoundAction')}
         </Button>
       </Wrap>
+      <Ideas>
+        <SuggestedServices />
+      </Ideas>
     </StoreLayout>
   );
 }

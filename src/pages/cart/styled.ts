@@ -49,24 +49,13 @@ export const LineCard = styled.article`
   padding: 0.875rem;
 `;
 
-export const LineImage = styled.img`
+export const LinePhoto = styled.div`
+  position: relative;
   width: 5.5rem;
   height: 5.5rem;
-  border-radius: ${radii.control};
-  object-fit: cover;
-`;
-
-export const LineNoImage = styled.div`
-  display: grid;
-  place-items: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  padding: 0.5rem;
+  overflow: hidden;
   border-radius: ${radii.control};
   background: var(--color-bg-alt);
-  font-size: ${fontSizes.xs};
-  text-align: center;
-  color: var(--color-text-muted);
 `;
 
 export const LineBody = styled.div`

@@ -1,3 +1,4 @@
+import '@/i18n/portal';
 import { Button } from 'antd';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '@/components/global/error-state';

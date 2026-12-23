@@ -1,3 +1,4 @@
+import '@/i18n/portal';
 import { Alert, Button } from 'antd';
 import { Menu, X } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';

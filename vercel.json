@@ -1,5 +1,61 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "images": {
+    "sizes": [256, 480, 828, 1200],
+    "qualities": [75],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "vtkxmeuqbpvjwljrmjhp.supabase.co",
+        "pathname": "^/storage/v1/object/public/.*$"
+      },
+      {
+        "protocol": "https",
+        "hostname": "sbqpdrrfjrzgmlwmsdgj.supabase.co",
+        "pathname": "^/storage/v1/object/public/.*$"
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/services",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/service",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/services/:id",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/categories",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/vendors",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/vendors/:id",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/event-organizers-in-india",
+      "destination": "/event-organisers-in-india",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/robots.txt",
@@ -10,35 +66,89 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/llms.txt",
+      "destination": "/api/llms"
+    },
+    {
       "source": "/product/:id",
-      "destination": "/api/link-preview?kind=product&id=:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterestbot).*"
-        }
-      ]
+      "destination": "/api/page?kind=product&id=:id"
+    },
+    {
+      "source": "/category/:id",
+      "destination": "/api/page?kind=category&id=:id"
+    },
+    {
+      "source": "/packages/custom",
+      "destination": "/one-click-booking.html"
     },
     {
       "source": "/packages/:id",
-      "destination": "/api/link-preview?kind=package&id=:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterestbot).*"
-        }
-      ]
+      "destination": "/api/page?kind=package&id=:id"
     },
     {
-      "source": "/((?!api/|assets/|images/).*)",
-      "destination": "/index.html"
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/shop.html"
+    },
+    {
+      "source": "/packages",
+      "destination": "/packages.html"
+    },
+    {
+      "source": "/one-click-booking",
+      "destination": "/one-click-booking.html"
+    },
+    {
+      "source": "/become-a-vendor",
+      "destination": "/become-a-vendor.html"
+    },
+    {
+      "source": "/event-organisers-in-india",
+      "destination": "/event-organisers-in-india.html"
+    },
+    {
+      "source": "/((?!api/|assets/|images/|fonts/).*)",
+      "destination": "/app.html"
     }
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

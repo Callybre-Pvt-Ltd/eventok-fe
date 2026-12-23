@@ -3,13 +3,18 @@ const TIMEOUT_MS = 20_000;
 
 const apiBase = () => (process.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-export async function fetchFromApi(path) {
-  const response = await fetch(`${apiBase()}${path}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(`EventOK API answered ${response.status} for ${path}`);
+export class ApiError extends Error {
+  constructor(status, path) {
+    super(`EventOK API answered ${status} for ${path}`);
+    this.status = status;
   }
+}
+
+export async function fetchFromApi(path, timeoutMs = TIMEOUT_MS) {
+  const response = await fetch(`${apiBase()}${path}`, {
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) throw new ApiError(response.status, path);
   return (await response.json()).data;
 }
 
@@ -24,13 +29,13 @@ export async function fetchAll(path) {
   return [first, ...rest].flatMap(page => page.items);
 }
 
-const ENTITIES = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
 
-export const escapeMarkup = value =>
-  String(value).replace(/[&<>"']/g, character => ENTITIES[character]);
+/** What a customer pays, as the web app shows it. */
+export const priceOf = item =>
+  Number(item.customer_price) || Number(item.starting_price ?? item.price) || 0;
+export const formatPrice = amount => rupees.format(amount);

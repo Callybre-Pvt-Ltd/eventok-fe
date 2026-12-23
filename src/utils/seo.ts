@@ -1,8 +1,5 @@
-import {
-  SEO_DEFAULT_IMAGE,
-  SEO_DESCRIPTION_LENGTH,
-  SITE_NAME,
-} from '@/constants/seo';
+import { SEO_DEFAULT_IMAGE } from '@/constants/seo';
+import * as schema from '../../shared/schema.js';
 
 export interface PageSeo {
   title: string;
@@ -37,37 +34,32 @@ const setCanonical = (href: string) => {
   element.setAttribute('href', href);
 };
 
-const setSchema = (schema: PageSeo['schema']) => {
+const setSchema = (graph: PageSeo['schema']) => {
   document.getElementById(SCHEMA_ELEMENT_ID)?.remove();
-  if (!schema?.length) return;
+  if (!graph?.length) return;
   const element = document.createElement('script');
   element.id = SCHEMA_ELEMENT_ID;
   element.type = 'application/ld+json';
   element.textContent = JSON.stringify({
     '@context': 'https://schema.org',
-    '@graph': schema,
+    '@graph': graph,
   });
   document.head.append(element);
-};
-
-const summarize = (text: string) => {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  return clean.length > SEO_DESCRIPTION_LENGTH
-    ? `${clean.slice(0, SEO_DESCRIPTION_LENGTH - 1).trimEnd()}…`
-    : clean;
 };
 
 /** Writes one page's title, description, sharing tags and structured data to the head. */
 export function applyPageSeo(page: PageSeo) {
   const url = absoluteUrl(window.location.pathname);
-  const description = summarize(page.description ?? '');
+  const description = schema.summarize(page.description ?? '');
 
   document.title = page.title;
   setMeta('name', 'description', description);
   setMeta(
     'name',
     'robots',
-    page.isPrivate ? 'noindex, nofollow' : 'index, follow',
+    page.isPrivate
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large',
   );
   setMeta('property', 'og:title', page.title);
   setMeta('property', 'og:description', description);
@@ -77,41 +69,17 @@ export function applyPageSeo(page: PageSeo) {
   setSchema(page.schema);
 }
 
-export const organizationSchema = () => [
-  {
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: absoluteUrl('/'),
-    logo: absoluteUrl('/logo.webp'),
-  },
-  { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
-];
+const origin = () => window.location.origin;
 
-export const breadcrumbSchema = (trail: { name: string; path: string }[]) => ({
-  '@type': 'BreadcrumbList',
-  itemListElement: trail.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.name,
-    item: absoluteUrl(item.path),
-  })),
-});
+export const organizationSchema = () => schema.organizationSchema(origin());
 
-export const offerSchema = (item: {
-  name: string;
-  description: string;
-  images: string[];
-  price: number;
-}) => ({
-  '@type': 'Product',
-  name: item.name,
-  description: summarize(item.description || item.name),
-  ...(item.images.length > 0 && { image: item.images.map(absoluteUrl) }),
-  offers: {
-    '@type': 'Offer',
-    price: item.price,
-    priceCurrency: 'INR',
-    availability: 'https://schema.org/InStock',
-    url: absoluteUrl(window.location.pathname),
-  },
-});
+export const breadcrumbSchema = (trail: schema.PageLink[]) =>
+  schema.breadcrumbSchema(origin(), trail);
+
+export const listSchema = (items: schema.PageLink[]) =>
+  schema.listSchema(origin(), items);
+
+export const offerSchema = (item: Omit<schema.OfferDetails, 'path'>) =>
+  schema.offerSchema(origin(), { ...item, path: window.location.pathname });
+
+export const { faqSchema } = schema;

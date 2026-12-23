@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   ABOUT: '/about',
+  EVENT_ORGANISERS: '/event-organisers-in-india',
   CATEGORIES: '/categories',
   SERVICES: '/services',
   SHOP: '/shop',

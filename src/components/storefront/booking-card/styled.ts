@@ -3,7 +3,6 @@ import {
   cardSurface,
   fontFamily,
   fontSizes,
-  media,
   primaryButton,
   secondaryButton,
 } from '@/theme';
@@ -13,11 +12,6 @@ export const Card = styled.aside`
   display: grid;
   gap: 0.875rem;
   padding: 1.25rem;
-
-  ${media.lg} {
-    position: sticky;
-    top: 9.5rem;
-  }
 `;
 
 export const Label = styled.span`

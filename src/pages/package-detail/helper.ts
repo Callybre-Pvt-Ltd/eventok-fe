@@ -80,13 +80,8 @@ export function usePackageDetailPage() {
   const { data: recommendations } = useQuery<RecommendationItem[]>({
     queryKey: ['storefront', 'package-recommendations', pkgServiceIds],
     queryFn: async () =>
-      (
-        await catalogService.getBatchRecommendations(
-          pkgServiceIds,
-          6,
-          data?.services[0]?.categorySlug,
-        )
-      ).data ?? [],
+      (await catalogService.getBatchRecommendations(pkgServiceIds, 8)).data ??
+      [],
     enabled: pkgServiceIds.length > 0,
   });
 

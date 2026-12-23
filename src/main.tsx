@@ -1,19 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ClerkProvider } from '@clerk/react';
-import '@fontsource/outfit/400.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
-import '@fontsource/outfit/700.css';
-import '@fontsource/outfit/800.css';
-import '@fontsource/baloo-2/600.css';
-import '@fontsource/baloo-2/700.css';
-import '@fontsource/baloo-2/800.css';
-import '@fontsource/lora/400-italic.css';
-import '@fontsource/lora/600-italic.css';
 import './index.css';
 import App from './App.tsx';
 import { ENV } from './config/env.ts';
+import { preloadEntryPage, preloadNextPages } from './routes/entry-pages.ts';
+import { recoverFailedPhotos } from './utils/images.ts';
 
 // A redeploy deletes the previous build's route chunks; reload onto the new build instead
 // of crashing an open tab. The timestamp stops a reload loop if a chunk is truly broken.
@@ -35,15 +27,24 @@ if (!ENV.clerkPublishableKey) {
   throw new Error('VITE_CLERK_PUBLISHABLE_KEY is required');
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ClerkProvider
-      publishableKey={ENV.clerkPublishableKey}
-      signInFallbackRedirectUrl="/auth/continue"
-      signUpFallbackRedirectUrl="/auth/continue"
-      afterSignOutUrl="/"
-    >
-      <App />
-    </ClerkProvider>
-  </StrictMode>,
-);
+recoverFailedPhotos();
+
+const root = createRoot(document.getElementById('root')!);
+
+// The page arrives with its text already readable. It stays until the app can replace it whole,
+// so nobody sees a spinner in between.
+void preloadEntryPage(window.location.pathname).then(() => {
+  root.render(
+    <StrictMode>
+      <ClerkProvider
+        publishableKey={ENV.clerkPublishableKey}
+        signInFallbackRedirectUrl="/auth/continue"
+        signUpFallbackRedirectUrl="/auth/continue"
+        afterSignOutUrl="/"
+      >
+        <App />
+      </ClerkProvider>
+    </StrictMode>,
+  );
+  preloadNextPages();
+});

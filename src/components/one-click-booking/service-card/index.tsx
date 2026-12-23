@@ -7,6 +7,7 @@ import type { ApiServiceAddon } from '@/services/marketplaceService';
 import type { CatalogService } from '@/types/catalog';
 import type { OneClickSelection } from '@/types/one-click-booking';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { photoProps } from '@/utils/images';
 import {
   AddonRow,
   Body,
@@ -50,7 +51,11 @@ export function ServiceCard({
   return (
     <Card $selected={Boolean(picked)}>
       {service.images[0] ? (
-        <Photo src={service.images[0]} alt={service.title} loading="lazy" />
+        <Photo
+          {...photoProps(service.images[0], 'card')}
+          alt={service.title}
+          loading="lazy"
+        />
       ) : (
         <NoPhoto>{t('storefront.noPhoto')}</NoPhoto>
       )}

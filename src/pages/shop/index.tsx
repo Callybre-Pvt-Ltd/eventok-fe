@@ -8,7 +8,11 @@ import { ErrorState } from '@/components/global/error-state';
 import { FilterSelect } from '@/components/global/filter-select';
 import { FiltersPanel } from '@/components/storefront/filters-panel';
 import { ProductCard } from '@/components/storefront/product-card';
+import { GuideArticle } from '@/components/storefront/guide-article';
+import { RecentlyViewed } from '@/components/storefront/recently-viewed';
+import { RelatedCategories } from '@/components/storefront/related-categories';
 import { StoreLayout } from '@/components/storefront/store-layout';
+import { SuggestedServices } from '@/components/storefront/suggested-services';
 import { ROUTES } from '@/constants/routes';
 import { useShopPage } from './helper';
 import {
@@ -16,12 +20,14 @@ import {
   ActiveFiltersWrap,
   Breadcrumbs,
   ClearAllBtn,
+  ClosestNote,
   Crumb,
   CrumbCurrent,
   DrawerActions,
   FiltersButton,
   FiltersColumn,
   Grid,
+  GuideTitle,
   Layout,
   Page,
   PageTitle,
@@ -137,6 +143,12 @@ export default function ShopPage() {
               </ActiveFiltersWrap>
             )}
 
+            {shop.isClosestMatch && (
+              <ClosestNote role="status">
+                {t('storefront.shopClosest', { term: shop.search.trim() })}
+              </ClosestNote>
+            )}
+
             {shop.isLoading ? (
               <Grid aria-busy="true">
                 {Array.from({ length: 6 }, (_, index) => (
@@ -175,8 +187,22 @@ export default function ShopPage() {
                 )}
               </>
             )}
+
+            {shop.needsIdeas && <SuggestedServices exclude={shop.shownIds} />}
+            <RecentlyViewed />
           </Results>
         </Layout>
+
+        {shop.category && (
+          <>
+            <RelatedCategories slug={shop.category.slug} />
+            <GuideArticle name={shop.category.slug}>
+              <GuideTitle>
+                {t('storefront.guideTitle', { category: shop.category.name })}
+              </GuideTitle>
+            </GuideArticle>
+          </>
+        )}
 
         <Drawer
           title={t('storefront.shopFilters')}

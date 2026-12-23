@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { photography } from '@/design-system/tokens/photography';
+import { photoProps } from '@/utils/images';
 import {
   ChooseLabel,
   EditorialGrid,
@@ -115,7 +116,11 @@ export function FeaturedShowcase() {
             <MiniTileGrid>
               {WEDDING_TILES.map(tile => (
                 <MiniTileCard key={tile.label} to={tile.to}>
-                  <MiniThumb src={tile.img} alt={tile.label} loading="lazy" />
+                  <MiniThumb
+                    {...photoProps(tile.img, 'thumb')}
+                    alt={tile.label}
+                    loading="lazy"
+                  />
                   <MiniLabel>{tile.label}</MiniLabel>
                 </MiniTileCard>
               ))}
@@ -125,7 +130,11 @@ export function FeaturedShowcase() {
           <EditorialGrid>
             {EDITORIAL_STORIES.map(story => (
               <StoryTile key={story.title} to={story.to}>
-                <StoryImg src={story.img} alt={story.title} loading="lazy" />
+                <StoryImg
+                  {...photoProps(story.img, 'half')}
+                  alt={story.title}
+                  loading="lazy"
+                />
                 <StoryScrim />
                 <StoryContent>
                   <StoryText>

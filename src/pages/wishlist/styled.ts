@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { brandColors } from '@/theme/brand';
-import { fontFamily, fontSizes, media, primaryButton } from '@/theme';
+import { fontFamily, media, primaryButton } from '@/theme';
 
 export const Page = styled.div`
   max-width: 1360px;
@@ -42,21 +42,6 @@ export const Grid = styled.div`
 
   ${media.xl} {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-`;
-
-export const Empty = styled.div`
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-  padding: 4rem 1rem;
-  text-align: center;
-  font-size: ${fontSizes.md};
-  font-weight: 700;
-  color: ${brandColors.gray600};
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
   }
 `;
 

@@ -76,7 +76,7 @@ export function AddressFormModal({
               {
                 required: true,
                 whitespace: true,
-                message: t('vendor.becomeVendorFullNameRequired'),
+                message: t('storefront.checkoutNameRequired'),
               },
             ]}
           >
@@ -92,11 +92,11 @@ export function AddressFormModal({
             rules={[
               {
                 required: true,
-                message: t('vendor.becomeVendorPhoneRequired'),
+                message: t('storefront.checkoutPhoneRequired'),
               },
               {
                 pattern: MOBILE_PATTERN,
-                message: t('vendor.becomeVendorPhoneInvalid'),
+                message: t('storefront.checkoutPhoneRequired'),
               },
             ]}
           >

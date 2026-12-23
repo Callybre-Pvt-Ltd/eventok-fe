@@ -135,6 +135,24 @@ export const ClearAllBtn = styled.button`
   ${textButton}
 `;
 
+export const GuideTitle = styled.h2`
+  margin: 0 0 0.5rem;
+  font-family: ${fontFamily.display};
+  font-size: ${fontSizes.lg};
+  font-weight: 700;
+  color: var(--color-text);
+`;
+
+export const ClosestNote = styled.p`
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: ${radii.control};
+  background: var(--color-highlight);
+  font-size: ${fontSizes.sm};
+  line-height: 1.5;
+  color: var(--color-text);
+`;
+
 export const Grid = styled.div<{ $updating?: boolean }>`
   display: grid;
   gap: 1.25rem;

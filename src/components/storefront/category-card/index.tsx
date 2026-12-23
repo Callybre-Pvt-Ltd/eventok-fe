@@ -1,4 +1,5 @@
-import { getCategoryPhoto } from '@/pages/categories/helper';
+import { getCategoryPhoto } from '@/utils/storefront/category-photos';
+import { photoProps } from '@/utils/images';
 import type { CatalogCategory } from '@/types/catalog';
 import { Name, Photo, PhotoWrap, Root } from './styled';
 
@@ -10,7 +11,11 @@ export function CategoryCard({ category }: CategoryCardProps) {
   return (
     <Root to={`/category/${category.slug}`}>
       <PhotoWrap>
-        <Photo src={getCategoryPhoto(category.slug)} alt="" loading="lazy" />
+        <Photo
+          {...photoProps(getCategoryPhoto(category.slug), 'card')}
+          alt=""
+          loading="lazy"
+        />
       </PhotoWrap>
       <Name>{category.name}</Name>
     </Root>

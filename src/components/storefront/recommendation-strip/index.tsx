@@ -1,67 +1,77 @@
 import { Check, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useBasket } from '@/hooks/storefront/use-basket';
+import { ServicePhoto } from '@/components/storefront/service-photo';
 import type { RecommendationItem } from '@/types/catalog';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { useRecommendationStrip } from './helper';
 import {
   AddBtn,
   Card,
   CardBody,
   CardTitle,
-  CoverImg,
   CoverLink,
-  FallbackCover,
   FooterRow,
-  Grid,
   Heading,
   PriceText,
+  Rail,
+  Reason,
+  Subheading,
   Wrap,
 } from './styled';
 
 interface RecommendationStripProps {
   title: string;
+  subtitle?: string;
   items: RecommendationItem[];
 }
 
 export function RecommendationStrip({
   title,
+  subtitle,
   items,
 }: RecommendationStripProps) {
   const { t } = useTranslation();
-  const { cart, addToCart, removeFromCart } = useBasket();
+  const { isAdded, toggle } = useRecommendationStrip();
 
   if (!items.length) return null;
 
   return (
-    <Wrap>
+    <Wrap aria-label={title}>
       <Heading>{title}</Heading>
-      <Grid>
-        {items.map(({ service, imageUrl }) => {
-          const added = cart.some(line => line.serviceSlug === service.slug);
-          const cover = imageUrl || service.images[0];
+      {subtitle && <Subheading>{subtitle}</Subheading>}
+      <Rail>
+        {items.map(({ service, imageUrl, reason, categoryName }) => {
+          const added = isAdded(service.slug);
           return (
             <Card key={service.id}>
-              <CoverLink to={`/product/${service.slug}`} tabIndex={-1}>
-                {cover ? (
-                  <CoverImg src={cover} alt="" loading="lazy" />
-                ) : (
-                  <FallbackCover>{t('storefront.noPhoto')}</FallbackCover>
-                )}
+              <CoverLink
+                to={`/product/${service.slug}`}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <ServicePhoto
+                  image={imageUrl || service.images[0]}
+                  categorySlug={service.categorySlug}
+                  size="card"
+                />
               </CoverLink>
               <CardBody>
                 <CardTitle to={`/product/${service.slug}`}>
                   {service.title}
                 </CardTitle>
+                <Reason>{reason || categoryName}</Reason>
                 <FooterRow>
                   <PriceText>{formatPrice(service.price)}</PriceText>
                   <AddBtn
                     type="button"
                     aria-pressed={added}
-                    onClick={() =>
+                    aria-label={t(
                       added
-                        ? removeFromCart(service.slug)
-                        : addToCart(service.slug)
-                    }
+                        ? 'storefront.cartRemoveNamed'
+                        : 'storefront.addNamed',
+                      { name: service.title },
+                    )}
+                    onClick={() => toggle(service)}
                   >
                     {added ? <Check size={15} /> : <Plus size={15} />}
                     {added ? t('storefront.added') : t('storefront.add')}
@@ -71,7 +81,7 @@ export function RecommendationStrip({
             </Card>
           );
         })}
-      </Grid>
+      </Rail>
     </Wrap>
   );
 }

@@ -1,7 +1,10 @@
-import { escapeMarkup, fetchAll } from './_catalog.js';
+import { guides } from '../shared/guides.js';
+import { escapeMarkup } from '../shared/page-html.js';
+import { fetchAll } from './_catalog.js';
 
 const STATIC_PATHS = [
   '/',
+  '/event-organisers-in-india',
   '/shop',
   '/packages',
   '/one-click-booking',
@@ -29,7 +32,11 @@ export async function GET(request) {
   const paths = [
     ...STATIC_PATHS,
     ...categories
-      .filter(category => category.is_active && category.service_count > 0)
+      .filter(
+        category =>
+          category.is_active &&
+          (category.service_count > 0 || guides[category.slug]),
+      )
       .map(category => `/category/${encodeURIComponent(category.slug)}`),
     ...services.map(service => `/product/${service.id}`),
     ...packages.map(item => `/packages/${item.id}`),

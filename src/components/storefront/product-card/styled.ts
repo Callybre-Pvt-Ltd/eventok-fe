@@ -27,30 +27,10 @@ export const Media = styled(Link)`
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--color-bg-alt);
-`;
 
-export const Image = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 35%;
-  transition: transform 0.35s ease;
-
-  ${Card}:hover & {
+  ${Card}:hover & > img {
     transform: scale(1.04);
   }
-`;
-
-export const EmptyMedia = styled.div`
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  font-family: ${fontFamily.body};
-  font-size: ${fontSizes.sm};
-  font-weight: 500;
 `;
 
 export const WishButton = styled.button<{ $active: boolean }>`

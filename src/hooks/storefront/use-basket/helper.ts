@@ -21,6 +21,8 @@ interface BasketContextValue {
   cart: CartLine[];
   wishlist: string[];
   cartCount: number;
+  /** The newest addition since the page was opened, for confirming it on screen. */
+  lastAdded: { serviceSlug: string; at: number } | null;
   addToCart: (
     serviceSlug: string,
     eventDateOrOpts?: string | AddToCartOptions,
@@ -43,6 +45,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     readStorage<string[]>(WISHLIST_STORAGE_KEY, []),
   );
 
+  const [lastAdded, setLastAdded] =
+    useState<BasketContextValue['lastAdded']>(null);
+
   useEffect(() => {
     writeStorage(CART_STORAGE_KEY, cart);
   }, [cart]);
@@ -58,6 +63,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           ? { eventDate: eventDateOrOpts }
           : eventDateOrOpts ?? {};
 
+      setLastAdded({ serviceSlug, at: Date.now() });
       setCart(prev => {
         const existing = prev.find(line => line.serviceSlug === serviceSlug);
         if (!existing) {
@@ -129,6 +135,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       cart,
       wishlist,
       cartCount: cart.length,
+      lastAdded,
       addToCart,
       removeFromCart,
       setEventDate,
@@ -140,6 +147,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     [
       cart,
       wishlist,
+      lastAdded,
       addToCart,
       removeFromCart,
       setEventDate,

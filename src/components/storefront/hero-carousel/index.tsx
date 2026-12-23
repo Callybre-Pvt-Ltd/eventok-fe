@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { photography } from '@/design-system/tokens/photography';
 import { useTheme } from '@/theme/useTheme';
+import { photoProps } from '@/utils/images';
 import { useHeroCarousel } from './helper';
 import {
   Accent,
@@ -74,12 +75,14 @@ export function HeroCarousel() {
 
             return (
               <Slide key={slide.id} $active={position === hero.index}>
-                <SlideImage
-                  src={heroImage}
-                  alt={`${slide.titleLead} ${slide.titleAccent} ${slide.titleTrail}`}
-                  loading={position === 0 ? 'eager' : 'lazy'}
-                  $position={slide.objectPosition}
-                />
+                {hero.hasPhoto(position) && (
+                  <SlideImage
+                    {...photoProps(heroImage, 'main')}
+                    alt={`${slide.titleLead} ${slide.titleAccent} ${slide.titleTrail}`}
+                    fetchPriority={position === 0 ? 'high' : 'low'}
+                    $position={slide.objectPosition}
+                  />
+                )}
                 <Scrim />
                 <Content>
                   <Eyebrow>{slide.eyebrow}</Eyebrow>
@@ -163,7 +166,11 @@ export function HeroCarousel() {
             <QuickGrid>
               {QUICK_EVENTS.map(item => (
                 <QuickTile key={item.labelKey} to={item.to}>
-                  <img src={item.img} alt="" loading="lazy" />
+                  <img
+                    {...photoProps(item.img, 'thumb')}
+                    alt=""
+                    loading="lazy"
+                  />
                   <span>{t(item.labelKey)}</span>
                 </QuickTile>
               ))}

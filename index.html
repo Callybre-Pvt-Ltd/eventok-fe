@@ -7,7 +7,8 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>EventOK: book decor, photography, catering and event packages</title>
+    <!--seo-->
+    <title>EventOK: event organisers, decorators and caterers in India</title>
     <meta
       name="description"
       content="Book decorators, photographers, caterers and complete event packages for weddings, birthdays and corporate events. Compare prices and request a date online."
@@ -17,22 +18,81 @@
     <meta property="og:locale" content="en_IN" />
     <meta
       property="og:title"
-      content="EventOK: book decor, photography, catering and event packages"
+      content="EventOK: event organisers, decorators and caterers in India"
     />
     <meta
       property="og:description"
       content="Book decorators, photographers, caterers and complete event packages for weddings, birthdays and corporate events."
     />
-    <meta property="og:image" content="__SITE_URL__/og-image.webp" />
+    <meta property="og:image" content="/og-image.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--/seo-->
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/plus-jakarta-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <style>
+      .first-view {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 clamp(1rem, 2.5vw, 2rem) 3rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1.6;
+        color: #1c1917;
+      }
+      .first-view header {
+        padding: 1.25rem 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+      .first-view a {
+        color: #c2410c;
+        text-decoration: none;
+      }
+      .first-view h1 {
+        margin: 1rem 0 0.5rem;
+        font-size: clamp(1.5rem, 4vw, 2.25rem);
+        line-height: 1.25;
+      }
+      .first-view h2 {
+        margin: 2rem 0 0.5rem;
+        font-size: 1.25rem;
+      }
+      .first-view h3 {
+        margin: 1rem 0 0.25rem;
+        font-size: 1rem;
+      }
+      .first-view p,
+      .first-view li {
+        max-width: 46rem;
+      }
+      .first-view img {
+        display: block;
+        width: 100%;
+        max-width: 46rem;
+        max-height: 26rem;
+        margin-top: 1rem;
+        border-radius: 1rem;
+        object-fit: cover;
+      }
+      .first-view ul,
+      .first-view ol {
+        margin: 0.5rem 0;
+        padding-left: 1.25rem;
+      }
+      .first-view footer {
+        margin-top: 2.5rem;
+      }
+      .first-view footer a {
+        display: inline-block;
+        margin: 0 1rem 0.5rem 0;
+      }
+    </style>
     <script>
       (function () {
         try {

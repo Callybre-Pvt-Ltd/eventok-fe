@@ -1,25 +1,38 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
-import { PortalLayout } from '@/components/global/portal-layout';
 import { StoreOutlet } from '@/components/storefront/store-outlet';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteErrorBoundary } from '@/routes/RouteErrorBoundary';
 import { RouteSeo } from '@/routes/RouteSeo';
 import { ScrollToTop } from '@/routes/ScrollToTop';
 import { LoadingState } from '@/components/global/loading-state';
-import HomePage from '@/pages/home';
-import ShopPage from '@/pages/shop';
-import ProductPage from '@/pages/product';
-import AuthContinuePage from '@/pages/auth-continue';
-import SsoCallbackPage from '@/pages/sso-callback';
+import {
+  loadCartPage,
+  loadHomePage,
+  loadOneClickBookingPage,
+  loadPackageDetailPage,
+  loadPackagesPage,
+  loadProductPage,
+  loadShopPage,
+} from '@/routes/entry-pages';
 
-const PackagesPage = lazy(() => import('@/pages/packages'));
-const OneClickBookingPage = lazy(() => import('@/pages/one-click-booking'));
-const PackageDetailPage = lazy(() => import('@/pages/package-detail'));
-const CartPage = lazy(() => import('@/pages/cart'));
+const PortalLayout = lazy(async () => ({
+  default: (await import('@/components/global/portal-layout')).PortalLayout,
+}));
+
+const HomePage = lazy(loadHomePage);
+const ShopPage = lazy(loadShopPage);
+const ProductPage = lazy(loadProductPage);
+const PackagesPage = lazy(loadPackagesPage);
+const OneClickBookingPage = lazy(loadOneClickBookingPage);
+const PackageDetailPage = lazy(loadPackageDetailPage);
+const CartPage = lazy(loadCartPage);
+const AuthContinuePage = lazy(() => import('@/pages/auth-continue'));
+const SsoCallbackPage = lazy(() => import('@/pages/sso-callback'));
 const CheckoutPage = lazy(() => import('@/pages/checkout'));
 const WishlistPage = lazy(() => import('@/pages/wishlist'));
+const EventOrganisersPage = lazy(() => import('@/pages/event-organisers'));
 const AboutPage = lazy(() => import('@/pages/about'));
 const ContactPage = lazy(() => import('@/pages/contact'));
 const NotFoundPage = lazy(() => import('@/pages/not-found'));
@@ -63,7 +76,6 @@ export function AppRouter() {
     <BrowserRouter>
       <ScrollToTop />
       <RouteSeo />
-      {/* Storefront entry pages load eagerly; everything else is split per route. */}
       <RouteErrorBoundary>
         <Suspense fallback={<LoadingState />}>
           <Routes>
@@ -91,6 +103,10 @@ export function AppRouter() {
             <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
             <Route path={ROUTES.WISHLIST} element={<WishlistPage />} />
             <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+            <Route
+              path={ROUTES.EVENT_ORGANISERS}
+              element={<EventOrganisersPage />}
+            />
             <Route path={ROUTES.CONTACT} element={<ContactPage />} />
             <Route path={ROUTES.BECOME_VENDOR} element={<BecomeVendorPage />} />
 

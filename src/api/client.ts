@@ -44,6 +44,8 @@ interface PaginatedEnvelope<T> {
   page: number;
   page_size: number;
   pages: number;
+  /** Set by a search when these only come near what was asked for. */
+  is_closest_match?: boolean;
 }
 
 interface ErrorEnvelope {
@@ -70,11 +72,9 @@ export const setAuthTokenProvider = (provider: TokenProvider) => {
   tokenProvider = provider;
 };
 
-const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
-  const base = ENV.apiBaseUrl.replace(/\/$/, '');
-  const url = `${base}${path.startsWith('/') ? path : `/${path}`}`;
-  if (!query) return url;
-  const parts = Object.entries(query)
+const pathWithQuery = (path: string, query?: Record<string, QueryValue>) => {
+  const rooted = path.startsWith('/') ? path : `/${path}`;
+  const parts = Object.entries(query ?? {})
     .filter(
       ([, value]) => value !== undefined && value !== null && value !== '',
     )
@@ -82,7 +82,31 @@ const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
       ([key, value]) =>
         `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
     );
-  return parts.length ? `${url}?${parts.join('&')}` : url;
+  return parts.length ? `${rooted}?${parts.join('&')}` : rooted;
+};
+
+const buildUrl = (path: string, query?: Record<string, QueryValue>) =>
+  `${ENV.apiBaseUrl.replace(/\/$/, '')}${pathWithQuery(path, query)}`;
+
+/**
+ * API answers the server already put in the page, by path. Each is used once: the first request
+ * for it returns immediately, and later ones ask the API as usual.
+ */
+const embedded: Record<string, unknown> = (() => {
+  try {
+    const source = document.getElementById('page-data')?.textContent;
+    return source ? (JSON.parse(source) as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+})();
+
+const takeEmbedded = (path: string, options: RequestOptions): unknown => {
+  if (options.auth !== false || (options.method ?? 'GET') !== 'GET') return;
+  const key = pathWithQuery(path, options.query);
+  const answer = embedded[key];
+  delete embedded[key];
+  return answer;
 };
 
 const parseBody = async (response: Response): Promise<unknown> => {
@@ -196,6 +220,9 @@ export const apiRequest = async <T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> => {
+  const answer = takeEmbedded(path, options);
+  if (answer !== undefined) return answer as T;
+
   let response: Response;
   try {
     response = await execute(path, options);
@@ -226,6 +253,9 @@ export const apiRequestPaginated = async <T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<PaginatedEnvelope<T>> => {
+  const answer = takeEmbedded(path, options);
+  if (answer !== undefined) return answer as PaginatedEnvelope<T>;
+
   let response: Response;
   try {
     response = await execute(path, options);

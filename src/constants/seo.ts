@@ -1,7 +1,5 @@
 import { ROUTES } from '@/constants/routes';
 
-export const SITE_NAME = 'EventOK';
-export const SEO_DESCRIPTION_LENGTH = 160;
 export const SEO_DEFAULT_IMAGE = '/og-image.webp';
 
 interface RouteSeo {
@@ -16,6 +14,11 @@ export const PUBLIC_ROUTE_SEO: RouteSeo[] = [
     path: ROUTES.HOME,
     titleKey: 'seo.homeTitle',
     descriptionKey: 'seo.homeDescription',
+  },
+  {
+    path: ROUTES.EVENT_ORGANISERS,
+    titleKey: 'seo.organisersTitle',
+    descriptionKey: 'seo.organisersDescription',
   },
   {
     path: ROUTES.SHOP,

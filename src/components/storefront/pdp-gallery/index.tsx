@@ -1,16 +1,16 @@
-import { BadgeCheck, Camera, Sparkles, Star } from 'lucide-react';
+import { BadgeCheck, Camera, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CatalogService } from '@/types/catalog';
+import { photoProps } from '@/utils/images';
+import { getCategoryPhoto } from '@/utils/storefront/category-photos';
 import { usePdpGallery } from './helper';
 import {
   Badge,
   BadgeRow,
-  Chip,
-  Chips,
-  EmptyFrame,
   Frame,
   Image,
   RatingBadge,
+  SampleNote,
   Thumb,
   ThumbImage,
   Thumbs,
@@ -24,11 +24,25 @@ export function PdpGallery({ service }: { service: CatalogService }) {
 
   return (
     <div>
-      <Frame>
+      <Frame $compact={!hasImages}>
         {hasImages ? (
-          <Image src={service.images[gallery.index]} alt={service.title} />
+          <Image
+            key={gallery.index}
+            {...photoProps(service.images[gallery.index], 'main')}
+            alt={service.title}
+            fetchPriority="high"
+          />
         ) : (
-          <EmptyFrame>{t('storefront.noPhoto')}</EmptyFrame>
+          <>
+            <Image
+              {...photoProps(getCategoryPhoto(service.categorySlug), 'main')}
+              alt=""
+              fetchPriority="high"
+            />
+            <SampleNote>
+              {t('storefront.pdpSamplePhoto', { category: service.tags[0] })}
+            </SampleNote>
+          </>
         )}
         <BadgeRow>
           <VerifiedBadge>
@@ -65,20 +79,15 @@ export function PdpGallery({ service }: { service: CatalogService }) {
               $active={position === gallery.index}
               onClick={() => gallery.setIndex(position)}
             >
-              <ThumbImage src={image} alt="" loading="lazy" />
+              <ThumbImage
+                {...photoProps(image, 'thumb')}
+                alt=""
+                loading="lazy"
+              />
             </Thumb>
           ))}
         </Thumbs>
       )}
-
-      <Chips>
-        {service.attributes.map(attribute => (
-          <Chip key={attribute}>
-            <Sparkles size={12} />
-            {attribute}
-          </Chip>
-        ))}
-      </Chips>
     </div>
   );
 }
