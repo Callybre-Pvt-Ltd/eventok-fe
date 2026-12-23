@@ -35,32 +35,6 @@ export const PhotoTile = styled.div`
   }
 `;
 
-export const PhotoMetaPanel = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.6rem 0.65rem;
-  border-top: 1px solid ${brandColors.gray100};
-
-  [data-theme='dark'] & {
-    border-top-color: var(--color-border);
-  }
-`;
-
-export const PhotoMetaRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: ${fontSizes.xs};
-  font-weight: ${fontWeight.body};
-  color: ${brandColors.chocolate};
-
-  [data-theme='dark'] & {
-    color: var(--color-text);
-  }
-`;
-
 export const PhotoTag = styled.span<{ $cover?: boolean }>`
   position: absolute;
   top: 0.4rem;
@@ -161,16 +135,4 @@ export const UploadHint = styled.span`
   font-size: ${fontSizes.xs};
   font-weight: ${fontWeight.regular};
   color: ${brandColors.gray400};
-`;
-
-export const PhotoSettingLabel = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-`;
-
-export const ElementsSelect = styled.div`
-  .ant-select {
-    width: 100%;
-  }
 `;

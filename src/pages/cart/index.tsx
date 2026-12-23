@@ -77,13 +77,6 @@ export default function CartPage() {
                           {formatPrice(addon.unitPrice * addon.quantity)}
                         </LineExtra>
                       ))}
-                      {line.customization && (
-                        <LineExtra>
-                          {t('storefront.cartColours', {
-                            name: line.customization.combinationName,
-                          })}
-                        </LineExtra>
-                      )}
                       <LinePrice>{formatPrice(line.total)}</LinePrice>
                     </LineBody>
                     <RemoveButton

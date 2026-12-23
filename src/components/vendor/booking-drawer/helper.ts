@@ -9,20 +9,7 @@ import {
   vendorStatusLabelKey,
 } from '@/utils/vendor-bookings';
 
-interface CustomizationSelection {
-  objectName: string;
-  colors?: string[];
-  colorNames?: string[];
-}
-
-interface BookingCustomization {
-  combinationName?: string;
-  previewUrl?: string;
-  selections?: CustomizationSelection[];
-}
-
 export function describeBookingDetails(booking: Booking) {
-  const customization = (booking.customizations ?? {}) as BookingCustomization;
   const paid = paidAmount(booking);
   const total = Number(booking.totalAmount) || 0;
   const refunded = (booking.paymentStatus ?? '').toUpperCase() === 'REFUNDED';
@@ -45,11 +32,5 @@ export function describeBookingDetails(booking: Booking) {
       : paid > 0
       ? 'vendor.refundInProgress'
       : null,
-    customization: {
-      ...customization,
-      selections: Array.isArray(customization.selections)
-        ? customization.selections
-        : [],
-    },
   };
 }

@@ -34,6 +34,7 @@ import {
   VendorName,
   VendorPhone,
 } from './styled';
+import { formatEventTime } from '@/utils/event-time';
 
 interface ConsolidatedCardProps {
   group: ConsolidatedBooking;
@@ -76,7 +77,7 @@ export function ConsolidatedCard({
         {dayjs(group.created_at).format('DD MMM YYYY')} ·{' '}
         {t('customer.eventDate')}:{' '}
         <strong>{dayjs(group.event_date).format('DD MMM YYYY')}</strong>
-        {group.event_time ? ` · ${group.event_time}` : ''}
+        {group.event_time ? ` · ${formatEventTime(group.event_time)}` : ''}
         {group.guest_count
           ? ` · ${t('customer.guestsValue', { guests: group.guest_count })}`
           : ''}

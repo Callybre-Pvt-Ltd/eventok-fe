@@ -38,6 +38,7 @@ export const Layout = styled.div`
 
 export const Form = styled.form`
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 `;
@@ -45,6 +46,7 @@ export const Form = styled.form`
 export const FormCard = styled.section`
   ${cardSurface}
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.125rem;
   min-width: 0;
   padding: 1.25rem;

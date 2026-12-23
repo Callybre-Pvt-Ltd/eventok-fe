@@ -157,6 +157,10 @@ export const LauncherCard = styled.button`
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 
+  > svg {
+    flex-shrink: 0;
+  }
+
   &:hover {
     background: var(--color-surface);
     border-color: var(--color-primary);
@@ -165,6 +169,7 @@ export const LauncherCard = styled.button`
 
 export const LauncherLeft = styled.div`
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.85rem;
 `;

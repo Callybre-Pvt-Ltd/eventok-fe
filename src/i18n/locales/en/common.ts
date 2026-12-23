@@ -2,6 +2,7 @@ export const common = {
   appName: 'EventOK',
   loading: 'Loading...',
   error: 'Something went wrong',
+  pageCrashed: 'This page ran into a problem. Please try again.',
   retry: 'Try Again',
   save: 'Save',
   cancel: 'Cancel',

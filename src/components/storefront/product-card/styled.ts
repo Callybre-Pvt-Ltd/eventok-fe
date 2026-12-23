@@ -5,6 +5,7 @@ import {
   cardSurface,
   fontFamily,
   fontSizes,
+  media,
   primaryButton,
   radii,
   smallButton,
@@ -90,6 +91,10 @@ export const Body = styled.div`
   padding: 0.875rem;
   flex: 1 1 auto;
   min-width: 0;
+
+  ${media.belowSm} {
+    padding: 0.625rem;
+  }
 `;
 
 export const TitleRow = styled.div`
@@ -107,6 +112,11 @@ export const TitleLink = styled(Link)`
   font-size: ${fontSizes.md};
   font-weight: 700;
   line-height: 1.35;
+
+  ${media.belowSm} {
+    font-size: ${fontSizes.sm};
+  }
+
   color: var(--color-text);
   text-decoration: none;
   display: -webkit-box;
@@ -167,4 +177,9 @@ export const OnwardsLabel = styled.span`
 export const BookButton = styled.button`
   ${primaryButton}
   ${smallButton}
+
+  ${media.belowSm} {
+    width: 100%;
+    min-height: 40px;
+  }
 `;

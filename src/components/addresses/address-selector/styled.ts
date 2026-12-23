@@ -7,6 +7,7 @@ export const SelectorWrap = styled.div<{ $palette: ThemePalette }>`
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+  min-width: 0;
   padding: 1rem 1.125rem;
   border-radius: ${radii.lg};
   background: ${({ $palette }) => $palette.background};
@@ -57,7 +58,19 @@ export const CardsGrid = styled.div<{ $compact?: boolean }>`
   gap: 0.875rem;
 
   ${media.belowSm} {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.25rem;
+
+    > * {
+      flex: 0 0 86%;
+      scroll-snap-align: start;
+    }
+
+    > :only-child {
+      flex-basis: 100%;
+    }
   }
 `;
 

@@ -43,13 +43,6 @@ export function OrderSummary({
                 <Extra>{formatPrice(addon.unitPrice * addon.quantity)}</Extra>
               </Line>
             ))}
-            {line.customization && (
-              <Extra>
-                {t('storefront.cartColours', {
-                  name: line.customization.combinationName,
-                })}
-              </Extra>
-            )}
           </LineGroup>
         ))}
       </Lines>

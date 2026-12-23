@@ -25,7 +25,6 @@ const SHOWN_SERVICES = 4;
 export function usePackagesShowcase() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
-  const [provider, setProvider] = useState('all');
   const [budgetId, setBudgetId] = useState('all');
   const [sort, setSort] = useState<PackageSort>('recommended');
 
@@ -40,28 +39,18 @@ export function usePackagesShowcase() {
 
   const allPackages = useMemo(() => data ?? [], [data]);
 
-  const providers = useMemo(() => {
-    const names = new Set(
-      allPackages.map(pkg => pkg.vendorName.trim()).filter(Boolean),
-    );
-    return Array.from(names).sort((a, b) => a.localeCompare(b));
-  }, [allPackages]);
-
   const filteredPackages = useMemo(() => {
     const term = query.trim().toLowerCase();
     const maxBudget =
       BUDGET_LIMITS.find(limit => limit.id === budgetId)?.max ?? Infinity;
 
     const list = allPackages.filter(pkg => {
-      if (provider !== 'all' && pkg.vendorName.trim() !== provider) {
-        return false;
-      }
       if (pkg.startingPrice > maxBudget) return false;
       if (!term) return true;
       return (
         pkg.name.toLowerCase().includes(term) ||
         pkg.description.toLowerCase().includes(term) ||
-        pkg.vendorName.toLowerCase().includes(term)
+        pkg.serviceTitles.some(title => title.toLowerCase().includes(term))
       );
     });
 
@@ -75,11 +64,10 @@ export function usePackagesShowcase() {
       return [...list].sort((a, b) => b.savings - a.savings);
     }
     return list;
-  }, [allPackages, budgetId, provider, query, sort]);
+  }, [allPackages, budgetId, query, sort]);
 
   const reset = () => {
     setQuery('');
-    setProvider('all');
     setBudgetId('all');
     setSort('recommended');
   };
@@ -96,12 +84,6 @@ export function usePackagesShowcase() {
     })),
     query,
     setQuery,
-    provider,
-    setProvider,
-    providerOptions: [
-      { value: 'all', label: t('storefront.packagesAnyVendor') },
-      ...providers.map(name => ({ value: name, label: name })),
-    ],
     budgetId,
     setBudgetId,
     budgetOptions: BUDGET_LIMITS.map(limit => ({

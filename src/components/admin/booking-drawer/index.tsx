@@ -17,6 +17,7 @@ import {
   ItemTitle,
   PaymentLink,
 } from './styled';
+import { formatEventTime } from '@/utils/event-time';
 
 interface BookingDrawerProps {
   booking: Booking | null;
@@ -115,7 +116,7 @@ export function BookingDrawer({
             <SectionLabel>{t('admin.bookingEvent')}</SectionLabel>
             <DetailGrid>
               {row(t('admin.bookingDate'), formatDate(booking.eventDate))}
-              {row(t('admin.bookingTime'), booking.eventTime)}
+              {row(t('admin.bookingTime'), formatEventTime(booking.eventTime))}
               {row(t('admin.bookingEventType'), booking.eventType)}
               {row(t('admin.bookingGuests'), booking.guestCount)}
               {row(t('admin.location'), booking.eventLocation)}

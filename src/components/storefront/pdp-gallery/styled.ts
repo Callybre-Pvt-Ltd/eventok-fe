@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { brandColors, brandRgb } from '@/theme/brand';
-import { fontSizes, radii, secondaryButton, smallButton } from '@/theme';
+import { fontSizes, radii } from '@/theme';
 
 export const Frame = styled.div`
   position: relative;
@@ -77,44 +77,6 @@ export const RatingBadge = styled(Badge)`
   right: 0.875rem;
   bottom: 0.875rem;
   color: ${brandColors.chocolate};
-`;
-
-export const CustomizeButton = styled.button`
-  ${secondaryButton}
-  ${smallButton}
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-`;
-
-export const ActivePreviewBar = styled.div`
-  margin-top: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: ${radii.md};
-  border: 1px solid ${brandColors.pink100};
-  background: ${brandColors.pink50};
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: ${fontSizes.xs};
-
-  [data-theme='dark'] & {
-    background: rgba(234, 88, 12, 0.14);
-    border-color: rgba(234, 88, 12, 0.35);
-  }
-`;
-
-export const PreviewBarActions = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-`;
-
-export const MiniBtn = styled.button`
-  ${secondaryButton}
-  ${smallButton}
 `;
 
 export const Thumbs = styled.div`

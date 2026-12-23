@@ -3,7 +3,7 @@ import { fontFamily, fontSizes, media, palette, radii, spacing } from '@/theme';
 
 export const Page = styled.div`
   display: grid;
-  gap: ${spacing.md};
+  gap: ${spacing.sm};
   max-width: 820px;
   margin: 0 auto;
   padding: ${spacing.lg} ${spacing.md} ${spacing.xxl};
@@ -65,4 +65,12 @@ export const GuestActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${spacing.sm};
+
+  ${media.belowSm} {
+    display: grid;
+
+    .ant-btn {
+      width: 100%;
+    }
+  }
 `;

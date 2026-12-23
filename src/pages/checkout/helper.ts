@@ -247,17 +247,6 @@ export function useCheckoutPage() {
                 quantity: a.quantity,
               }))
             : undefined,
-          customizations: line.customization
-            ? {
-                image_id: line.customization.imageId,
-                combination_name: line.customization.combinationName,
-                selections: line.customization.selections,
-                preview_url: line.customization.previewUrl.startsWith('http')
-                  ? line.customization.previewUrl
-                  : undefined,
-                disclaimer_acknowledged: true,
-              }
-            : undefined,
         })),
       });
 

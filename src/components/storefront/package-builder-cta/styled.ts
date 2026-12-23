@@ -9,6 +9,7 @@ export const Section = styled.section`
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
+  width: calc(100% - 1.5rem);
   max-width: 1360px;
   margin: 2rem auto;
   padding: 1.5rem;

@@ -29,7 +29,7 @@ export function useCartPage() {
   return {
     lines: lines.map(line => ({
       ...line,
-      image: line.customization?.previewUrl || line.service.images[0],
+      image: line.service.images[0],
       total: line.service.price + addonsSubtotal(line.addons),
     })),
     totals,

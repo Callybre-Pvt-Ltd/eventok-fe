@@ -82,11 +82,7 @@ export default function ProductPage() {
 
         <Layout>
           <div>
-            <PdpGallery
-              service={service}
-              customization={page.customization}
-              onChangeCustomization={page.setCustomization}
-            />
+            <PdpGallery service={service} />
 
             {service.description && (
               <Details>
@@ -139,7 +135,6 @@ export default function ProductPage() {
             service={service}
             booking={booking}
             addons={page.selectedAddons}
-            customization={page.customization}
           />
         </Layout>
 

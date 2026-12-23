@@ -139,6 +139,12 @@ export const Grid = styled.div<{ $updating?: boolean }>`
   display: grid;
   gap: 1.25rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+
+  ${media.belowSm} {
+    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   opacity: ${({ $updating }) => ($updating ? 0.6 : 1)};
   transition: opacity 0.15s ease;
 `;

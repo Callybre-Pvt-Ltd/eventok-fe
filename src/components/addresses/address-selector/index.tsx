@@ -51,7 +51,6 @@ export function AddressSelector({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     modalOpen,
     editing,
@@ -59,8 +58,6 @@ export function AddressSelector({
     openEdit,
     closeModal,
     handleSave,
-    handleSetDefault,
-    handleDelete,
   } = useAddressSelectorState({
     selectedAddressId,
     hasTypedAddress,
@@ -114,11 +111,8 @@ export function AddressSelector({
               address={address}
               selectable
               selected={address.id === selectedAddressId}
-              busy={mutatingId === address.id}
               onSelect={onSelectAddress}
               onEdit={openEdit}
-              onSetDefault={handleSetDefault}
-              onDelete={handleDelete}
             />
           ))}
         </CardsGrid>

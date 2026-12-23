@@ -23,6 +23,7 @@ import {
   VendorName,
   VendorPhone,
 } from './styled';
+import { formatEventTime } from '@/utils/event-time';
 
 interface BookingCardProps {
   booking: Booking;
@@ -57,7 +58,7 @@ export function BookingCard({ booking }: BookingCardProps) {
         {dayjs(booking.createdAt).format('DD MMM YYYY')} ·{' '}
         {t('customer.eventDate')}:{' '}
         <strong>{dayjs(booking.eventDate).format('DD MMM YYYY')}</strong>
-        {booking.eventTime ? ` · ${booking.eventTime}` : ''}
+        {booking.eventTime ? ` · ${formatEventTime(booking.eventTime)}` : ''}
       </ItemMeta>
 
       {view.addressLine && (

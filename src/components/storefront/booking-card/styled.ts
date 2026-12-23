@@ -49,22 +49,6 @@ export const Row = styled.div`
   color: var(--color-text-secondary);
 `;
 
-export const ColourName = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-`;
-
-export const Swatch = styled.i<{ $color: string }>`
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin-left: 4px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: ${({ $color }) => $color};
-`;
-
 export const PrimaryButton = styled.button`
   ${primaryButton}
   width: 100%;

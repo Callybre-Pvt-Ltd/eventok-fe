@@ -11,7 +11,6 @@ export const SERVICE_LIMITS = {
   itemName: 150,
   itemMeta: 60,
   imageMb: 25,
-  customizableElements: 8,
 } as const;
 
 export const PACKAGE_NAME_LIMIT = 150;

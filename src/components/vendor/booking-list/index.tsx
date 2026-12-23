@@ -21,6 +21,7 @@ import {
   StrongText,
   TagsGroup,
 } from './styled';
+import { formatEventTime } from '@/utils/event-time';
 
 interface VendorBookingListProps {
   bookings: Booking[];
@@ -110,7 +111,9 @@ export function VendorBookingList({
       render: (_, booking) => (
         <CellStack>
           <StrongText>{describeRow(booking).eventDate}</StrongText>
-          {booking.eventTime && <MetaRow>{booking.eventTime}</MetaRow>}
+          {booking.eventTime && (
+            <MetaRow>{formatEventTime(booking.eventTime)}</MetaRow>
+          )}
         </CellStack>
       ),
     },
@@ -197,7 +200,9 @@ export function VendorBookingList({
                 {row.address && <MetaRow>{row.address}</MetaRow>}
                 <MetaRow>
                   {t('vendor.eventDate')}: {row.eventDate}
-                  {booking.eventTime ? ` · ${booking.eventTime}` : ''}
+                  {booking.eventTime
+                    ? ` · ${formatEventTime(booking.eventTime)}`
+                    : ''}
                 </MetaRow>
                 <TagsGroup>
                   <StrongText>

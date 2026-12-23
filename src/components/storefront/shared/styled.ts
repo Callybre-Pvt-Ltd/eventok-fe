@@ -79,8 +79,12 @@ export const OutlinePill = styled(Link)`
 `;
 
 export const RailControls = styled.div`
-  display: flex;
+  display: none;
   gap: 0.5rem;
+
+  ${media.md} {
+    display: flex;
+  }
 `;
 
 export const RoundButton = styled.button`

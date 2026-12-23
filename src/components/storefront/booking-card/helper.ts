@@ -3,11 +3,7 @@ import { ENV } from '@/config/env';
 import { ROUTES } from '@/constants/routes';
 import { useBasket } from '@/hooks/storefront/use-basket';
 import { useBookingGate } from '@/hooks/storefront/use-booking-gate';
-import type {
-  CartAddonSelection,
-  CatalogService,
-  ImageCustomizationSelection,
-} from '@/types/catalog';
+import type { CartAddonSelection, CatalogService } from '@/types/catalog';
 import {
   addonsSubtotal,
   bookingAmount,
@@ -18,7 +14,6 @@ import {
 export function useServiceBooking(
   service: CatalogService | null,
   addons: CartAddonSelection[],
-  customization?: ImageCustomizationSelection,
 ) {
   const navigate = useNavigate();
   const goToCheckout = useBookingGate();
@@ -28,7 +23,7 @@ export function useServiceBooking(
   const total = (service?.price ?? 0) + addonsTotal;
 
   const saveSelection = () => {
-    if (service) addToCart(service.slug, { addons, customization });
+    if (service) addToCart(service.slug, { addons });
   };
 
   return {

@@ -112,7 +112,7 @@ export const planner = {
 
   yourServices: 'Your services',
   contactTitle: 'Who should the vendors call?',
-  contactNote: 'Shared with a vendor only after they accept.',
+  contactNote: 'Vendors use this to reach you about your event.',
   phoneHint: '10-digit mobile number',
   email: 'Email',
   venueTitle: 'Where exactly is the event?',

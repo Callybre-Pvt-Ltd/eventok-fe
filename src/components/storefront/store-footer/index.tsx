@@ -22,12 +22,7 @@ export function StoreFooter() {
     <FooterRoot>
       <Inner>
         <BrandBlock>
-          <BrandLogo
-            size={30}
-            fontSize={fontSizes.lg}
-            accentColor="#ea580c"
-            to={ROUTES.HOME}
-          />
+          <BrandLogo size={30} fontSize={fontSizes.lg} to={ROUTES.HOME} />
           <Tagline>{t('storefront.footerTagline')}</Tagline>
         </BrandBlock>
 
@@ -35,8 +30,11 @@ export function StoreFooter() {
           <Column key={column.titleKey}>
             <ColumnTitle>{t(column.titleKey)}</ColumnTitle>
             {column.links.map(link => (
-              <ColumnLink key={`${column.titleKey}-${link.label}`} to={link.to}>
-                {link.label}
+              <ColumnLink
+                key={`${column.titleKey}-${link.labelKey}`}
+                to={link.to}
+              >
+                {t(link.labelKey)}
               </ColumnLink>
             ))}
           </Column>

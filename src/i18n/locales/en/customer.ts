@@ -11,7 +11,7 @@ export const customer = {
   browseVendorsDesc: 'Wedding, birthday and party setups you can book today',
   newRequest: 'New Booking Request',
   bookingHistory: 'Booking History',
-  chatWithAdmin: 'Chat with Admin',
+  chatWithAdmin: 'Chat with EventOK',
   paymentHistory: 'Payment History',
   profileSettings: 'Profile Settings',
   submitRequest: 'Submit Booking Request',
@@ -118,7 +118,7 @@ export const customer = {
   addressDeleted: 'Address deleted.',
   addressDefaultUpdated: 'Default address updated.',
   addressSnapshotNote:
-    'Each booking keeps a frozen copy of your selected address so updating this list later never alters past bookings.',
+    'Changes here do not affect bookings you have already made.',
   selectVenueAddress: 'Use a saved address',
   selectThisAddress: 'Use this address',
   selectedAddressBadge: 'Selected',
@@ -137,6 +137,7 @@ export const customer = {
   bookingConfirmedBannerTitle: 'Order placed successfully!',
   bookingConfirmedBannerCopy:
     'Your booking request ({{ref}}) has been submitted to the assigned vendor(s). You can track confirmation and payment status below.',
+  accountNav: 'My account',
   dismissBanner: 'Dismiss',
   dashboardSubtitle: 'Track your bookings and plan your next celebration.',
   upcomingCount_one: '{{count}} upcoming',
@@ -156,9 +157,9 @@ export const customer = {
   changeDate: 'Change date',
   newEventDate: 'New event date',
   rescheduleBody:
-    'Your event is booked for {{date}}. We will tell the vendor about the new date.',
-  rescheduleConfirm: 'Save new date',
-  rescheduleSuccess: 'Event date changed.',
+    'Your event is on {{date}}. The vendor has to agree to a new date, so the booking waits for their answer.',
+  rescheduleConfirm: 'Ask for this date',
+  rescheduleSuccess: 'New date sent. The vendor will confirm it.',
   cancelBooking: 'Cancel booking',
   cancelTitle: 'Cancel this booking?',
   cancelBody: 'The vendor is told straight away. You cannot undo this.',

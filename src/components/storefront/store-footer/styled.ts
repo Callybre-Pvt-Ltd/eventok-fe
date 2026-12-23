@@ -7,7 +7,7 @@ export const FooterRoot = styled.footer`
   background: var(--footer-bg);
   color: var(--footer-text);
   border-top: 1px solid #e8e1d5;
-  padding: 3rem 1rem 0;
+  padding: 2rem 1rem 0;
 
   ${media.lg} {
     padding: 3.75rem clamp(1.25rem, 3vw, 2.5rem) 0;
@@ -18,15 +18,11 @@ export const Inner = styled.div`
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  gap: 2rem;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   & > * {
     min-width: 0;
-  }
-
-  ${media.sm} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   ${media.md} {
@@ -34,15 +30,20 @@ export const Inner = styled.div`
   }
 
   ${media.lg} {
-    grid-template-columns: minmax(0, 1.55fr) repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.55fr) repeat(4, minmax(0, 1fr));
     gap: 2rem;
   }
 `;
 
 export const BrandBlock = styled.div`
+  grid-column: 1 / -1;
   display: grid;
   gap: 0.9rem;
   align-content: start;
+
+  ${media.lg} {
+    grid-column: auto;
+  }
 `;
 
 export const Tagline = styled.p`

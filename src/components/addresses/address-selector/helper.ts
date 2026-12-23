@@ -25,12 +25,9 @@ export function useAddressSelectorState({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     createAddress,
     updateAddress,
-    setDefaultAddress,
-    deleteAddress,
   } = useAddresses();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -105,25 +102,6 @@ export function useAddressSelectorState({
     }
   };
 
-  const handleSetDefault = async (addressId: string) => {
-    try {
-      const updated = await setDefaultAddress(addressId);
-      message.success(t('customer.addressDefaultUpdated'));
-      onSelectAddress(updated);
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : t('common.error'));
-    }
-  };
-
-  const handleDelete = async (addressId: string) => {
-    try {
-      await deleteAddress(addressId);
-      message.success(t('customer.addressDeleted'));
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : t('common.error'));
-    }
-  };
-
   return {
     isSignedIn: Boolean(session?.user),
     addresses,
@@ -131,7 +109,6 @@ export function useAddressSelectorState({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     modalOpen,
     editing,
@@ -139,7 +116,5 @@ export function useAddressSelectorState({
     openEdit,
     closeModal,
     handleSave,
-    handleSetDefault,
-    handleDelete,
   };
 }

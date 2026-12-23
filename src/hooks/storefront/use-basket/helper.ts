@@ -9,17 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 import { CART_STORAGE_KEY, WISHLIST_STORAGE_KEY } from '@/constants/catalog';
-import type {
-  CartAddonSelection,
-  CartLine,
-  ImageCustomizationSelection,
-} from '@/types/catalog';
+import type { CartAddonSelection, CartLine } from '@/types/catalog';
 import { readStorage, writeStorage } from '@/utils/storefront/storage';
 
 interface AddToCartOptions {
   eventDate?: string;
   addons?: CartAddonSelection[];
-  customization?: ImageCustomizationSelection;
 }
 
 interface BasketContextValue {
@@ -33,10 +28,6 @@ interface BasketContextValue {
   removeFromCart: (serviceSlug: string) => void;
   setEventDate: (serviceSlug: string, eventDate: string) => void;
   setServiceAddons: (serviceSlug: string, addons: CartAddonSelection[]) => void;
-  setServiceCustomization: (
-    serviceSlug: string,
-    customization?: ImageCustomizationSelection,
-  ) => void;
   clearCart: () => void;
   toggleWishlist: (serviceSlug: string) => void;
   isWishlisted: (serviceSlug: string) => boolean;
@@ -76,7 +67,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
               serviceSlug,
               eventDate: opts.eventDate,
               addons: opts.addons?.length ? opts.addons : undefined,
-              customization: opts.customization,
             },
           ];
         }
@@ -91,7 +81,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
                       ? opts.addons
                       : undefined
                     : line.addons,
-                customization: opts.customization ?? line.customization,
               }
             : line,
         );
@@ -125,17 +114,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const setServiceCustomization = useCallback(
-    (serviceSlug: string, customization?: ImageCustomizationSelection) => {
-      setCart(prev =>
-        prev.map(line =>
-          line.serviceSlug === serviceSlug ? { ...line, customization } : line,
-        ),
-      );
-    },
-    [],
-  );
-
   const clearCart = useCallback(() => setCart([]), []);
 
   const toggleWishlist = useCallback((serviceSlug: string) => {
@@ -155,7 +133,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       removeFromCart,
       setEventDate,
       setServiceAddons,
-      setServiceCustomization,
       clearCart,
       toggleWishlist,
       isWishlisted: (serviceSlug: string) => wishlist.includes(serviceSlug),
@@ -167,7 +144,6 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       removeFromCart,
       setEventDate,
       setServiceAddons,
-      setServiceCustomization,
       clearCart,
       toggleWishlist,
     ],

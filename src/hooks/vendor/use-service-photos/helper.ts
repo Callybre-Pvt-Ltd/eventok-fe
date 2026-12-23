@@ -10,11 +10,6 @@ import {
 import { vendorService } from '@/services';
 import { isTooLarge, maxPickedMb } from '@/utils/compress-image';
 
-interface PhotoSettings {
-  is_color_customizable?: boolean;
-  customizable_elements?: string[];
-}
-
 export function useServicePhotos(serviceId: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -106,10 +101,6 @@ export function useServicePhotos(serviceId: string | null) {
       [ids[index], ids[target]] = [ids[target], ids[index]];
       void reorder(ids);
     },
-    updateSettings: (photoId: string, settings: PhotoSettings) =>
-      void run(async id => [
-        (await vendorService.updateServiceImage(id, photoId, settings)).error,
-      ]),
   };
 }
 

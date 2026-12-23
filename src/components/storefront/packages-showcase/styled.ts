@@ -95,12 +95,6 @@ export const Name = styled.h2`
   color: var(--color-text);
 `;
 
-export const VendorLine = styled.span`
-  margin-top: 0.15rem;
-  font-size: ${fontSizes.caption};
-  color: var(--color-text-secondary);
-`;
-
 export const Description = styled.p`
   margin: 0.75rem 0 0;
   font-size: ${fontSizes.sm};

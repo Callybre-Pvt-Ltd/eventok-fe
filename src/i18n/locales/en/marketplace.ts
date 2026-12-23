@@ -85,9 +85,9 @@ export const marketplace = {
   aboutPromisePrices: 'Prices are shown first',
   aboutPromisePricesText:
     'You see the price and what is included before you send a request.',
-  aboutPromisePrivate: 'Your number stays private',
+  aboutPromisePrivate: 'Your number is never public',
   aboutPromisePrivateText:
-    'A vendor gets your contact details only after accepting your booking.',
+    'Your contact details go only to the vendors you send a request to.',
   aboutCta: 'Ready to plan your event?',
 
   testimonialsHero: 'Stories that move us',
@@ -107,7 +107,7 @@ export const marketplace = {
   authBenefit3: 'Secure payments',
   authGoogle: 'Continue with Google',
   authApple: 'Continue with Apple',
-  authOr: 'or continue with email',
+  authOr: 'or',
   authPasswordStrength: 'Password strength',
   authWeak: 'Weak',
   authFair: 'Fair',

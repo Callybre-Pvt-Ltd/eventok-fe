@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AuthShell } from '@/components/auth/auth-shell';
@@ -12,11 +11,15 @@ import {
   AuthTitle,
   AuthSubtitle,
   AuthForm,
+  ErrorActions,
   Field,
   Label,
+  LabelRow,
+  LinkRow,
   Input,
   AuthFooter,
   ErrorMsg,
+  SocialGap,
   TextButton,
 } from './styled';
 
@@ -48,7 +51,11 @@ export default function LoginPage() {
         <AuthSubtitle $palette={palette}>
           {t('auth.deviceVerifySubtitle')}
         </AuthSubtitle>
-        {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
+        {error && (
+          <ErrorMsg role="alert" $palette={palette}>
+            {error}
+          </ErrorMsg>
+        )}
         <AuthForm
           onSubmit={e => {
             e.preventDefault();
@@ -56,8 +63,12 @@ export default function LoginPage() {
           }}
         >
           <Field $palette={palette}>
-            <Label $palette={palette}>{t('auth.verificationCode')}</Label>
+            <Label $palette={palette} htmlFor="login-code">
+              {t('auth.verificationCode')}
+            </Label>
             <Input
+              id="login-code"
+              autoFocus
               $palette={palette}
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -76,14 +87,7 @@ export default function LoginPage() {
           >
             {t('auth.verifyAndContinue')}
           </Button>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: '0.75rem',
-              flexWrap: 'wrap',
-            }}
-          >
+          <LinkRow>
             <TextButton type="button" $palette={palette} onClick={cancelCode}>
               {t('auth.backToLogin')}
             </TextButton>
@@ -94,7 +98,7 @@ export default function LoginPage() {
             >
               {t('auth.resendCode')}
             </TextButton>
-          </div>
+          </LinkRow>
         </AuthForm>
       </AuthShell>
     );
@@ -105,55 +109,27 @@ export default function LoginPage() {
       <AuthTitle $palette={palette}>{t('auth.loginTitle')}</AuthTitle>
       <AuthSubtitle $palette={palette}>{t('auth.loginSubtitle')}</AuthSubtitle>
       {hasStaleSessionError && (
-        <ErrorMsg $palette={palette}>
+        <ErrorMsg role="alert" $palette={palette}>
           <span>{sessionError ?? t('auth.portalUnavailable')}</span>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              marginLeft: '0.5rem',
-            }}
-          >
-            <button
-              type="button"
-              onClick={onRetrySession}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                color: 'inherit',
-                textDecoration: 'underline',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
+          <ErrorActions>
+            <button type="button" onClick={onRetrySession}>
               {t('common.retry')}
             </button>
-            <button
-              type="button"
-              onClick={onSignOut}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                color: 'inherit',
-                textDecoration: 'underline',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
+            <button type="button" onClick={onSignOut}>
               {t('auth.signOut')}
             </button>
-          </span>
+          </ErrorActions>
         </ErrorMsg>
       )}
       {error &&
         (!hasStaleSessionError ||
           error !== (sessionError ?? t('auth.portalUnavailable'))) && (
-          <ErrorMsg $palette={palette}>{error}</ErrorMsg>
+          <ErrorMsg role="alert" $palette={palette}>
+            {error}
+          </ErrorMsg>
         )}
       <AuthForm
+        noValidate
         onSubmit={e => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
@@ -164,21 +140,27 @@ export default function LoginPage() {
         }}
       >
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('auth.email')}</Label>
+          <Label $palette={palette} htmlFor="login-email">
+            {t('auth.email')}
+          </Label>
           <Input
-            as={motion.input}
-            whileFocus={{ scale: 1.01 }}
+            id="login-email"
             $palette={palette}
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t('auth.emailPlaceholder')}
             required
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('auth.password')}</Label>
-          <PasswordInput name="password" placeholder="••••••••" required />
+          <LabelRow>
+            <Label $palette={palette} htmlFor="login-password">
+              {t('auth.password')}
+            </Label>
+            <Link to={ROUTES.FORGOT_PASSWORD}>{t('auth.forgotPassword')}</Link>
+          </LabelRow>
+          <PasswordInput id="login-password" name="password" required />
         </Field>
         <Button
           type="submit"
@@ -190,11 +172,10 @@ export default function LoginPage() {
         >
           {t('auth.login')}
         </Button>
-        <AuthFooter $palette={palette}>
-          <Link to={ROUTES.FORGOT_PASSWORD}>{t('auth.forgotPassword')}</Link>
-        </AuthFooter>
       </AuthForm>
-      <SocialButtons dividerPosition="above" />
+      <SocialGap>
+        <SocialButtons dividerPosition="above" />
+      </SocialGap>
       <AuthFooter $palette={palette}>
         {t('auth.noAccount')}{' '}
         <Link to={withNextPath(ROUTES.REGISTER, nextPath)}>

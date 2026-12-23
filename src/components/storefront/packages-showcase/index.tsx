@@ -33,7 +33,6 @@ import {
   PriceLabel,
   SavingsTag,
   Toolbar,
-  VendorLine,
   ViewLabel,
 } from './styled';
 
@@ -64,15 +63,6 @@ export function PackagesShowcase() {
                 onChange={showcase.setQuery}
                 placeholder={t('storefront.packagesSearch')}
               />
-              {showcase.providerOptions.length > 2 && (
-                <FilterSelect
-                  label={t('storefront.packagesByVendor')}
-                  value={showcase.provider}
-                  onChange={showcase.setProvider}
-                  options={showcase.providerOptions}
-                  searchable
-                />
-              )}
               <FilterSelect
                 label={t('storefront.shopSortBy')}
                 prefix={t('storefront.shopSortPrefix')}
@@ -118,11 +108,6 @@ export function PackagesShowcase() {
                     </ImageWrap>
                     <Body>
                       <Name>{item.name}</Name>
-                      {item.vendorName && (
-                        <VendorLine>
-                          {t('storefront.byVendor', { name: item.vendorName })}
-                        </VendorLine>
-                      )}
                       {item.shownTitles.length > 0 ? (
                         <IncludesList>
                           {item.shownTitles.map(title => (

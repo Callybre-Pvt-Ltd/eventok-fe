@@ -6,7 +6,6 @@ import {
   Compass,
   MessageSquare,
   SlidersHorizontal,
-  Store,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -92,18 +91,6 @@ export function useCustomerDashboard() {
       title: t('customer.chatWithAdmin'),
       description: t('customer.chatDesc'),
       open: () => navigate(ROUTES.CUSTOMER_CHAT),
-    },
-    {
-      key: 'vendor',
-      icon: Store,
-      title: isVendor
-        ? t('customer.openVendorPortal')
-        : t('customer.becomeVendor'),
-      description: isVendor
-        ? t('customer.openVendorPortalDesc')
-        : t('customer.becomeVendorDesc'),
-      open: () =>
-        navigate(isVendor ? ROUTES.VENDOR_DASHBOARD : ROUTES.BECOME_VENDOR),
     },
   ];
 

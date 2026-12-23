@@ -1,21 +1,18 @@
 export const vendor = {
   becomeVendorFullNameRequired: 'Please enter your name',
-  becomeVendorPhone: 'Phone Number',
-  becomeVendorPhoneRequired: 'Please enter your phone number',
-  becomeVendorPhoneInvalid:
-    'Please enter a valid 10-digit phone number (e.g. 9876543210 or +919876543210)',
+  becomeVendorPhone: 'Mobile number',
+  becomeVendorPhoneRequired: 'Please enter your mobile number',
+  becomeVendorPhoneInvalid: 'Enter a 10-digit mobile number, e.g. 9876543210',
   becomeVendorPhonePlaceholder: 'e.g. 9876543210',
-  becomeVendorBusinessName: 'Name of Shop or Service',
-  becomeVendorBusinessNameRequired: 'Please enter your shop or service name',
-  becomeVendorBusinessNameMin:
-    'Shop or service name must be at least 3 characters',
+  becomeVendorBusinessName: 'Business name',
+  becomeVendorBusinessNameRequired: 'Please enter your business name',
+  becomeVendorBusinessNameMin: 'Business name must be at least 3 characters',
   becomeVendorBusinessNamePlaceholder: 'e.g. Royal Caterers & Decorators',
   becomeVendorOwnerNamePlaceholder: 'Name on Aadhaar / PAN',
   becomeVendorCityMax: 'City cannot exceed 100 characters',
   becomeVendorState: 'State',
   becomeVendorAddress: 'Address',
-  becomeVendorAddressPlaceholder:
-    'Shop or office number, street, area and PIN code',
+  becomeVendorAddressPlaceholder: 'Shop number, street, area, PIN',
   becomeVendorAbout: 'About your business',
   becomeVendorExperience: 'Years of experience',
   becomeVendorAadhaar: 'Aadhaar number',
@@ -133,7 +130,6 @@ export const vendor = {
   paymentFailed: 'Payment failed',
   guestCountLabel: 'Guest count',
   addonsLabel: 'Selected add-ons',
-  customizationsLabel: 'Customizations',
   customerNotes: 'Customer notes',
   loadBookingsError: 'Unable to load vendor bookings right now.',
   noCustomerPhone: 'No phone number provided',
@@ -271,8 +267,6 @@ export const vendor = {
   yourReason: 'Your reason',
   refundDone: '{{amount}} was refunded to the customer.',
   refundInProgress: '{{amount}} is being refunded to the customer.',
-  customPalette: 'Colours',
-  customPreviewAlt: 'Colour preview chosen by the customer',
 
   /** Service wizard. */
   wizard_newTitle: 'Add a service',
@@ -407,8 +401,6 @@ export const vendor = {
   wizard_moveLeft: 'Move left',
   wizard_moveRight: 'Move right',
   wizard_removePhoto: 'Remove photo',
-  wizard_colourPreview: 'Colour preview',
-  wizard_colourElements: 'What can change colour?',
 
   wizard_policiesTitle: 'Policies',
   wizard_policiesLead: 'Tell customers what you need and how cancelling works.',

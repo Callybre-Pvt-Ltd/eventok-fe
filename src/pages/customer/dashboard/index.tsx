@@ -61,7 +61,7 @@ export default function CustomerDashboardPage() {
             dashboard.isVendor ? ROUTES.VENDOR_DASHBOARD : ROUTES.BECOME_VENDOR
           }
         >
-          <Button type="primary" size="large" icon={<Store size={16} />}>
+          <Button icon={<Store size={16} />}>
             {dashboard.isVendor
               ? t('customer.openVendorPortal')
               : t('customer.becomeVendor')}

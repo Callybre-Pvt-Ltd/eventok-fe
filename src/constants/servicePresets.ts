@@ -68,16 +68,6 @@ export const ITEM_CATEGORY_OPTIONS = [
   'Service',
 ] as const;
 
-export const CUSTOMIZABLE_ELEMENT_PRESETS = [
-  'Balloons',
-  'Drapes & Fabric',
-  'Backdrop Panel',
-  'Floral Accents',
-  'Ribbons & Bows',
-  'Lighting & Neon',
-  'Seating Covers',
-] as const;
-
 export const GOOD_TO_KNOW_PRESETS = [
   'Setup team arrives 3–4 hours before event start',
   'Decoration stays up for ~4 hours (extensions on request)',

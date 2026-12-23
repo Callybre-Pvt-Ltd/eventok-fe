@@ -17,6 +17,12 @@ export const AuthSubtitle = styled.p<{ $palette: ThemePalette }>`
   color: ${({ $palette }) => $palette.textMuted};
 `;
 
+export const RoleField = styled.div`
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: ${spacing.md};
+`;
+
 export const AuthForm = styled.form`
   display: flex;
   flex-direction: column;
@@ -55,7 +61,7 @@ export const Input = styled.input<{ $palette: ThemePalette }>`
 `;
 
 export const AuthFooter = styled.p<{ $palette: ThemePalette }>`
-  margin: ${spacing.lg} 0 0;
+  margin: ${spacing.md} 0 0;
   text-align: center;
   font-size: ${fontSizes.sm};
   color: ${({ $palette }) => $palette.textMuted};
@@ -74,6 +80,42 @@ export const ErrorMsg = styled.p<{ $palette: ThemePalette }>`
   padding: 0.75rem;
   background: ${({ $palette }) => $palette.error}12;
   border-radius: ${radii.md};
+`;
+
+export const ErrorActions = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${spacing.sm};
+  margin-left: ${spacing.sm};
+
+  button {
+    padding: 0.25rem 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+`;
+
+export const LabelRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: ${spacing.sm};
+
+  a {
+    font-size: ${fontSizes.sm};
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+`;
+
+export const SocialGap = styled.div`
+  margin-top: ${spacing.lg};
 `;
 
 export const RoleGroup = styled.div<{ $palette: ThemePalette }>`

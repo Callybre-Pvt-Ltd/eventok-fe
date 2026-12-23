@@ -37,7 +37,6 @@ import {
   ThumbFallback,
   Strike,
   Title,
-  VendorName,
 } from './styled';
 
 export default function PackageDetailPage() {
@@ -93,7 +92,6 @@ export default function PackageDetailPage() {
         <Layout>
           <div>
             <Hero>
-              {pkg.vendorName && <VendorName>{pkg.vendorName}</VendorName>}
               <Title>{pkg.name}</Title>
               {pkg.description && <Description>{pkg.description}</Description>}
             </Hero>

@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontSizes, media, radii } from '@/theme';
+import { brandColors, fontSizes, media, radii } from '@/theme';
 
 export const PageContainer = styled.div`
   width: 100%;
@@ -18,6 +18,7 @@ export const PageContainer = styled.div`
 `;
 
 export const AccountNavBar = styled.nav`
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -45,7 +46,8 @@ export const AccountTab = styled(Link)<{ $active?: boolean }>`
       $active ? 'var(--color-primary)' : 'var(--color-border)'};
   background: ${({ $active }) =>
     $active ? 'var(--color-primary)' : 'var(--color-surface)'};
-  color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-text)')};
+  color: ${({ $active }) =>
+    $active ? brandColors.white : 'var(--color-text)'};
   font-size: ${fontSizes.xs};
   font-weight: 700;
   text-decoration: none;
@@ -55,6 +57,7 @@ export const AccountTab = styled(Link)<{ $active?: boolean }>`
 
   &:hover {
     border-color: var(--color-primary);
-    color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-primary)')};
+    color: ${({ $active }) =>
+      $active ? brandColors.white : 'var(--color-primary)'};
   }
 `;

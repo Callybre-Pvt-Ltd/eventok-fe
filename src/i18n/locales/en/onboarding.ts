@@ -22,7 +22,8 @@ export const onboarding = {
   cityRequired: 'Please enter your city',
   aboutPlaceholder: 'What you offer, and what you are known for',
   identityTitle: 'Who owns the business?',
-  identityIntro: 'Only the EventOK review team sees these details.',
+  identityIntro:
+    'Only our review team sees your Aadhaar and PAN. Customers can call your mobile number once a booking is confirmed.',
   ownerName: "Owner's full name",
   panPlaceholder: 'e.g. ABCPE1234F',
   gstin: 'GSTIN',

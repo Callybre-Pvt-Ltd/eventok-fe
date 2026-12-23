@@ -79,29 +79,6 @@ export const PricingRowDivider = styled(PricingRow)`
   font-weight: 700;
 `;
 
-export const SwatchGroup = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-`;
-
-export const SwatchDot = styled.span<{ $color: string }>`
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: ${({ $color }) => $color};
-  border: 1px solid var(--color-border);
-  display: inline-block;
-`;
-
-export const PreviewThumb = styled.img`
-  width: 100%;
-  max-height: 10.5rem;
-  object-fit: cover;
-  border-radius: ${radii.sm};
-  border: 1px solid var(--color-border);
-`;
-
 export const RefundNotice = styled.div`
   padding: 0.75rem 0.9rem;
   border-radius: ${radii.sm};

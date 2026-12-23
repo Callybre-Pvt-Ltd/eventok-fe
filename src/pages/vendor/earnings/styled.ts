@@ -5,7 +5,6 @@ export * from '@/components/ui/portal-primitives/styled';
 
 export const PayoutRow = styled.div`
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -13,6 +12,7 @@ export const PayoutRow = styled.div`
 
 export const PayoutSummary = styled.div`
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.75rem;
 `;

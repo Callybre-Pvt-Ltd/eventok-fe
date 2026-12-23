@@ -1,32 +1,21 @@
+import i18n from '@/i18n';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { usePageSeo } from '@/hooks/seo/use-page-seo';
 import { breadcrumbSchema, offerSchema } from '@/utils/seo';
-import {
-  decodeCustomizationShareParam,
-  STUDIO_DISCLAIMER,
-} from '@/components/storefront/image-color-customizer/helper';
 import { useServiceBooking } from '@/components/storefront/booking-card/helper';
 import { catalogService } from '@/services';
-import type {
-  CartAddonSelection,
-  ImageCustomizationSelection,
-  RecommendationItem,
-} from '@/types/catalog';
+import type { CartAddonSelection, RecommendationItem } from '@/types/catalog';
 
 export function useProductPage() {
   const { t } = useTranslation();
   const { slug = '' } = useParams<{ slug: string }>();
-  const [searchParams] = useSearchParams();
   const [selectedAddons, setSelectedAddons] = useState<CartAddonSelection[]>(
     [],
   );
-  const [customization, setCustomization] = useState<
-    ImageCustomizationSelection | undefined
-  >(undefined);
 
   const {
     data: service,
@@ -46,35 +35,9 @@ export function useProductPage() {
     enabled: Boolean(slug),
   });
 
-  // Restore shared colour preference if URL contains ?customColors=...
-  useEffect(() => {
-    if (!service) return;
-    const shared = decodeCustomizationShareParam(
-      searchParams.get('customColors'),
-    );
-    if (!shared) return;
-    const targetMedia =
-      service.imageMedia?.find(m => m.id === shared.imageId) ??
-      service.imageMedia?.[0];
-    if (!targetMedia) return;
-    setCustomization(
-      prev =>
-        prev ?? {
-          imageId: targetMedia.id,
-          originalUrl: targetMedia.imageUrl,
-          previewUrl: targetMedia.imageUrl,
-          combinationName: shared.combinationName,
-          selections: shared.selections,
-          aiPowered: false,
-          disclaimer: STUDIO_DISCLAIMER,
-        },
-    );
-  }, [searchParams, service]);
-
   // Reset per-product ephemeral add-on picks when switching product pages
   useEffect(() => {
     setSelectedAddons([]);
-    setCustomization(undefined);
   }, [slug]);
 
   const { data: recommendations } = useQuery<RecommendationItem[]>({
@@ -91,7 +54,7 @@ export function useProductPage() {
         categoryName: item.tags[0] ?? null,
         categorySlug: item.categorySlug,
         imageUrl: item.images[0] ?? null,
-        reason: 'Popular companion service for your celebration',
+        reason: i18n.t('storefront.goesWellReason'),
         matchType: 'complementary',
         compatibleWithSelection: true,
       }));
@@ -123,11 +86,7 @@ export function useProductPage() {
       : null,
   );
 
-  const booking = useServiceBooking(
-    service ?? null,
-    selectedAddons,
-    customization,
-  );
+  const booking = useServiceBooking(service ?? null, selectedAddons);
 
   return {
     service: service ?? null,
@@ -148,7 +107,5 @@ export function useProductPage() {
     isLoading,
     selectedAddons,
     setSelectedAddons,
-    customization,
-    setCustomization,
   };
 }

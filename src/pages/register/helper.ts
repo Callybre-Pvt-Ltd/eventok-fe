@@ -19,7 +19,6 @@ const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 interface FormDraft {
   email: string;
   password: string;
-  confirmPassword: string;
   phone: string;
 }
 
@@ -42,9 +41,6 @@ const validateDraft = (
   if (draft.password.length < PASSWORD_MIN_LENGTH) {
     return t('auth.passwordTooShort');
   }
-  if (draft.password !== draft.confirmPassword) {
-    return t('auth.passwordMismatch');
-  }
   return null;
 };
 
@@ -66,7 +62,6 @@ export function useRegisterPage() {
   const [draft, setDraft] = useState<FormDraft>({
     email: '',
     password: '',
-    confirmPassword: '',
     phone: '',
   });
   const [verificationCode, setVerificationCode] = useState('');

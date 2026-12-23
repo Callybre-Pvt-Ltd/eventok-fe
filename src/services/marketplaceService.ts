@@ -42,25 +42,7 @@ export interface ApiServiceImage {
   service_id: string;
   display_order: number;
   image_url: string;
-  is_color_customizable?: boolean;
-  customizable_elements?: string[];
   created_at: string;
-}
-
-export interface ApiColorSelection {
-  object_name: string;
-  colors: string[];
-  color_names: string[];
-}
-
-export interface ApiImageRecolorResponse {
-  preview_url: string | null;
-  image_base64: string | null;
-  ai_powered: boolean;
-  provider: string;
-  cached: boolean;
-  disclaimer: string;
-  selections: ApiColorSelection[];
 }
 
 export interface ApiRecommendationItem {
@@ -85,7 +67,6 @@ export interface ApiServiceAddon {
 
 export interface ApiPublicPackage {
   id: string;
-  vendor_id: string;
   name: string;
   description: string | null;
   price: string | number;
@@ -95,7 +76,6 @@ export interface ApiPublicPackage {
   savings: string | number;
   commission_amount: string | number;
   customer_price: string | number;
-  vendor_name: string | null;
   service_titles?: string[];
   image_url?: string | null;
   created_at: string;
@@ -216,39 +196,16 @@ async function fetchCategories(): Promise<ApiCategory[]> {
   return categoriesInflight;
 }
 
-/** Full image metadata records (including colour customization flags); returns [] on failure. */
-const fetchServiceImageMedia = (id: string): Promise<ApiServiceImage[]> =>
-  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, {
-    auth: false,
-  }).catch(() => []);
-
 /** Image URLs of one service; a failed lookup just means no photos. */
 const fetchServiceImages = (id: string): Promise<string[]> =>
-  fetchServiceImageMedia(id).then(imgs => imgs.map(i => i.image_url));
+  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, {
+    auth: false,
+  })
+    .then(images => images.map(image => image.image_url))
+    .catch(() => []);
 
 export const marketplaceService = {
   listServiceImages: fetchServiceImages,
-  listServiceImageMedia: fetchServiceImageMedia,
-
-  async recolorServiceImage(
-    serviceId: string,
-    imageId: string,
-    payload: {
-      selections: ApiColorSelection[];
-      combination_name?: string;
-    },
-  ): Promise<ServiceResponse<ApiImageRecolorResponse>> {
-    return wrap(() =>
-      apiRequest<ApiImageRecolorResponse>(
-        `/services/${serviceId}/images/${imageId}/recolor`,
-        {
-          method: 'POST',
-          auth: false,
-          body: payload,
-        },
-      ),
-    );
-  },
 
   async getServiceRecommendations(
     serviceId: string,
@@ -361,24 +318,18 @@ export const marketplaceService = {
 
   async getService(
     id: string,
-  ): Promise<
-    ServiceResponse<
-      DiscoveryVendor & { raw: ApiService; imageMedia: ApiServiceImage[] }
-    >
-  > {
+  ): Promise<ServiceResponse<DiscoveryVendor & { raw: ApiService }>> {
     return wrap(async () => {
       // Independent requests: fetch them together instead of one after another.
-      const [service, categories, imageMedia] = await Promise.all([
+      const [service, categories, images] = await Promise.all([
         apiRequest<ApiService>(`/services/${id}`, { auth: false }),
         fetchCategories(),
-        fetchServiceImageMedia(id),
+        fetchServiceImages(id),
       ]);
-      const images = imageMedia.map(img => img.image_url);
       const cat = categories.find(c => c.id === service.category_id);
       return {
         ...toDiscoveryCard(service, cat ?? null, images),
         raw: service,
-        imageMedia,
       };
     });
   },

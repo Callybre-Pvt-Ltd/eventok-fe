@@ -27,7 +27,7 @@ export const ExploreTextLink = styled(Link)`
 export const Rail = styled.div`
   display: flex;
   align-items: stretch;
-  gap: 1rem;
+  gap: 0.75rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding: 0.25rem 0.125rem 0.75rem;
@@ -45,7 +45,7 @@ export const Rail = styled.div`
 `;
 
 export const CardSlot = styled.div`
-  width: clamp(14.5rem, 74vw, 16.5rem);
+  width: clamp(10rem, 44vw, 16.5rem);
   display: flex;
 
   & > * {

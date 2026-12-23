@@ -1,15 +1,10 @@
-import { Palette, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type {
-  CartAddonSelection,
-  CatalogService,
-  ImageCustomizationSelection,
-} from '@/types/catalog';
+import type { CartAddonSelection, CatalogService } from '@/types/catalog';
 import { formatPrice } from '@/utils/storefront/pricing';
 import type { ServiceBooking } from './helper';
 import {
   Card,
-  ColourName,
   Label,
   Note,
   Price,
@@ -17,22 +12,15 @@ import {
   Row,
   Rows,
   SecondaryButton,
-  Swatch,
 } from './styled';
 
 interface BookingCardProps {
   service: CatalogService;
   booking: ServiceBooking;
   addons: CartAddonSelection[];
-  customization?: ImageCustomizationSelection;
 }
 
-export function BookingCard({
-  service,
-  booking,
-  addons,
-  customization,
-}: BookingCardProps) {
+export function BookingCard({ service, booking, addons }: BookingCardProps) {
   const { t } = useTranslation();
 
   return (
@@ -42,14 +30,12 @@ export function BookingCard({
         <Price>{booking.total}</Price>
       </div>
 
-      {(addons.length > 0 || customization) && (
+      {addons.length > 0 && (
         <Rows>
-          {addons.length > 0 && (
-            <Row>
-              <span>{t('storefront.pdpBasePrice')}</span>
-              <span>{formatPrice(service.price)}</span>
-            </Row>
-          )}
+          <Row>
+            <span>{t('storefront.pdpBasePrice')}</span>
+            <span>{formatPrice(service.price)}</span>
+          </Row>
           {addons.map(addon => (
             <Row key={addon.addonId}>
               <span>
@@ -58,19 +44,6 @@ export function BookingCard({
               <span>{formatPrice(addon.unitPrice * addon.quantity)}</span>
             </Row>
           ))}
-          {customization && (
-            <Row>
-              <ColourName>
-                <Palette size={14} aria-hidden="true" />
-                {customization.combinationName}
-              </ColourName>
-              <span>
-                {(customization.selections[0]?.colors ?? []).map(colour => (
-                  <Swatch key={colour} $color={colour} />
-                ))}
-              </span>
-            </Row>
-          )}
         </Rows>
       )}
 

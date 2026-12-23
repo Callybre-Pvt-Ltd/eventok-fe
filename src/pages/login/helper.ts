@@ -81,7 +81,7 @@ export function useLoginPage() {
         return;
       }
       if (!password) {
-        setError(t('auth.invalidCredentials'));
+        setError(t('auth.passwordRequired'));
         return;
       }
       setLoading(true);

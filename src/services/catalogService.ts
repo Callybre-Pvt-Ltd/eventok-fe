@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { CATALOG_MAX_PRICE, DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { photography } from '@/design-system/tokens/photography';
 import {
@@ -6,7 +7,6 @@ import {
   type ApiIncludedItem,
   type ApiRecommendationItem,
   type ApiService,
-  type ApiServiceImage,
 } from '@/services/marketplaceService';
 import type {
   CatalogCategory,
@@ -18,7 +18,6 @@ import type {
   HeroSlide,
   PreviousWorkItem,
   RecommendationItem,
-  ServiceImageMedia,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
@@ -98,33 +97,10 @@ const mapIncludedItems = (
   return (legacyStrings ?? []).map(label => ({ label, included: true }));
 };
 
-const mapImageMedia = (
-  media?: ApiServiceImage[],
-  fallbackUrls: string[] = [],
-): ServiceImageMedia[] => {
-  if (media?.length) {
-    return media.map(img => ({
-      id: img.id,
-      imageUrl: img.image_url,
-      displayOrder: img.display_order,
-      isColorCustomizable: img.is_color_customizable ?? true,
-      customizableElements: img.customizable_elements ?? [],
-    }));
-  }
-  return fallbackUrls.map((url, idx) => ({
-    id: `local-${idx}`,
-    imageUrl: url,
-    displayOrder: idx,
-    isColorCustomizable: true,
-    customizableElements: [],
-  }));
-};
-
 const toCatalog = (
   service: ApiService,
   category?: Pick<ApiCategory, 'id' | 'name' | 'slug'> | null,
   images: string[] = [],
-  imageMedia?: ApiServiceImage[],
 ): CatalogService => {
   const price =
     Number(service.customer_price) || Number(service.starting_price) || 0;
@@ -145,7 +121,6 @@ const toCatalog = (
     rating: 0,
     reviewCount: 0,
     images,
-    imageMedia: mapImageMedia(imageMedia, images),
     tags: category ? [category.name] : [],
     attributes: category ? [category.name] : [],
     whatsIncluded: mapIncludedItems(
@@ -285,7 +260,7 @@ export const catalogService = {
       const cat =
         (categoriesRes.data ?? []).find(c => c.id === d.raw.category_id) ??
         null;
-      return toCatalog(d.raw, cat, d.images, d.imageMedia);
+      return toCatalog(d.raw, cat, d.images);
     });
   },
 
@@ -360,7 +335,7 @@ export const catalogService = {
           categoryName: item.tags[0] ?? null,
           categorySlug: item.categorySlug,
           imageUrl: item.images[0] ?? null,
-          reason: 'Popular companion service for your celebration',
+          reason: i18n.t('storefront.goesWellReason'),
           matchType: 'complementary',
           compatibleWithSelection: true,
         }));
@@ -459,7 +434,6 @@ export const catalogService = {
         startingPrice: Number(pkg.customer_price) || Number(pkg.price) || 0,
         image: pkg.image_url ?? '',
         serviceTitles: pkg.service_titles ?? [],
-        vendorName: pkg.vendor_name ?? '',
         individualTotal: Number(pkg.individual_total) || 0,
         savings: Number(pkg.savings) || 0,
       }));

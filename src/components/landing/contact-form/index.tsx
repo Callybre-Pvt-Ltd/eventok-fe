@@ -11,7 +11,6 @@ import {
   Section,
   SectionHeader,
   SectionSubtitle,
-  SectionTitle,
   SuccessMsg,
   TextArea,
 } from './styled';
@@ -34,9 +33,6 @@ export function ContactForm() {
   return (
     <Section $palette={palette}>
       <SectionHeader>
-        <SectionTitle $palette={palette}>
-          {t('landing.contactTitle')}
-        </SectionTitle>
         <SectionSubtitle $palette={palette}>
           {t('landing.contactSubtitle')}
         </SectionSubtitle>

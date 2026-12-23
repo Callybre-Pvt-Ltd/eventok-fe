@@ -16,6 +16,7 @@ import {
   AuthFooter,
   ErrorMsg,
   LinkRow,
+  RoleField,
   RoleGroup,
   RoleLabel,
   TextButton,
@@ -36,7 +37,11 @@ export default function RegisterPage() {
         <AuthSubtitle $palette={palette}>
           {t('auth.verifySubtitle', { email: draft.email })}
         </AuthSubtitle>
-        {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
+        {error && (
+          <ErrorMsg role="alert" $palette={palette}>
+            {error}
+          </ErrorMsg>
+        )}
         <AuthForm
           onSubmit={event => {
             event.preventDefault();
@@ -96,8 +101,10 @@ export default function RegisterPage() {
         {t('auth.registerSubtitle')}
       </AuthSubtitle>
 
-      <Field $palette={palette}>
-        <Label $palette={palette}>{t('auth.role')}</Label>
+      <RoleField>
+        <Label as="span" $palette={palette}>
+          {t('auth.role')}
+        </Label>
         <RoleGroup $palette={palette}>
           <RoleLabel $palette={palette} $active={!page.isVendor}>
             <input
@@ -118,15 +125,15 @@ export default function RegisterPage() {
             {t('auth.vendor')}
           </RoleLabel>
         </RoleGroup>
-      </Field>
+      </RoleField>
       {page.isVendor && (
         <VendorNote $palette={palette}>{t('auth.vendorNextStep')}</VendorNote>
       )}
 
       <SocialButtons />
-      {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
 
       <AuthForm
+        noValidate
         onSubmit={event => {
           event.preventDefault();
           void page.submit();
@@ -164,8 +171,11 @@ export default function RegisterPage() {
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('auth.createPassword')}</Label>
+          <Label $palette={palette} htmlFor="register-password">
+            {t('auth.createPassword')}
+          </Label>
           <PasswordInput
+            id="register-password"
             autoComplete="new-password"
             value={draft.password}
             onChange={password => page.updateDraft({ password })}
@@ -174,16 +184,12 @@ export default function RegisterPage() {
           <FieldHint $palette={palette}>{t('auth.passwordHint')}</FieldHint>
           <PasswordStrength password={draft.password} />
         </Field>
-        <Field $palette={palette}>
-          <Label $palette={palette}>{t('auth.confirmPassword')}</Label>
-          <PasswordInput
-            autoComplete="new-password"
-            value={draft.confirmPassword}
-            onChange={confirmPassword => page.updateDraft({ confirmPassword })}
-            required
-          />
-        </Field>
         <CaptchaSlot id="clerk-captcha" />
+        {error && (
+          <ErrorMsg role="alert" $palette={palette}>
+            {error}
+          </ErrorMsg>
+        )}
         <Button
           type="submit"
           variant="primary"

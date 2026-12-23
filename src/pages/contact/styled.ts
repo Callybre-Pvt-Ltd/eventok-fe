@@ -22,8 +22,9 @@ export const Content = styled.div`
 
 export const PageTitle = styled.h1`
   margin: 0 0 16px;
+  text-align: center;
   font-size: ${fontSizes.h3};
-  font-weight: 600;
+  font-weight: 700;
   color: ${palette.text};
 `;
 

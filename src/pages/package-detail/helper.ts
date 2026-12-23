@@ -29,7 +29,6 @@ export interface PackageDetail {
   id: string;
   name: string;
   description: string;
-  vendorName: string;
   price: number;
   customerPrice: number;
   individualTotal: number;
@@ -67,7 +66,6 @@ export function usePackageDetailPage() {
         id: pkg.id,
         name: pkg.name,
         description: pkg.description ?? '',
-        vendorName: pkg.vendor_name ?? '',
         price: Number(pkg.price) || 0,
         customerPrice: Number(pkg.customer_price) || 0,
         individualTotal: Number(pkg.individual_total) || 0,

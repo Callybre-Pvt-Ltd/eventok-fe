@@ -312,8 +312,6 @@ export const vendorService = {
         id: string;
         image_url: string;
         display_order: number;
-        is_color_customizable?: boolean;
-        customizable_elements?: string[];
       }[]
     >
   > {
@@ -323,34 +321,8 @@ export const vendorService = {
           id: string;
           image_url: string;
           display_order: number;
-          is_color_customizable?: boolean;
-          customizable_elements?: string[];
         }[]
       >(`/services/${serviceId}/images`, { auth: true }),
-    );
-  },
-
-  async updateServiceImage(
-    serviceId: string,
-    imageId: string,
-    payload: {
-      is_color_customizable?: boolean;
-      customizable_elements?: string[];
-    },
-  ): Promise<
-    ServiceResponse<{
-      id: string;
-      image_url: string;
-      display_order: number;
-      is_color_customizable: boolean;
-      customizable_elements: string[];
-    }>
-  > {
-    return wrap(() =>
-      apiRequest(`/services/${serviceId}/images/${imageId}`, {
-        method: 'PATCH',
-        body: payload,
-      }),
     );
   },
 

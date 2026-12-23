@@ -19,7 +19,6 @@ import {
 } from './helper';
 import {
   BookingRefChip,
-  ItemMeta,
   ItemTitle,
   List,
   ListItem,
@@ -30,6 +29,7 @@ import {
   PaymentAmount,
   PaymentIconBox,
   PaymentLeft,
+  PaymentMeta,
   PaymentRight,
   PaymentRow,
   StatCard,
@@ -119,15 +119,16 @@ export default function CustomerPaymentsPage() {
                         <ItemTitle $palette={palette}>
                           {t(PAYMENT_TYPE_KEYS[payment.type])}
                         </ItemTitle>
-                        <ItemMeta $palette={palette}>
+                        <PaymentMeta $palette={palette}>
                           <BookingRefChip>
                             {t('customer.bookingRef', {
                               ref: payment.bookingId.slice(0, 8),
                             })}
                           </BookingRefChip>
-                          {' · '}
-                          {dayjs(payment.createdAt).format('D MMM YYYY')}
-                        </ItemMeta>
+                          <span>
+                            {dayjs(payment.createdAt).format('D MMM YYYY')}
+                          </span>
+                        </PaymentMeta>
                       </div>
                     </PaymentLeft>
                     <PaymentRight>

@@ -57,14 +57,6 @@ export const Hero = styled.div`
   gap: 0.4rem;
 `;
 
-export const VendorName = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: ${brandColors.accent500};
-`;
-
 export const Title = styled.h1`
   margin: 0;
   font-family: ${fontFamily.display};

@@ -46,7 +46,7 @@ export const PriceValue = styled.span<{ $emphasis?: boolean }>`
 
 export const SavingsBadge = styled.span`
   align-self: flex-start;
-  margin-top: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
   padding: 0.2rem 0.6rem;
   border-radius: ${radii.full};
   background: ${brandColors.accent100};

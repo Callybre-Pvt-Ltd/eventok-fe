@@ -29,30 +29,6 @@ export interface CatalogIncludedItem {
   category?: string | null;
 }
 
-export interface ServiceImageMedia {
-  id: string;
-  imageUrl: string;
-  displayOrder: number;
-  isColorCustomizable: boolean;
-  customizableElements: string[];
-}
-
-export interface ColorSelection {
-  objectName: string;
-  colors: string[];
-  colorNames: string[];
-}
-
-export interface ImageCustomizationSelection {
-  imageId?: string;
-  originalUrl: string;
-  previewUrl: string;
-  combinationName: string;
-  selections: ColorSelection[];
-  aiPowered: boolean;
-  disclaimer: string;
-}
-
 export interface CartAddonSelection {
   addonId: string;
   name: string;
@@ -73,7 +49,6 @@ export interface CatalogService {
   rating: number;
   reviewCount: number;
   images: string[];
-  imageMedia?: ServiceImageMedia[];
   tags: string[];
   attributes: string[];
   whatsIncluded: CatalogIncludedItem[];
@@ -102,7 +77,6 @@ export interface CatalogPackage {
   image: string;
   serviceTitles: string[];
   /** Business name of the vendor who curated the bundle. */
-  vendorName: string;
   /** Sum of the component services' own prices, for the strike-through comparison. */
   individualTotal: number;
   savings: number;
@@ -161,5 +135,4 @@ export interface CartLine {
   serviceSlug: string;
   eventDate?: string;
   addons?: CartAddonSelection[];
-  customization?: ImageCustomizationSelection;
 }

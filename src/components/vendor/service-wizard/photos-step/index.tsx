@@ -1,15 +1,13 @@
-import { Alert, Select, Switch } from 'antd';
+import { Alert } from 'antd';
 import {
   ChevronLeft,
   ChevronRight,
   ImagePlus,
-  Palette,
   Star,
   Trash2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/global/error-state';
-import { CUSTOMIZABLE_ELEMENT_PRESETS } from '@/constants/servicePresets';
 import {
   SERVICE_IMAGE_TYPES,
   SERVICE_LIMITS,
@@ -19,15 +17,11 @@ import { WizardStepIntro } from '../step-intro';
 import { readPickedFiles } from './helper';
 import {
   DeletePhotoBtn,
-  ElementsSelect,
   PhotoBtn,
   PhotoCard,
   PhotoControlGroup,
   PhotoControls,
   PhotoGrid,
-  PhotoMetaPanel,
-  PhotoMetaRow,
-  PhotoSettingLabel,
   PhotoTag,
   PhotoTile,
   UploadHint,
@@ -62,7 +56,6 @@ export function PhotosStep({ gallery }: { gallery: ServicePhotos }) {
           <PhotoGrid>
             {photos.map((photo, index) => {
               const isCover = index === 0;
-              const customizable = photo.is_color_customizable !== false;
               return (
                 <PhotoCard key={photo.id}>
                   <PhotoTile>
@@ -122,47 +115,6 @@ export function PhotosStep({ gallery }: { gallery: ServicePhotos }) {
                       </DeletePhotoBtn>
                     </PhotoControls>
                   </PhotoTile>
-
-                  <PhotoMetaPanel>
-                    <PhotoMetaRow>
-                      <PhotoSettingLabel>
-                        <Palette size={12} />
-                        {t('vendor.wizard_colourPreview')}
-                      </PhotoSettingLabel>
-                      <Switch
-                        size="small"
-                        aria-label={t('vendor.wizard_colourPreview')}
-                        checked={customizable}
-                        disabled={busy}
-                        onChange={checked =>
-                          gallery.updateSettings(photo.id, {
-                            is_color_customizable: checked,
-                          })
-                        }
-                      />
-                    </PhotoMetaRow>
-                    {customizable && (
-                      <ElementsSelect>
-                        <Select
-                          mode="tags"
-                          disabled={busy}
-                          maxCount={SERVICE_LIMITS.customizableElements}
-                          aria-label={t('vendor.wizard_colourElements')}
-                          placeholder={t('vendor.wizard_colourElements')}
-                          value={photo.customizable_elements ?? []}
-                          onChange={elements =>
-                            gallery.updateSettings(photo.id, {
-                              customizable_elements: elements,
-                            })
-                          }
-                          options={CUSTOMIZABLE_ELEMENT_PRESETS.map(value => ({
-                            value: value as string,
-                            label: value as string,
-                          }))}
-                        />
-                      </ElementsSelect>
-                    )}
-                  </PhotoMetaPanel>
                 </PhotoCard>
               );
             })}

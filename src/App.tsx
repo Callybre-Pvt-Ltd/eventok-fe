@@ -72,6 +72,11 @@ function ThemedApp() {
             paddingInlineLG: 24,
             paddingInlineSM: 12,
           },
+          Form: {
+            labelHeight: 'auto',
+            verticalLabelPadding: '0 0 6px',
+            itemMarginBottom: 18,
+          },
           Table: {
             headerBg: palette.background,
             headerColor: palette.textSecondary,

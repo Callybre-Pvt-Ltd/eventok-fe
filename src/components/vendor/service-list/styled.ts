@@ -38,13 +38,28 @@ export const ServiceRow = styled.div`
   }
 
   ${media.belowMd} {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    padding: 1rem;
-    min-width: 0;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.4rem 0.75rem;
+    padding: 0.875rem 1rem;
     position: relative;
+
+    > * {
+      grid-column: 2;
+    }
+
+    > :first-child {
+      grid-column: 1;
+      grid-row: 1 / span 4;
+    }
+
+    > :nth-child(2) {
+      padding-right: 2.5rem;
+    }
+
+    > :empty {
+      display: none;
+    }
   }
 `;
 

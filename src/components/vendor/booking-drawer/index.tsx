@@ -15,16 +15,14 @@ import {
   DrawerSection,
   DrawerValue,
   MetaRow,
-  PreviewThumb,
   PricingCardBox,
   PricingRow,
   PricingRowDivider,
   RefundNotice,
   StrongText,
-  SwatchDot,
-  SwatchGroup,
   TagsGroup,
 } from './styled';
+import { formatEventTime } from '@/utils/event-time';
 
 interface VendorBookingDrawerProps {
   booking: Booking | null;
@@ -99,7 +97,7 @@ function BookingDetails({
           <StrongText>{view.eventDate}</StrongText>
           {booking.eventTime && (
             <MetaRow>
-              {t('vendor.eventTime')}: {booking.eventTime}
+              {t('vendor.eventTime')}: {formatEventTime(booking.eventTime)}
             </MetaRow>
           )}
         </DrawerValue>
@@ -204,35 +202,6 @@ function BookingDetails({
               </PricingRow>
             ))}
           </PricingCardBox>
-        </DrawerSection>
-      )}
-
-      {view.customization.selections.length > 0 && (
-        <DrawerSection>
-          <DrawerLabel>{t('vendor.customizationsLabel')}</DrawerLabel>
-          {view.customization.combinationName && (
-            <MetaRow>
-              {t('vendor.customPalette')}:{' '}
-              <StrongText>{view.customization.combinationName}</StrongText>
-            </MetaRow>
-          )}
-          <SwatchGroup>
-            {view.customization.selections.map((selection, index) => (
-              <Tag key={`${selection.objectName}-${index}`}>
-                {(selection.colors ?? []).map(color => (
-                  <SwatchDot key={color} $color={color} />
-                ))}{' '}
-                {selection.objectName}:{' '}
-                {(selection.colorNames ?? selection.colors ?? []).join(' & ')}
-              </Tag>
-            ))}
-          </SwatchGroup>
-          {view.customization.previewUrl && (
-            <PreviewThumb
-              src={view.customization.previewUrl}
-              alt={t('vendor.customPreviewAlt')}
-            />
-          )}
         </DrawerSection>
       )}
 
