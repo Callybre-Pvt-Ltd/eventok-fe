@@ -1,10 +1,41 @@
 import { ROUTES } from '@/constants/routes';
-import type { UserRole } from '@/types';
+import type { User, UserRole } from '@/types';
 
 const AUTH_INTENT_KEY = 'eventok_auth_intent';
 const VENDOR_DRAFT_KEY = 'eventok_pending_vendor_draft';
 const VENDOR_MODAL_KEY = 'eventok_open_vendor_modal';
 const PROFILE_DRAFT_KEY = 'eventok_pending_profile_draft';
+
+const PHONE_INPUT_REGEX = /^\+?[0-9]{10,15}$/;
+
+export function normalizeIndianOrE164Phone(raw: string): string {
+  const cleaned = raw.replace(/[\s()-]/g, '');
+  if (/^[0-9]{10}$/.test(cleaned)) return `+91${cleaned}`;
+  return cleaned;
+}
+
+export function isValidPhoneInput(raw: string): boolean {
+  const cleaned = raw.replace(/[\s()-]/g, '');
+  return PHONE_INPUT_REGEX.test(cleaned);
+}
+
+/** True when a customer or customer-vendor has not yet stored their mobile number in EventOk's database. */
+export function needsMobileCollection(
+  user: Pick<User, 'role' | 'phone'> | null | undefined,
+): boolean {
+  if (!user) return false;
+  if (user.role === 'admin' || user.role === 'super_admin') return false;
+  return !user.phone?.trim();
+}
+
+/** True when a customer or customer-vendor has not yet SMS-OTP-verified their mobile number. */
+export function needsPhoneVerification(
+  user: Pick<User, 'role' | 'phone' | 'phoneVerified'> | null | undefined,
+): boolean {
+  if (!user) return false;
+  if (user.role === 'admin' || user.role === 'super_admin') return false;
+  return !user.phone?.trim() || !user.phoneVerified;
+}
 
 export type AuthIntent = 'vendor' | 'customer';
 

@@ -22,6 +22,7 @@ import type {
 } from '@/types';
 import type { CatalogService } from '@/types/catalog';
 import { withNextPath } from '@/utils/auth/auth-return';
+import { needsMobileCollection } from '@/utils/auth/post-auth';
 import {
   clearOneClickDraft,
   readOneClickDraft,
@@ -577,6 +578,18 @@ export function useOneClickBooking(initialDefaultMode: BookingMode = 'smart') {
         details,
       } satisfies OneClickDraftState);
       navigate(withNextPath(ROUTES.LOGIN, ROUTES.ONE_CLICK_BOOKING));
+      return;
+    }
+    if (needsMobileCollection(session.user)) {
+      saveOneClickDraft({
+        step: 3,
+        mode,
+        smartPackageKey,
+        smartPackageName,
+        selections,
+        details,
+      } satisfies OneClickDraftState);
+      navigate(withNextPath(ROUTES.COMPLETE_PROFILE, ROUTES.ONE_CLICK_BOOKING));
       return;
     }
     if (!details.contactName.trim() || details.contactPhone.trim().length < 8) {

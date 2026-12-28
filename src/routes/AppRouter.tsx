@@ -22,6 +22,7 @@ const AboutPage = lazy(() => import('@/pages/about'));
 const ContactPage = lazy(() => import('@/pages/contact'));
 const LoginPage = lazy(() => import('@/pages/login'));
 const RegisterPage = lazy(() => import('@/pages/register'));
+const CompleteProfilePage = lazy(() => import('@/pages/complete-profile'));
 const ForgotPasswordPage = lazy(() => import('@/pages/forgot-password'));
 
 const CustomerDashboardPage = lazy(() => import('@/pages/customer/dashboard'));
@@ -123,6 +124,14 @@ export function AppRouter() {
           {/* Auth */}
           <Route path={ROUTES.LOGIN} element={<LoginPage />} />
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+          <Route
+            path={ROUTES.COMPLETE_PROFILE}
+            element={
+              <ProtectedRoute allowIncompleteProfile>
+                <CompleteProfilePage />
+              </ProtectedRoute>
+            }
+          />
           {/* Old onboarding links: profiles are now created silently on sign-in. */}
           <Route
             path={ROUTES.ONBOARDING}

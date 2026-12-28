@@ -33,13 +33,57 @@ export const auth = {
   passwordHint: 'At least 8 characters',
   passwordTooShort: 'Password must be at least 8 characters',
   passwordMismatch: 'Passwords do not match',
+  fullNameRequired: 'Please enter your full name',
   fillAllFields: 'Please fill in your name, email and password',
   fillCustomerFields:
-    'Please fill in your email address, mobile number and password',
+    'Please fill in your full name, email address, mobile number and password',
   existingCustomerVendorNote:
     'Signed in as {{email}}. Start vendor registration below using this same account.',
   verifyTitle: 'Verify your email',
   verifySubtitle: 'Enter the 6-digit code we sent to {{email}}',
+  verifyPhoneTitle: 'Verify your mobile number',
+  verifyPhoneSubtitle:
+    'Enter the 6-digit OTP sent via SMS to {{phone}} to verify ownership.',
+  verifyPhoneCodeLabel: '6-digit mobile OTP',
+  verifyPhoneCodePlaceholder: 'Enter 6-digit OTP',
+  verifyPhoneSendOtp: 'Send verification OTP',
+  verifyPhoneSendingOtp: 'Sending OTP…',
+  verifyPhoneConfirmBtn: 'Verify mobile & continue',
+  verifyPhoneResendOtp: 'Resend OTP',
+  verifyPhoneResendIn: 'Resend OTP in {{seconds}}s',
+  verifyPhoneChangeNumber: 'Change mobile number',
+  verifyPhoneInvalidCode: 'Please enter a valid 6-digit OTP code',
+  verifyPhoneOtpSent: 'Verification OTP sent to {{phone}}',
+  verifyPhoneSuccess: 'Mobile number verified successfully!',
+  completeProfileTitle: 'Complete Your Profile',
+  completeProfileSubtitle:
+    'Enter your mobile number to save it to your EventOK account before continuing.',
+  completeProfileAsideEyebrow: 'One last step',
+  completeProfileAsideTitle: 'Add Your Mobile Number',
+  completeProfileAsideSubtitle:
+    'We have your verified email — add your mobile number once so EventOK bookings and updates reach you.',
+  completeProfileEmailVerified: 'Verified account email',
+  completeProfileSaveAndSend: 'Save & send verification OTP',
+  saveMobileUnverified: 'Save mobile & continue',
+  mobileSavedPendingOtp:
+    'Mobile number saved! Verification remains pending until SMS OTP verification is completed.',
+  smsPendingSaveNotice:
+    'SMS OTP delivery is not configured on the backend yet. Saving now stores your mobile number in EventOk and keeps verification pending until an SMS provider verifies it.',
+  completeProfileNameLabel: 'Full name *',
+  completeProfilePhoneLabel: 'Mobile number *',
+  completeProfilePhoneHint:
+    'Stored securely on your EventOK profile. Verified via SMS OTP once an SMS gateway is active.',
+  smsNotConfiguredNotice:
+    'SMS OTP delivery is not active yet because no SMS provider is configured on the backend server.',
+  smsMissingVarsHint:
+    'Set {{vars}} in EventOk-BE/.env (recommended: msg91 or twilio, or webhook) and restart the backend API.',
+  smsCheckingStatus: 'Checking SMS verification availability…',
+  smsRecheckStatus: 'Recheck SMS availability',
+  smsAvailableNow: 'SMS verification is now available!',
+  smsStillUnavailable:
+    'SMS provider is still not configured on the backend server.',
+  registerSuccessMobilePending:
+    'Your email is verified and your mobile number has been saved. Mobile verification stays pending until you complete SMS OTP verification from your Profile.',
   verificationCode: 'Verification code',
   verifyAndContinue: 'Verify and continue',
   resendCode: 'Resend code',

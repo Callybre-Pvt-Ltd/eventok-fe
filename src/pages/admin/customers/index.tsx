@@ -56,10 +56,19 @@ export default function AdminCustomersPage() {
       dataIndex: 'phone',
       key: 'phone',
       align: 'left',
-      render: (phone: string) => (
-        <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>
-          {phone || '—'}
-        </span>
+      render: (phone: string, record) => (
+        <CellStack>
+          <CellPrimary>{phone || '—'}</CellPrimary>
+          <div>
+            {record.phone && record.phoneVerified ? (
+              <Tag color="green">Verified</Tag>
+            ) : record.phone ? (
+              <Tag color="orange">Pending Verification</Tag>
+            ) : (
+              <Tag color="red">Missing</Tag>
+            )}
+          </div>
+        </CellStack>
       ),
     },
     {

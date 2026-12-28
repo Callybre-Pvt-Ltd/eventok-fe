@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { MobileOtpPanel } from '@/components/auth/mobile-otp-panel';
 import { SocialButtons } from '@/components/auth/social-buttons';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -55,9 +56,12 @@ export default function RegisterPage() {
     continueFromDetails,
     submitRegistration,
     stage,
+    mobilePendingOtp,
     verificationCode,
     setVerificationCode,
     submitVerification,
+    handlePhoneVerified,
+    handleSkipPhoneOtp,
     resendCode,
     changeEmail,
     finish,
@@ -105,6 +109,8 @@ export default function RegisterPage() {
         <AuthSubtitle $palette={palette}>
           {role === 'vendor'
             ? t('auth.successVendorSubtitle')
+            : mobilePendingOtp
+            ? t('auth.registerSuccessMobilePending')
             : t('auth.successSubtitle')}
         </AuthSubtitle>
         <Button variant="primary" size="lg" fullWidth onClick={finish}>
@@ -112,6 +118,31 @@ export default function RegisterPage() {
             ? 'Open Vendor Dashboard'
             : t('auth.continueToSite')}
         </Button>
+      </AuthShell>
+    );
+  }
+
+  if (stage === 'verify_phone') {
+    return (
+      <AuthShell>
+        <AuthTitle $palette={palette}>{t('auth.verifyPhoneTitle')}</AuthTitle>
+        <AuthSubtitle $palette={palette}>
+          {t('auth.completeProfilePhoneHint')}
+        </AuthSubtitle>
+        {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
+        <MobileOtpPanel
+          phone={draft.phone}
+          onPhoneChange={phone => updateDraft({ phone })}
+          allowPhoneEdit
+          allowSaveWithoutSms
+          autoSendOnMount
+          onVerified={handlePhoneVerified}
+          onSavedUnverified={handleSkipPhoneOtp}
+          secondaryAction={{
+            label: t('auth.saveMobileUnverified'),
+            onClick: () => void handleSkipPhoneOtp(),
+          }}
+        />
       </AuthShell>
     );
   }
@@ -316,6 +347,18 @@ export default function RegisterPage() {
                 continueFromDetails();
               }}
             >
+              <Field $palette={palette}>
+                <Label $palette={palette}>{t('auth.name')} *</Label>
+                <Input
+                  $palette={palette}
+                  type="text"
+                  autoComplete="name"
+                  placeholder={t('customer.addressFullNamePlaceholder')}
+                  value={draft.name}
+                  onChange={e => updateDraft({ name: e.target.value })}
+                  required
+                />
+              </Field>
               <Field $palette={palette}>
                 <Label $palette={palette}>{t('auth.emailAddress')}</Label>
                 <Input

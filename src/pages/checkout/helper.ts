@@ -12,6 +12,7 @@ import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useCartLines } from '@/hooks/storefront/use-cart-lines';
 import { withNextPath } from '@/utils/auth/auth-return';
+import { needsMobileCollection } from '@/utils/auth/post-auth';
 import {
   clearCheckoutDraft,
   readCheckoutDraft,
@@ -123,16 +124,22 @@ export function useCheckoutPage() {
 
   useBodyScrollLock(confirming);
 
-  // Prefill contact details from signed-in account when fields are still blank.
+  // Enforce mandatory mobile number collection and prefill stored contact details.
   useEffect(() => {
     if (!session) return;
+    if (needsMobileCollection(session.user)) {
+      navigate(withNextPath(ROUTES.COMPLETE_PROFILE, ROUTES.CHECKOUT), {
+        replace: true,
+      });
+      return;
+    }
     setForm(prev => ({
       ...prev,
       name: prev.name || session.user.name || '',
       email: prev.email || session.user.email || '',
       phone: prev.phone || session.user.phone || '',
     }));
-  }, [session]);
+  }, [navigate, session]);
 
   const setField = useCallback(
     <K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) => {

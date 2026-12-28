@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -10,13 +10,16 @@ import { useTheme } from '@/theme';
 import type { UserRole } from '@/types';
 import {
   getSafeReturnPath,
+  isValidPhoneInput,
+  needsMobileCollection,
+  normalizeIndianOrE164Phone,
   setAuthIntent,
   setPendingVendorDraft,
 } from '@/utils/auth/post-auth';
+import { authService } from '@/services/authService';
 import { vendorService } from '@/services/vendorService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
 export interface FormDraft {
   name: string;
@@ -28,26 +31,27 @@ export interface FormDraft {
   city: string;
 }
 
-export type RegisterStage = 'form' | 'verify' | 'success';
-
-const normalizePhone = (raw: string): string => {
-  const digits = raw.replace(/[\s()-]/g, '');
-  if (/^[0-9]{10}$/.test(digits)) return `+91${digits}`;
-  return digits;
-};
+export type RegisterStage = 'form' | 'verify' | 'verify_phone' | 'success';
 
 const validateDraft = (
   draft: FormDraft,
   t: (key: string) => string,
 ): string | null => {
-  const cleanPhone = draft.phone.replace(/[\s()-]/g, '');
-  if (!draft.email.trim() || !cleanPhone || !draft.password) {
+  if (
+    !draft.name.trim() ||
+    !draft.email.trim() ||
+    !draft.phone.trim() ||
+    !draft.password
+  ) {
     return t('auth.fillCustomerFields');
+  }
+  if (draft.name.trim().length < 2) {
+    return t('auth.fullNameRequired');
   }
   if (!EMAIL_REGEX.test(draft.email.trim())) {
     return t('auth.invalidEmail');
   }
-  if (!PHONE_REGEX.test(cleanPhone)) {
+  if (!isValidPhoneInput(draft.phone)) {
     return t('auth.invalidPhone');
   }
   if (draft.password.length < PASSWORD_MIN_LENGTH) {
@@ -87,6 +91,8 @@ export function useRegisterPage() {
     isLoggedIn && requestedRole === 'vendor' && !hasVendorProfile ? 2 : 1,
   );
   const [stage, setStage] = useState<RegisterStage>('form');
+  const [mobilePendingOtp, setMobilePendingOtp] = useState(false);
+  const justSignedUpRef = useRef(false);
   const [draft, setDraft] = useState<FormDraft>({
     name: session?.user?.name || '',
     email: session?.user?.email || '',
@@ -98,10 +104,12 @@ export function useRegisterPage() {
   });
   const [verificationCode, setVerificationCode] = useState('');
 
-  // Keep draft in sync if session loads asynchronously
+  // Keep draft in sync if session loads asynchronously for already-signed-in users.
   useEffect(() => {
     if (session?.user) {
-      setRole(prev => (prev === 'customer' && isSignedIn ? 'vendor' : prev));
+      if (!justSignedUpRef.current && stage === 'form') {
+        setRole(prev => (prev === 'customer' && isSignedIn ? 'vendor' : prev));
+      }
       setDraft(prev => ({
         ...prev,
         name: prev.name || session.user.name || '',
@@ -110,7 +118,21 @@ export function useRegisterPage() {
         city: prev.city || session.user.city || '',
       }));
     }
-  }, [isSignedIn, session?.user]);
+  }, [isSignedIn, session?.user, stage]);
+
+  // Redirect signed-in users missing a mobile number away from /register until phone is saved.
+  useEffect(() => {
+    if (
+      stage === 'form' &&
+      !justSignedUpRef.current &&
+      session?.user &&
+      needsMobileCollection(session.user)
+    ) {
+      navigate(withNextPath(ROUTES.COMPLETE_PROFILE, ROUTES.REGISTER), {
+        replace: true,
+      });
+    }
+  }, [navigate, session?.user, stage]);
 
   // Google sign-up reads this selection before redirecting to Clerk.
   useEffect(() => {
@@ -137,6 +159,51 @@ export function useRegisterPage() {
   const updateDraft = (partial: Partial<FormDraft>) =>
     setDraft(d => ({ ...d, ...partial }));
 
+  const finalizePostEmailVerification = useCallback(
+    async (
+      activeUser:
+        | { phone?: string; phoneVerified?: boolean }
+        | null
+        | undefined,
+    ) => {
+      const normalizedPhone = normalizeIndianOrE164Phone(draft.phone);
+      const cleanName = draft.name.trim();
+      let latestPhoneVerified = Boolean(activeUser?.phoneVerified);
+
+      if (normalizedPhone && activeUser?.phone !== normalizedPhone) {
+        const updateRes = await authService.updateMe({
+          full_name: cleanName || undefined,
+          phone: normalizedPhone,
+        });
+        if (updateRes.error || !updateRes.data) {
+          setError(updateRes.error ?? t('common.error'));
+          if (activeUser) {
+            setStage('verify_phone');
+          }
+          return;
+        }
+        latestPhoneVerified = Boolean(updateRes.data.phoneVerified);
+        await refreshSession();
+      }
+
+      if (latestPhoneVerified) {
+        setMobilePendingOtp(false);
+        setStage('success');
+        return;
+      }
+
+      const statusRes = await authService.getPhoneVerificationStatus();
+      if (statusRes.data?.sms_configured) {
+        setStage('verify_phone');
+        return;
+      }
+
+      setMobilePendingOtp(true);
+      setStage('success');
+    },
+    [draft.name, draft.phone, refreshSession, t],
+  );
+
   const submitRegistration = useCallback(async () => {
     if (isLoggedIn && role === 'vendor') {
       if (hasVendorProfile) {
@@ -153,7 +220,7 @@ export function useRegisterPage() {
       setLoading(true);
       setError(null);
       const formattedPhone = draft.phone.trim()
-        ? normalizePhone(draft.phone)
+        ? normalizeIndianOrE164Phone(draft.phone)
         : undefined;
       const res = await vendorService.createProfile({
         business_name: businessName,
@@ -177,7 +244,8 @@ export function useRegisterPage() {
       setError(invalid);
       return;
     }
-    const formattedPhone = normalizePhone(draft.phone);
+    const formattedPhone = normalizeIndianOrE164Phone(draft.phone);
+    justSignedUpRef.current = true;
     if (role === 'vendor') {
       setPendingVendorDraft({
         businessName: draft.businessName.trim() || draft.name.trim(),
@@ -190,7 +258,7 @@ export function useRegisterPage() {
     setLoading(true);
     setError(null);
     const result = await register({
-      name: draft.name,
+      name: draft.name.trim(),
       email: draft.email,
       phone: formattedPhone,
       password: draft.password,
@@ -198,6 +266,7 @@ export function useRegisterPage() {
     });
     setLoading(false);
     if (result.error) {
+      justSignedUpRef.current = false;
       setError(result.error);
       return;
     }
@@ -205,9 +274,10 @@ export function useRegisterPage() {
       setStage('verify');
       return;
     }
-    setStage('success');
+    await finalizePostEmailVerification(result.session?.user);
   }, [
     draft,
+    finalizePostEmailVerification,
     hasVendorProfile,
     isLoggedIn,
     refreshSession,
@@ -235,13 +305,26 @@ export function useRegisterPage() {
     setLoading(true);
     setError(null);
     const result = await verifyRegistration(verificationCode);
-    setLoading(false);
     if (result.error) {
+      setLoading(false);
       setError(result.error);
       return;
     }
+    await finalizePostEmailVerification(result.session?.user);
+    setLoading(false);
+  }, [finalizePostEmailVerification, verificationCode, verifyRegistration]);
+
+  const handlePhoneVerified = useCallback(async () => {
+    await refreshSession();
+    setMobilePendingOtp(false);
     setStage('success');
-  }, [verificationCode, verifyRegistration]);
+  }, [refreshSession]);
+
+  const handleSkipPhoneOtp = useCallback(async () => {
+    await refreshSession();
+    setMobilePendingOtp(true);
+    setStage('success');
+  }, [refreshSession]);
 
   const resendCode = useCallback(async () => {
     setError(null);
@@ -302,9 +385,12 @@ export function useRegisterPage() {
     continueFromDetails,
     submitRegistration,
     stage,
+    mobilePendingOtp,
     verificationCode,
     setVerificationCode,
     submitVerification,
+    handlePhoneVerified,
+    handleSkipPhoneOtp,
     resendCode,
     changeEmail,
     finish,

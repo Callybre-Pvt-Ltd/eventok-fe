@@ -49,13 +49,24 @@ const {
   setAuthIntent,
   peekAuthIntent,
   clearAuthStorage,
+  needsMobileCollection,
+  needsPhoneVerification,
 } = loadTsModule('src/utils/auth/post-auth.ts', {
+  '@/constants/routes': ROUTES_MOCK,
+});
+
+const authReturn = loadTsModule('src/utils/auth/auth-return.ts', {
   '@/constants/routes': ROUTES_MOCK,
 });
 
 const { checkRouteAccess } = loadTsModule('src/routes/helper.ts', {
   '@/constants/routes': ROUTES_MOCK,
-  '@/utils/auth/post-auth': { getPostAuthPath },
+  '@/utils/auth/auth-return': authReturn,
+  '@/utils/auth/post-auth': {
+    getPostAuthPath,
+    needsMobileCollection,
+    needsPhoneVerification,
+  },
 });
 
 function createMemoryStorage() {

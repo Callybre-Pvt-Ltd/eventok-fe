@@ -73,6 +73,16 @@ export const customer = {
   phoneLabel: 'Mobile number',
   phonePlaceholder: 'e.g. +91 9876543210',
   phoneInvalid: 'Enter a valid 10-digit mobile number',
+  phoneVerifiedBadge: 'Verified',
+  phoneUnverifiedBadge: 'Pending Verification',
+  phoneMissingBadge: 'Not added',
+  phoneChangeOrVerify: 'Change / Verify number',
+  phoneVerifyPendingNote:
+    'Mobile number stays marked Pending Verification until confirmed via SMS OTP. Updating when SMS is configured requires OTP before replacing a verified contact number.',
+  phoneSavedPendingSuccess:
+    'Mobile number saved to your profile (verification pending until SMS OTP succeeds).',
+  phoneVerifiedSuccess: 'Mobile number verified and saved to your profile.',
+  cancelPhoneEdit: 'Cancel',
   accountRole: 'Account role',
   accountSince: 'Member since',
   editProfile: 'Edit profile',

@@ -6,18 +6,20 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import type { UserRole } from '@/types';
-import { checkRouteAccess } from './helper';
+import { checkRouteAccess, getMandatoryProfileRedirect } from './helper';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   roles?: UserRole[];
   allowPendingVendor?: boolean;
+  allowIncompleteProfile?: boolean;
 }
 
 export function ProtectedRoute({
   children,
   roles,
   allowPendingVendor = false,
+  allowIncompleteProfile = false,
 }: ProtectedRouteProps) {
   const { t } = useTranslation();
   const {
@@ -58,6 +60,15 @@ export function ProtectedRoute({
 
   if (!session) {
     return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
+  }
+
+  const completeProfileRedirect = getMandatoryProfileRedirect(
+    session.user,
+    `${location.pathname}${location.search}`,
+    allowIncompleteProfile,
+  );
+  if (completeProfileRedirect) {
+    return <Navigate to={completeProfileRedirect} replace />;
   }
 
   const access = checkRouteAccess(session.user, roles, allowPendingVendor);

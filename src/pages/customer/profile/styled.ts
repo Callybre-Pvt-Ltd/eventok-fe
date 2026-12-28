@@ -178,6 +178,24 @@ export const EmptyAddressesCard = styled.div`
   gap: 0.75rem;
 `;
 
+export const PhoneEditCard = styled.div`
+  padding: 1.15rem;
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+`;
+
+export const PhoneStatusRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+`;
+
 export const MutedCopy = styled.p`
   margin: 0;
   font-size: ${fontSizes.sm};
