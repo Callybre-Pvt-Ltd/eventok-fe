@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChipGroup } from '@/components/global/chip-group';
 import { CategoryCard } from '@/components/storefront/category-card';
 import { CategoryGrid } from '@/components/storefront/category-card/styled';
+import { LinkTile } from '@/components/storefront/link-tile';
 import {
   Section,
   SectionHead,
@@ -10,7 +11,6 @@ import {
   SectionTitle,
   TextLink,
 } from '@/components/storefront/shared/styled';
-import { ROUTES } from '@/constants/routes';
 import { useCategoryTiles } from './helper';
 import { FilterRow } from './styled';
 
@@ -27,7 +27,7 @@ export function CategoryTiles({ limit }: CategoryTilesProps) {
       <SectionInner>
         <SectionHead>
           <SectionTitle>{t('storefront.categoriesTitle')}</SectionTitle>
-          <TextLink to={ROUTES.SHOP}>
+          <TextLink to={tiles.shopHref}>
             {t('storefront.categoriesAll')}
             <ArrowRight size={15} aria-hidden="true" />
           </TextLink>
@@ -46,6 +46,12 @@ export function CategoryTiles({ limit }: CategoryTilesProps) {
           {tiles.categories.map(category => (
             <CategoryCard key={category.id} category={category} />
           ))}
+          <LinkTile
+            fillRow
+            to={tiles.shopHref}
+            title={t('storefront.categoriesExploreTitle')}
+            text={t('storefront.categoriesExploreText')}
+          />
         </CategoryGrid>
       </SectionInner>
     </Section>

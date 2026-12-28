@@ -17,9 +17,12 @@ import {
   HeroBento,
   HeroSection,
   HeroWrap,
+  OfferBg,
+  OfferBody,
   OfferCard,
   OfferCtaPill,
   OfferHeadline,
+  OfferScrim,
   OfferSub,
   PrimaryCta,
   PromoStack,
@@ -151,11 +154,19 @@ export function HeroCarousel() {
 
         <PromoStack>
           <OfferCard to={ROUTES.ONE_CLICK_BOOKING}>
-            <OfferHeadline>{t('storefront.planCardTitle')}</OfferHeadline>
-            <OfferSub>{t('storefront.planCardText')}</OfferSub>
-            <OfferCtaPill>
-              {t('storefront.planCardCta')} <ArrowRight size={15} />
-            </OfferCtaPill>
+            <OfferBg
+              {...photoProps(photography.hero.venue, 'half')}
+              alt=""
+              loading="lazy"
+            />
+            <OfferScrim />
+            <OfferBody>
+              <OfferHeadline>{t('storefront.planCardTitle')}</OfferHeadline>
+              <OfferSub>{t('storefront.planCardText')}</OfferSub>
+              <OfferCtaPill>
+                {t('storefront.planCardCta')} <ArrowRight size={15} />
+              </OfferCtaPill>
+            </OfferBody>
           </OfferCard>
 
           <QuickPlannerCard>
