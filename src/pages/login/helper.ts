@@ -6,7 +6,11 @@ import { useAuth } from '@/hooks/auth/use-auth';
 import { ROUTES } from '@/constants/routes';
 import { useTheme } from '@/theme';
 import { readNextPath, withNextPath } from '@/utils/auth/auth-return';
-import { getSafeReturnPath, setAuthIntent } from '@/utils/auth/post-auth';
+import {
+  getSafeReturnPath,
+  needsMobileCollection,
+  setAuthIntent,
+} from '@/utils/auth/post-auth';
 import type { Session } from '@/types';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -44,6 +48,12 @@ export function useLoginPage() {
 
   const redirectForSession = useCallback(
     (activeSession: Session) => {
+      if (needsMobileCollection(activeSession.user)) {
+        navigate(withNextPath(ROUTES.COMPLETE_PROFILE, nextPath), {
+          replace: true,
+        });
+        return;
+      }
       navigate(
         getSafeReturnPath(
           nextPath ?? undefined,

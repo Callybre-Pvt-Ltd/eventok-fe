@@ -52,7 +52,20 @@ export default function AdminUsersPage() {
       title: t('admin.mobileNumber'),
       dataIndex: 'phone',
       key: 'phone',
-      render: (phone: string) => phone || '—',
+      render: (phone: string, record) => (
+        <CellStack>
+          <CellPrimary>{phone || '—'}</CellPrimary>
+          <div>
+            {record.phone && record.phoneVerified ? (
+              <Tag color="green">Verified</Tag>
+            ) : record.phone ? (
+              <Tag color="orange">Pending Verification</Tag>
+            ) : (
+              <Tag color="red">Missing</Tag>
+            )}
+          </div>
+        </CellStack>
+      ),
     },
     {
       title: t('admin.role'),

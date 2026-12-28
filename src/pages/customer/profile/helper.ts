@@ -17,15 +17,14 @@ const ROLE_KEYS: Record<UserRole, string> = {
   customer: 'customer.roleCustomer',
 };
 
-const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
-
 export function useCustomerProfile() {
   const { t } = useTranslation();
   const { session, refreshSession } = useAuth();
   const user = session?.user;
 
   const [name, setName] = useState(user?.name ?? '');
-  const [phone, setPhone] = useState(user?.phone ?? '');
+  const [editingPhone, setEditingPhone] = useState(false);
+  const [pendingPhone, setPendingPhone] = useState(user?.phone ?? '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -38,10 +37,14 @@ export function useCustomerProfile() {
   useEffect(() => {
     if (!user) return;
     setName(user.name || '');
-    setPhone(user.phone || '');
-  }, [user]);
+    if (!editingPhone) {
+      setPendingPhone(user.phone || '');
+    }
+  }, [editingPhone, user]);
 
   const hasVendorAccount = Boolean(user?.vendorId);
+
+  const isPhoneVerified = Boolean(user?.phone && user?.phoneVerified);
 
   const handleSaveProfile = async () => {
     const cleanName = name.trim();
@@ -49,20 +52,10 @@ export function useCustomerProfile() {
       message.error(t('customer.fullNameRequired'));
       return;
     }
-    const cleanPhone = phone.replace(/[\s()-]/g, '');
-    if (cleanPhone && !PHONE_REGEX.test(cleanPhone)) {
-      message.error(t('customer.phoneInvalid'));
-      return;
-    }
     setIsSavingProfile(true);
     try {
-      const normalizedPhone =
-        cleanPhone && /^[0-9]{10}$/.test(cleanPhone)
-          ? `+91${cleanPhone}`
-          : cleanPhone || undefined;
       const res = await authService.updateMe({
         full_name: cleanName,
-        phone: normalizedPhone,
       });
       if (res.error) {
         message.error(res.error);
@@ -73,6 +66,28 @@ export function useCustomerProfile() {
     } finally {
       setIsSavingProfile(false);
     }
+  };
+
+  const startPhoneEdit = () => {
+    setPendingPhone(user?.phone ?? '');
+    setEditingPhone(true);
+  };
+
+  const cancelPhoneEdit = () => {
+    setPendingPhone(user?.phone ?? '');
+    setEditingPhone(false);
+  };
+
+  const handlePhoneVerified = async () => {
+    await refreshSession();
+    setEditingPhone(false);
+    message.success(t('customer.phoneVerifiedSuccess'));
+  };
+
+  const handlePhoneSavedPending = async () => {
+    await refreshSession();
+    setEditingPhone(false);
+    message.success(t('customer.phoneSavedPendingSuccess'));
   };
 
   const openAddAddress = () => {
@@ -130,8 +145,14 @@ export function useCustomerProfile() {
     user,
     name,
     setName,
-    phone,
-    setPhone,
+    isPhoneVerified,
+    editingPhone,
+    pendingPhone,
+    setPendingPhone,
+    startPhoneEdit,
+    cancelPhoneEdit,
+    handlePhoneVerified,
+    handlePhoneSavedPending,
     isSavingProfile,
     handleSaveProfile,
     hasVendorAccount,

@@ -3,6 +3,7 @@ import { Button, Input, Skeleton, Tag } from 'antd';
 import {
   CheckCircle2,
   MapPin,
+  Phone,
   Plus,
   ShieldCheck,
   Store,
@@ -11,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AddressCard, AddressFormModal } from '@/components/addresses';
+import { MobileOtpPanel } from '@/components/auth/mobile-otp-panel';
 import { ErrorState } from '@/components/global/error-state';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerProfile } from './helper';
@@ -22,6 +24,8 @@ import {
   InputGroup,
   InputLabel,
   MutedCopy,
+  PhoneEditCard,
+  PhoneStatusRow,
   ProfileHeader,
   ProfileSection,
   ProfileSub,
@@ -71,19 +75,6 @@ export default function CustomerProfilePage() {
           </InputGroup>
 
           <InputGroup>
-            <InputLabel>{t('customer.phoneLabel')}</InputLabel>
-            <Input
-              type="tel"
-              inputMode="tel"
-              value={profile.phone}
-              onChange={e => profile.setPhone(e.target.value)}
-              placeholder={t('customer.phonePlaceholder')}
-              size="large"
-              maxLength={20}
-            />
-          </InputGroup>
-
-          <InputGroup>
             <InputLabel>{t('customer.accountRole')}</InputLabel>
             <IdentityPill>
               <span>{profile.roleLabel}</span>
@@ -107,6 +98,64 @@ export default function CustomerProfilePage() {
             {t('customer.saveProfile')}
           </Button>
         </SaveWrap>
+      </ProfileSection>
+
+      <ProfileSection>
+        <SectionHeader>
+          <SectionTitleRow>
+            <Phone size={18} aria-hidden="true" />
+            <SectionTitle>{t('customer.phoneLabel')}</SectionTitle>
+          </SectionTitleRow>
+          {profile.isPhoneVerified ? (
+            <Tag color="green">{t('customer.phoneVerifiedBadge')}</Tag>
+          ) : profile.user?.phone ? (
+            <Tag color="orange">{t('customer.phoneUnverifiedBadge')}</Tag>
+          ) : (
+            <Tag color="red">{t('customer.phoneMissingBadge')}</Tag>
+          )}
+        </SectionHeader>
+
+        <PhoneStatusRow>
+          <IdentityPill>
+            <span>
+              {profile.user?.phone || t('customer.phoneMissingBadge')}
+            </span>
+            {profile.isPhoneVerified ? (
+              <VerifiedBadge>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>{t('customer.phoneVerifiedBadge')}</span>
+              </VerifiedBadge>
+            ) : null}
+          </IdentityPill>
+
+          {!profile.editingPhone && (
+            <Button
+              type={profile.isPhoneVerified ? 'default' : 'primary'}
+              onClick={profile.startPhoneEdit}
+            >
+              {t('customer.phoneChangeOrVerify')}
+            </Button>
+          )}
+        </PhoneStatusRow>
+
+        <SmallNote>{t('customer.phoneVerifyPendingNote')}</SmallNote>
+
+        {profile.editingPhone && (
+          <PhoneEditCard>
+            <MobileOtpPanel
+              phone={profile.pendingPhone}
+              onPhoneChange={profile.setPendingPhone}
+              allowPhoneEdit
+              allowSaveWithoutSms
+              secondaryAction={{
+                label: t('customer.cancelPhoneEdit'),
+                onClick: profile.cancelPhoneEdit,
+              }}
+              onVerified={profile.handlePhoneVerified}
+              onSavedUnverified={profile.handlePhoneSavedPending}
+            />
+          </PhoneEditCard>
+        )}
       </ProfileSection>
 
       <ProfileSection>

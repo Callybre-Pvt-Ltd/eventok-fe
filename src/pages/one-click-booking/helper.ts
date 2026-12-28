@@ -18,6 +18,7 @@ import type {
   WizardStep,
 } from '@/types/one-click-booking';
 import { withNextPath } from '@/utils/auth/auth-return';
+import { needsMobileCollection } from '@/utils/auth/post-auth';
 import {
   contactErrors,
   emptyEventDetails,
@@ -188,6 +189,8 @@ export function useOneClickBooking(defaultMode: BookingMode) {
     if (!session) {
       // The draft is already saved, so login can come straight back here.
       navigate(withNextPath(ROUTES.LOGIN, `${pathname}${search}`));
+    } else if (needsMobileCollection(session.user)) {
+      navigate(withNextPath(ROUTES.COMPLETE_PROFILE, `${pathname}${search}`));
     } else if (!isClean(eventErrors(details))) {
       // The date in the top bar was removed after the first step.
       setErrors(eventErrors(details));

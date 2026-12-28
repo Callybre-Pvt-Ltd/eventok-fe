@@ -7,12 +7,15 @@ export interface User {
   email: string;
   name: string;
   phone?: string;
+  phoneVerified?: boolean;
+  phoneVerifiedAt?: string | null;
   role: UserRole;
   city: string;
   avatar?: string;
   vendorStatus?: VendorStatus;
   vendorId?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface Session {

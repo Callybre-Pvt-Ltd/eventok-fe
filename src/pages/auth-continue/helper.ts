@@ -1,14 +1,35 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/auth/use-auth';
 import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/hooks/auth/use-auth';
 import { readNextPath, withNextPath } from '@/utils/auth/auth-return';
-import { getPostAuthPath, getSafeReturnPath } from '@/utils/auth/post-auth';
+import {
+  getPostAuthPath,
+  getSafeReturnPath,
+  needsMobileCollection,
+} from '@/utils/auth/post-auth';
 import type { Session } from '@/types';
 
 /** Route each role to its proper portal or storefront destination. */
 const landingPath = (session: Session) =>
   getPostAuthPath(session.user.role, session.user.vendorStatus);
+
+const resolveAuthContinueTarget = (
+  session: Session,
+  nextPath: string | null,
+): string => {
+  if (needsMobileCollection(session.user)) {
+    return withNextPath(ROUTES.COMPLETE_PROFILE, nextPath);
+  }
+  return nextPath
+    ? getSafeReturnPath(
+        nextPath,
+        session.user.role,
+        session.user.vendorStatus,
+        session.user.vendorId,
+      )
+    : landingPath(session);
+};
 
 /** Resolves the correct portal after Clerk sign-in / SSO completes. */
 export function useAuthContinuePage() {
@@ -33,31 +54,14 @@ export function useAuthContinuePage() {
     void refreshSession().then(next => {
       setRetrying(false);
       if (next) {
-        const target = nextPath
-          ? getSafeReturnPath(
-              nextPath,
-              next.user.role,
-              next.user.vendorStatus,
-              next.user.vendorId,
-            )
-          : landingPath(next);
-        navigate(target, { replace: true });
+        navigate(resolveAuthContinueTarget(next, nextPath), { replace: true });
       }
     });
   };
 
   return {
-    // An explicit safe destination (e.g. checkout) wins over the default landing page.
-    redirectTo: session
-      ? nextPath
-        ? getSafeReturnPath(
-            nextPath,
-            session.user.role,
-            session.user.vendorStatus,
-            session.user.vendorId,
-          )
-        : landingPath(session)
-      : null,
+    // Missing mobile always stops at mandatory Complete Profile first.
+    redirectTo: session ? resolveAuthContinueTarget(session, nextPath) : null,
     loginPath:
       !session && !isSignedIn && !isLoading
         ? withNextPath(ROUTES.LOGIN, nextPath)

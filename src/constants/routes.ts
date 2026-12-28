@@ -22,6 +22,7 @@ export const ROUTES = {
   CONTACT: '/contact',
   LOGIN: '/login',
   REGISTER: '/register',
+  COMPLETE_PROFILE: '/complete-profile',
   ONBOARDING: '/onboarding',
   SSO_CALLBACK: '/sso-callback',
   AUTH_CONTINUE: '/auth/continue',

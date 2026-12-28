@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { MobileOtpPanel } from '@/components/auth/mobile-otp-panel';
 import { SocialButtons } from '@/components/auth/social-buttons';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -29,6 +30,35 @@ export default function RegisterPage() {
   const { t, palette, draft, error } = page;
 
   if (page.redirectTo) return <Navigate to={page.redirectTo} replace />;
+
+  if (page.verifyPhone) {
+    return (
+      <AuthShell mode="register">
+        <AuthTitle $palette={palette}>{t('auth.verifyPhoneTitle')}</AuthTitle>
+        <AuthSubtitle $palette={palette}>
+          {t('auth.completeProfilePhoneHint')}
+        </AuthSubtitle>
+        {error && (
+          <ErrorMsg role="alert" $palette={palette}>
+            {error}
+          </ErrorMsg>
+        )}
+        <MobileOtpPanel
+          phone={draft.phone}
+          onPhoneChange={phone => page.updateDraft({ phone })}
+          allowPhoneEdit
+          allowSaveWithoutSms
+          autoSendOnMount
+          onVerified={page.handlePhoneVerified}
+          onSavedUnverified={page.handleSkipPhoneOtp}
+          secondaryAction={{
+            label: t('auth.saveMobileUnverified'),
+            onClick: () => void page.handleSkipPhoneOtp(),
+          }}
+        />
+      </AuthShell>
+    );
+  }
 
   if (page.verifying) {
     return (
@@ -139,6 +169,21 @@ export default function RegisterPage() {
           void page.submit();
         }}
       >
+        <Field $palette={palette}>
+          <Label $palette={palette} htmlFor="register-name">
+            {t('auth.name')}
+          </Label>
+          <Input
+            id="register-name"
+            $palette={palette}
+            type="text"
+            autoComplete="name"
+            placeholder={t('customer.addressFullNamePlaceholder')}
+            value={draft.name}
+            onChange={e => page.updateDraft({ name: e.target.value })}
+            required
+          />
+        </Field>
         <Field $palette={palette}>
           <Label $palette={palette} htmlFor="register-email">
             {t('auth.emailAddress')}

@@ -32,6 +32,7 @@ const ROUTES_MOCK = {
     HOME: '/',
     LOGIN: '/login',
     REGISTER: '/register',
+    COMPLETE_PROFILE: '/complete-profile',
     VENDOR_LOGIN: '/vendor-login',
     FORGOT_PASSWORD: '/forgot-password',
     SSO_CALLBACK: '/sso-callback',
@@ -59,6 +60,8 @@ const {
   setAuthIntent,
   peekAuthIntent,
   clearAuthStorage,
+  needsMobileCollection,
+  needsPhoneVerification,
 } = loadTsModule('src/utils/auth/post-auth.ts', {
   '@/constants/routes': ROUTES_MOCK,
   '@/utils/auth/auth-return': authReturn,
@@ -66,7 +69,12 @@ const {
 
 const { checkRouteAccess } = loadTsModule('src/routes/helper.ts', {
   '@/constants/routes': ROUTES_MOCK,
-  '@/utils/auth/post-auth': { getPostAuthPath },
+  '@/utils/auth/auth-return': authReturn,
+  '@/utils/auth/post-auth': {
+    getPostAuthPath,
+    needsMobileCollection,
+    needsPhoneVerification,
+  },
 });
 
 function createMemoryStorage() {

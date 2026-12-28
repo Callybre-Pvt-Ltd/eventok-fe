@@ -18,6 +18,7 @@ export interface AdminUser {
   name: string;
   email: string;
   phone: string;
+  phoneVerified: boolean;
   role: UserRole;
   status: AdminUserStatus;
   createdAt: string;
@@ -94,6 +95,7 @@ interface ApiAdminUser {
   email: string;
   full_name: string;
   phone: string | null;
+  phone_verified?: boolean;
   role: BackendRole;
   status: string;
   created_at: string;
@@ -121,6 +123,7 @@ const mapUser = (user: ApiAdminUser): AdminUser => ({
   name: user.full_name,
   email: user.email,
   phone: user.phone ?? '',
+  phoneVerified: Boolean(user.phone_verified),
   role: FRONTEND_ROLES[user.role],
   status: user.status.toLowerCase() as AdminUserStatus,
   createdAt: user.created_at,
