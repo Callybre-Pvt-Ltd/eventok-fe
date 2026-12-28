@@ -80,8 +80,8 @@ export const ColumnLink = styled(Link)`
 export const FooterLink = ColumnLink;
 
 export const BottomBar = styled.div`
-  max-width: 1400px;
-  margin: 2.25rem auto 0;
+  ${pageWidth}
+  margin-top: 2.25rem;
   padding-block: 1rem 1.25rem;
   border-top: 1px solid #e8e1d5;
   text-align: center;

@@ -5,6 +5,7 @@ import {
   DEFAULT_CATEGORY_TILES,
   EVENT_TYPE_FILTERS,
 } from '@/constants/catalog';
+import { ROUTES } from '@/constants/routes';
 import { catalogService } from '@/services';
 import type { CatalogEventType } from '@/types/catalog';
 
@@ -19,6 +20,8 @@ export function useCategoryTiles(limit?: number) {
   });
 
   const all = data?.length ? data : DEFAULT_CATEGORY_TILES;
+  const shopHref =
+    filter === 'all' ? ROUTES.SHOP : `${ROUTES.SHOP}?event=${filter}`;
 
   return {
     categories: all
@@ -31,5 +34,6 @@ export function useCategoryTiles(limit?: number) {
     ).map(option => ({ value: option.value, label: t(option.labelKey) })),
     filter,
     setFilter,
+    shopHref,
   };
 }

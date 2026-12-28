@@ -1,7 +1,7 @@
 import { getCategoryPhoto } from '@/utils/storefront/category-photos';
 import { photoProps } from '@/utils/images';
 import type { CatalogCategory } from '@/types/catalog';
-import { Name, Photo, PhotoWrap, Root } from './styled';
+import { Name, NameText, Photo, PhotoWrap, Root } from './styled';
 
 interface CategoryCardProps {
   category: Pick<CatalogCategory, 'name' | 'slug'>;
@@ -17,7 +17,9 @@ export function CategoryCard({ category }: CategoryCardProps) {
           loading="lazy"
         />
       </PhotoWrap>
-      <Name>{category.name}</Name>
+      <Name>
+        <NameText>{category.name}</NameText>
+      </Name>
     </Root>
   );
 }

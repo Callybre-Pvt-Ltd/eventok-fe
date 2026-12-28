@@ -16,10 +16,10 @@ export const Heading = styled.h2`
 
 export const Grid = styled(CategoryGrid)`
   ${media.md} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --cards: 3;
   }
 
   ${media.lg} {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --cards: 6;
   }
 `;

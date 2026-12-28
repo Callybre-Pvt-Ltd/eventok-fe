@@ -239,12 +239,13 @@ export const OfferCtaPill = styled.span`
 export const OfferCard = styled(Link)`
   ${cardSurface}
   ${cardHover}
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 0.375rem;
-  padding: 1.25rem;
+  padding: 1.25rem 1.35rem;
   background: var(--color-primary-light);
   color: var(--color-text);
   text-decoration: none;
@@ -252,6 +253,52 @@ export const OfferCard = styled(Link)`
   &:hover ${OfferCtaPill} {
     background: var(--color-primary-hover);
   }
+`;
+
+export const OfferBg = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 55%;
+  transition: transform 0.35s ease;
+
+  ${OfferCard}:hover & {
+    transform: scale(1.04);
+  }
+`;
+
+export const OfferScrim = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    95deg,
+    rgba(255, 247, 237, 0.97) 0%,
+    rgba(255, 247, 237, 0.94) 55%,
+    rgba(255, 247, 237, 0.62) 100%
+  );
+
+  ${media.md} {
+    background: linear-gradient(
+      95deg,
+      rgba(255, 247, 237, 0.98) 0%,
+      rgba(255, 247, 237, 0.92) 48%,
+      rgba(255, 247, 237, 0.68) 72%,
+      rgba(255, 247, 237, 0.22) 100%
+    );
+  }
+`;
+
+export const OfferBody = styled.div`
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  max-width: 22rem;
 `;
 
 export const OfferHeadline = styled.h2`

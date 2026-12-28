@@ -101,6 +101,9 @@ export const storefront = {
   budgetUnder1l: 'Under ₹1,00,000',
   categoriesTitle: 'Browse by category',
   categoriesAll: 'All categories',
+  categoriesExploreTitle: 'Explore all categories',
+  categoriesExploreText:
+    'Compare verified decorators, caterers, and venues across our catalog.',
   categoriesLead: 'Pick what you need and see the vendors who offer it.',
   railAll: 'All',
   packagesViewAll: 'View All Packages',
@@ -209,10 +212,12 @@ export const storefront = {
   guideTitle: 'Good to know about {{category}}',
   guideChecks: 'Before you book',
   guideQuestions: 'Common questions',
+  homeIntroEyebrow: 'Plan with clarity',
   homeIntroTitle: 'Find event organisers, decorators and caterers in India',
   homeIntroText:
     'EventOK is one place to plan weddings, birthdays, naming ceremonies, anniversaries and office events. Compare decorators, caterers, photographers, DJs and venues, see what each one costs and includes, and send your booking requests together.',
   homeIntroMore: 'How to choose an event organiser',
+  homeIntroDirectoryTitle: 'Browse every category',
   pickedForYou: 'Picked for you',
   pickedForYouText: 'Based on what you viewed and added.',
   popularTitle: 'Popular services',
