@@ -84,6 +84,7 @@ export const PRIVATE_ROUTE_SEO: RouteSeo[] = [
   { path: ROUTES.AUTH_CONTINUE, titleKey: 'seo.loginTitle' },
   { path: ROUTES.SSO_CALLBACK, titleKey: 'seo.loginTitle' },
   { path: ROUTES.REGISTER, titleKey: 'seo.registerTitle' },
+  { path: ROUTES.COMPLETE_PROFILE, titleKey: 'seo.accountTitle' },
   { path: ROUTES.CART, titleKey: 'seo.cartTitle' },
   { path: ROUTES.CHECKOUT, titleKey: 'seo.checkoutTitle' },
   { path: `${ROUTES.CUSTOMER}/*`, titleKey: 'seo.accountTitle' },
