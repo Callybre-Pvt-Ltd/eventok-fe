@@ -3,10 +3,14 @@ import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AddressSelector } from '@/components/addresses';
+import { ENV } from '@/config/env';
+import { ErrorState } from '@/components/global/error-state';
+import { LoadingState } from '@/components/global/loading-state';
 import { StoreLayout } from '@/components/storefront/store-layout';
 import { RecommendationStrip } from '@/components/storefront/recommendation-strip';
 import { ROUTES } from '@/constants/routes';
 import { formatPrice } from '@/utils/storefront/pricing';
+import { photoProps } from '@/utils/images';
 import { usePackageDetailPage } from './helper';
 import {
   Aside,
@@ -32,10 +36,8 @@ import {
   ServicePrice,
   ServiceThumb,
   ThumbFallback,
-  StateWrap,
   Strike,
   Title,
-  VendorName,
 } from './styled';
 
 export default function PackageDetailPage() {
@@ -45,6 +47,7 @@ export default function PackageDetailPage() {
     recommendations,
     isLoading,
     error,
+    retry,
     eventDate,
     setEventDate,
     eventType,
@@ -69,9 +72,11 @@ export default function PackageDetailPage() {
             <ArrowLeft size={15} />
             {t('storefront.packagesBack')}
           </BackLink>
-          <StateWrap>
-            {isLoading ? t('common.loading') : error ?? t('common.error')}
-          </StateWrap>
+          {isLoading ? (
+            <LoadingState />
+          ) : (
+            <ErrorState message={error ?? undefined} onRetry={retry} />
+          )}
         </Page>
       </StoreLayout>
     );
@@ -88,7 +93,6 @@ export default function PackageDetailPage() {
         <Layout>
           <div>
             <Hero>
-              {pkg.vendorName && <VendorName>{pkg.vendorName}</VendorName>}
               <Title>{pkg.name}</Title>
               {pkg.description && <Description>{pkg.description}</Description>}
             </Hero>
@@ -103,7 +107,7 @@ export default function PackageDetailPage() {
                 <ServiceCard key={service.id}>
                   {service.images[0] ? (
                     <ServiceThumb
-                      src={service.images[0]}
+                      {...photoProps(service.images[0], 'card')}
                       alt={service.title}
                       loading="lazy"
                     />
@@ -154,7 +158,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventDate')}</PriceLabel>
             <DatePicker
-              size="large"
               value={eventDate ? dayjs(eventDate) : null}
               onChange={value =>
                 setEventDate(value ? value.format('YYYY-MM-DD') : '')
@@ -166,7 +169,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventType')}</PriceLabel>
             <Input
-              size="large"
               value={eventType}
               onChange={e => setEventType(e.target.value)}
               placeholder="Wedding, Reception, Birthday..."
@@ -174,7 +176,6 @@ export default function PackageDetailPage() {
 
             <PriceLabel>{t('storefront.packageEventTime')}</PriceLabel>
             <TimePicker
-              size="large"
               format="h:mm A"
               use12Hours
               minuteStep={15}
@@ -207,18 +208,18 @@ export default function PackageDetailPage() {
                 ? t('storefront.packageBook')
                 : t('storefront.checkoutSignInToBook')}
             </BookButton>
-            <Note>{t('storefront.packageBookNote')}</Note>
+            <Note>
+              {ENV.paymentsEnabled
+                ? t('storefront.checkoutPayLater')
+                : t('storefront.noPaymentNow')}
+            </Note>
           </Aside>
         </Layout>
 
-        {recommendations.length > 0 ? (
-          <RecommendationStrip
-            title="Pair Extras With This Package"
-            subtitle="Customers booking bundles often add these complementary services"
-            items={recommendations}
-            showFilters
-          />
-        ) : null}
+        <RecommendationStrip
+          title={t('storefront.pdpRelated')}
+          items={recommendations}
+        />
       </Page>
     </StoreLayout>
   );

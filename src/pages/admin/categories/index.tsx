@@ -1,33 +1,28 @@
-import { Button, Input, Modal, Table } from 'antd';
+import { Button, Input, Popconfirm } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Pencil, Plus } from 'lucide-react';
+import { LayoutGrid, Pencil, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AdminDataTable } from '@/components/admin/data-table';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { CustomAntdSearchInput } from '@/components/global/custom-antd-search-input';
-import { ErrorState } from '@/components/global/error-state';
-import { LoadingState } from '@/components/global/loading-state';
-import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import {
+  AdminStatusBadge,
+  AdminToolbar,
+  AdminToolbarLeft,
+  CellPrimary,
+} from '@/components/ui/admin-table';
+import { Field, FieldLabel, FormModal } from '@/components/ui/form-modal';
+import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import type { Category } from '@/types';
 import { useAdminCategories } from './helper';
-import {
-  FormBody,
-  FormLabel,
-  FormRow,
-  NameText,
-  PageHeader,
-  PageTitle,
-  RowActions,
-  StatusTag,
-  Toolbar,
-  ToolbarSearch,
-} from './styled';
+import { CountText, RowActions, ToolbarSearch } from './styled';
 
 export default function AdminCategoriesPage() {
   const { t } = useTranslation();
-  const { palette } = usePortalPalette();
   const {
     categories,
     totalCount,
-    isLoading,
+    isFetching,
     error,
     refetch,
     search,
@@ -41,18 +36,16 @@ export default function AdminCategoriesPage() {
     openEdit,
     closeForm,
     saveMutation,
-    toggleActiveMutation,
+    toggleActive,
+    togglingId,
   } = useAdminCategories();
-
-  if (isLoading) return <LoadingState />;
-  if (error) return <ErrorState message={error} onRetry={() => refetch()} />;
 
   const columns: ColumnsType<Category> = [
     {
       title: t('admin.categoryName'),
       dataIndex: 'name',
       key: 'name',
-      render: (name: string) => <NameText>{name}</NameText>,
+      render: (name: string) => <CellPrimary>{name}</CellPrimary>,
     },
     {
       title: t('admin.categoryServices'),
@@ -63,36 +56,54 @@ export default function AdminCategoriesPage() {
     {
       title: t('admin.status'),
       key: 'status',
-      render: (_value, record) => (
-        <StatusTag $active={record.isActive ?? true}>
-          {record.isActive ?? true
-            ? t('admin.categoryActive')
-            : t('admin.categoryInactive')}
-        </StatusTag>
-      ),
+      render: (_, category) => {
+        const status = category.isActive ? 'active' : 'inactive';
+        return (
+          <AdminStatusBadge
+            status={status}
+            label={t(`admin.statuses.${status}`)}
+          />
+        );
+      },
     },
     {
-      title: '',
+      title: t('admin.actions'),
       key: 'actions',
-      render: (_value, record) => (
+      align: 'right',
+      render: (_, category) => (
         <RowActions>
           <Button
             size="small"
             icon={<Pencil size={14} />}
-            onClick={() => openEdit(record)}
+            onClick={() => openEdit(category)}
           >
             {t('admin.edit')}
           </Button>
-          <Button
-            size="small"
-            danger={record.isActive ?? true}
-            loading={toggleActiveMutation.isPending}
-            onClick={() => toggleActiveMutation.mutate(record)}
-          >
-            {record.isActive ?? true
-              ? t('admin.categoryDeactivate')
-              : t('admin.categoryActivate')}
-          </Button>
+          {category.isActive ? (
+            <Popconfirm
+              title={t('admin.categoryDeactivateTitle', {
+                name: category.name,
+              })}
+              description={t('admin.categoryDeactivatePrompt', {
+                count: category.serviceCount ?? 0,
+              })}
+              okText={t('admin.categoryDeactivate')}
+              cancelText={t('admin.cancel')}
+              onConfirm={() => toggleActive(category)}
+            >
+              <Button size="small" danger loading={togglingId === category.id}>
+                {t('admin.categoryDeactivate')}
+              </Button>
+            </Popconfirm>
+          ) : (
+            <Button
+              size="small"
+              loading={togglingId === category.id}
+              onClick={() => toggleActive(category)}
+            >
+              {t('admin.categoryActivate')}
+            </Button>
+          )}
         </RowActions>
       ),
     },
@@ -100,70 +111,77 @@ export default function AdminCategoriesPage() {
 
   return (
     <>
-      <PageHeader>
-        <PageTitle $palette={palette}>{t('admin.categories')}</PageTitle>
-        <Button type="primary" icon={<Plus size={16} />} onClick={openCreate}>
-          {t('admin.addCategory')}
-        </Button>
-      </PageHeader>
-
-      <Toolbar>
-        <ToolbarSearch>
-          <CustomAntdSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t('admin.categorySearchPlaceholder')}
-          />
-        </ToolbarSearch>
-        <span>
-          {t('admin.categoryCount', {
-            shown: categories.length,
-            total: totalCount,
-          })}
-        </span>
-      </Toolbar>
-
-      <Table
-        dataSource={categories}
-        columns={columns}
-        rowKey="id"
-        pagination={{ pageSize: 10 }}
-        locale={{ emptyText: t('admin.categoryEmpty') }}
-        bordered
+      <AdminPageHeader
+        eyebrow={t('admin.navCatalogue')}
+        title={t('admin.categories')}
+        lead={t('admin.categoriesLead')}
+        extra={
+          <Button type="primary" icon={<Plus size={16} />} onClick={openCreate}>
+            {t('admin.addCategory')}
+          </Button>
+        }
       />
 
-      <Modal
+      <AdminToolbar>
+        <AdminToolbarLeft>
+          <ToolbarSearch>
+            <CustomAntdSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder={t('admin.categorySearchPlaceholder')}
+            />
+          </ToolbarSearch>
+          <CountText>
+            {t('admin.categoryCount', {
+              shown: categories.length,
+              total: totalCount,
+            })}
+          </CountText>
+        </AdminToolbarLeft>
+      </AdminToolbar>
+
+      <AdminDataTable
+        rows={categories}
+        columns={columns}
+        isFetching={isFetching}
+        error={error}
+        refetch={refetch}
+        emptyText={t('admin.categoryEmpty')}
+        pagination={{ pageSize: ADMIN_PAGE_SIZE, showSizeChanger: false }}
+      />
+
+      <FormModal
         open={isFormOpen}
+        onClose={closeForm}
+        icon={LayoutGrid}
         title={isEditing ? t('admin.editCategory') : t('admin.addCategory')}
-        okText={isEditing ? t('admin.save') : t('admin.addCategory')}
-        cancelText={t('admin.cancel')}
-        confirmLoading={saveMutation.isPending}
-        onCancel={closeForm}
-        onOk={() => saveMutation.mutate(form)}
-        destroyOnHidden
+        width={460}
+        primaryLabel={isEditing ? t('admin.save') : t('admin.addCategory')}
+        primaryLoading={saveMutation.isPending}
+        primaryDisabled={!form.name.trim()}
+        onPrimary={() => saveMutation.mutate(form)}
+        secondaryLabel={t('admin.cancel')}
       >
-        <FormBody>
-          <FormRow>
-            <FormLabel>{t('admin.categoryName')}</FormLabel>
-            <Input
-              value={form.name}
-              onChange={event => setName(event.target.value)}
-              placeholder={t('admin.categoryNamePlaceholder')}
-              maxLength={100}
-              autoFocus
-            />
-          </FormRow>
-          <FormRow>
-            <FormLabel>{t('admin.categoryIcon')}</FormLabel>
-            <Input
-              value={form.icon}
-              onChange={event => setIcon(event.target.value)}
-              placeholder={t('admin.categoryIconPlaceholder')}
-              maxLength={255}
-            />
-          </FormRow>
-        </FormBody>
-      </Modal>
+        <Field>
+          <FieldLabel>{t('admin.categoryName')}</FieldLabel>
+          <Input
+            value={form.name}
+            onChange={event => setName(event.target.value)}
+            placeholder={t('admin.categoryNamePlaceholder')}
+            maxLength={100}
+            autoFocus
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{t('admin.categoryIcon')}</FieldLabel>
+          <Input
+            value={form.icon}
+            onChange={event => setIcon(event.target.value)}
+            placeholder={t('admin.categoryIconPlaceholder')}
+            maxLength={255}
+          />
+        </Field>
+      </FormModal>
     </>
   );
 }

@@ -33,6 +33,10 @@ const ROUTES_MOCK = {
     LOGIN: '/login',
     REGISTER: '/register',
     COMPLETE_PROFILE: '/complete-profile',
+    VENDOR_LOGIN: '/vendor-login',
+    FORGOT_PASSWORD: '/forgot-password',
+    SSO_CALLBACK: '/sso-callback',
+    AUTH_CONTINUE: '/auth/continue',
     VENDOR_DASHBOARD: '/vendor/dashboard',
     VENDOR_PENDING: '/vendor/pending',
     ADMIN_DASHBOARD: '/admin/dashboard',
@@ -48,6 +52,7 @@ const authReturn = loadTsModule('src/utils/auth/auth-return.ts', {
 });
 const postAuth = loadTsModule('src/utils/auth/post-auth.ts', {
   '@/constants/routes': ROUTES_MOCK,
+  '@/utils/auth/auth-return': authReturn,
 });
 const routesHelper = loadTsModule('src/routes/helper.ts', {
   '@/constants/routes': ROUTES_MOCK,
@@ -212,9 +217,9 @@ test('registration, login, auth-continue, checkout, and profile separate email O
   const registerHelper = read('src/pages/register/helper.ts');
   const registerPage = read('src/pages/register/index.tsx');
   assert.match(registerHelper, /finalizePostEmailVerification/);
-  assert.match(registerHelper, /mobilePendingOtp/);
-  assert.match(registerHelper, /verify_phone/);
-  assert.match(registerHelper, /needsMobileCollection/);
+  assert.match(registerHelper, /verifyPhone/);
+  assert.match(registerHelper, /authService\.getPhoneVerificationStatus/);
+  assert.match(registerHelper, /registerSuccessMobilePending/);
   assert.match(registerPage, /auth\.name/);
   assert.match(registerPage, /MobileOtpPanel/);
   assert.match(registerPage, /allowSaveWithoutSms/);
@@ -255,8 +260,10 @@ test('registration, login, auth-continue, checkout, and profile separate email O
   assert.match(oneClickHelper, /needsMobileCollection/);
 
   const adminCustomers = read('src/pages/admin/customers/index.tsx');
+  const adminSvc = read('src/services/adminService.ts');
   assert.match(adminCustomers, /phoneVerified/);
   assert.match(adminCustomers, /Pending Verification/);
+  assert.match(adminSvc, /phone_verified/);
 
   const otpHelper = read('src/components/auth/mobile-otp-panel/helper.ts');
   const otpIndex = read('src/components/auth/mobile-otp-panel/index.tsx');

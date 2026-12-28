@@ -1,20 +1,15 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import { fontFamily, fontSizes, media, pageWidth, radii } from '@/theme';
 
 export const ShowcaseSection = styled.section`
   width: 100%;
   background: var(--color-bg);
-  padding: 2rem clamp(1rem, 3vw, 2.5rem);
-
-  ${media.lg} {
-    padding: 2.75rem clamp(1.25rem, 3vw, 2.5rem);
-  }
+  padding-block: 1.5rem;
 `;
 
 export const ShowcaseInner = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
 `;
 
 export const SplitLayout = styled.div`

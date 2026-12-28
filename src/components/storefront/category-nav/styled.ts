@@ -1,12 +1,12 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontSizes, media, radii } from '@/theme';
+import { fontSizes, media, pageWidth } from '@/theme';
 
 export const NavBar = styled.nav`
   position: relative;
   width: 100%;
-  background: #ffffff;
-  border-bottom: 1px solid #e8e1d5;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
   overflow: visible;
   transition: background 0.25s ease, border-color 0.25s ease;
   z-index: 10;
@@ -16,14 +16,11 @@ export const NavScroller = styled.div`
   display: flex;
   align-items: stretch;
   gap: 1.5rem;
-  padding: 0 clamp(1rem, 3vw, 2.5rem);
 
   @media (max-width: 575px) {
     gap: 0.875rem;
-    padding: 0 0.75rem;
   }
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -69,45 +66,4 @@ export const NavTrigger = styled(Link)<{ $active?: boolean }>`
   &:hover {
     color: var(--color-primary);
   }
-`;
-
-export const Flyout = styled.div`
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 30;
-  min-width: 16rem;
-  padding: 0.75rem;
-  border-radius: ${radii.md};
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-4px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  display: grid;
-  gap: 0.125rem;
-`;
-
-export const FlyoutLink = styled(Link)`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.625rem;
-  border-radius: ${radii.sm};
-  font-size: ${fontSizes.sm};
-  font-weight: 600;
-  color: var(--color-text);
-  text-decoration: none;
-
-  &:hover {
-    background: var(--color-primary-light);
-    color: var(--color-primary);
-  }
-`;
-
-export const FlyoutCount = styled.span`
-  font-size: ${fontSizes.xs};
-  color: var(--color-text-muted);
 `;

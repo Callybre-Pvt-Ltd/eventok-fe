@@ -3,6 +3,7 @@ import { usePasswordInput } from './helper';
 import { PasswordField, ToggleButton, Wrap } from './styled';
 
 interface PasswordInputProps {
+  id?: string;
   name?: string;
   value?: string;
   onChange?: (value: string) => void;
@@ -12,6 +13,7 @@ interface PasswordInputProps {
 }
 
 export function PasswordInput({
+  id,
   name,
   value,
   onChange,
@@ -24,6 +26,7 @@ export function PasswordInput({
   return (
     <Wrap>
       <PasswordField
+        id={id}
         $palette={palette}
         name={name}
         type={visible ? 'text' : 'password'}

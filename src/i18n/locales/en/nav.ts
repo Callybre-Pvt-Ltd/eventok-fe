@@ -18,5 +18,6 @@ export const nav = {
   menu: 'Site menu',
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
+  toggleSidebar: 'Toggle sidebar',
   menuTagline: 'Curated vendors. Protected communication. Exceptional events.',
 };

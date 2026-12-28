@@ -7,6 +7,7 @@ export const SelectorWrap = styled.div<{ $palette: ThemePalette }>`
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+  min-width: 0;
   padding: 1rem 1.125rem;
   border-radius: ${radii.lg};
   background: ${({ $palette }) => $palette.background};
@@ -57,25 +58,20 @@ export const CardsGrid = styled.div<{ $compact?: boolean }>`
   gap: 0.875rem;
 
   ${media.belowSm} {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.25rem;
+
+    > * {
+      flex: 0 0 86%;
+      scroll-snap-align: start;
+    }
+
+    > :only-child {
+      flex-basis: 100%;
+    }
   }
-`;
-
-export const EmptyBox = styled.div<{ $palette: ThemePalette }>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 1rem;
-  border-radius: ${radii.md};
-  background: ${({ $palette }) => $palette.surface};
-  border: 1px dashed ${({ $palette }) => $palette.border};
-`;
-
-export const EmptyCopy = styled.p<{ $palette: ThemePalette }>`
-  margin: 0;
-  font-size: ${fontSizes.sm};
-  color: ${({ $palette }) => $palette.textSecondary};
 `;
 
 export const ErrorBox = styled.div<{ $palette: ThemePalette }>`

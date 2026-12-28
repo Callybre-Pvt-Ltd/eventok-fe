@@ -1,7 +1,4 @@
-import { useState } from 'react';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -14,15 +11,12 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { TooltipContentProps } from 'recharts';
 import { useTranslation } from 'react-i18next';
+import { ChartTooltip } from '@/components/admin/chart-tooltip';
+import { VendorKpis } from '@/components/admin/vendor-kpis';
+import { VendorTrend } from '@/components/admin/vendor-trend';
 import { EmptyState } from '@/components/global/empty-state';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
-import {
-  StatCard,
-  StatLabel,
-  StatValue,
-} from '@/components/ui/portal-primitives/styled';
 import type { VendorAnalytics } from '@/services/miscService';
 import type { VendorRangeDays } from './helper';
 import {
@@ -38,8 +32,6 @@ import {
   DonutLayout,
   DonutTotal,
   DonutWrap,
-  KpiMeta,
-  KpiRow,
   LegendDot,
   LegendLeft,
   LegendPct,
@@ -58,9 +50,6 @@ import {
   SegmentedGroup,
   StatusLegendList,
   StatusLegendRow,
-  TooltipCard,
-  TooltipTitle,
-  TooltipValue,
   WideChart,
 } from './styled';
 
@@ -69,7 +58,6 @@ export interface VendorOverviewProps {
   rangeDays?: VendorRangeDays;
   onRangeChange?: (days: VendorRangeDays) => void;
   isFetching?: boolean;
-  showKpis?: boolean;
   onSelectStatus?: (
     statusFilter: 'all' | 'approved' | 'pending' | 'rejected',
   ) => void;
@@ -105,12 +93,10 @@ export function VendorOverview({
   rangeDays = 30,
   onRangeChange,
   isFetching = false,
-  showKpis = true,
   onSelectStatus,
 }: VendorOverviewProps) {
   const { t } = useTranslation();
   const { palette } = usePortalPalette();
-  const [trendMode, setTrendMode] = useState<'daily' | 'cumulative'>('daily');
 
   // Colours come from the active theme palette so light and dark modes both work.
   const statusColors: Record<(typeof STATUS_ORDER)[number], string> = {
@@ -122,8 +108,6 @@ export function VendorOverview({
 
   const activePct = pctOf(data.active, data.total);
   const inactivePct = data.total > 0 ? 100 - activePct : 0;
-  const pendingReviewCount =
-    (data.byStatus.PENDING ?? 0) + (data.byStatus.UNDER_REVIEW ?? 0);
 
   const statusRows = STATUS_ORDER.map(status => {
     const value = data.byStatus[status] ?? 0;
@@ -152,47 +136,8 @@ export function VendorOverview({
     },
   ];
 
-  let running = 0;
-  let peakDay = { date: '', count: 0 };
-  const trendData = data.registrations.map(point => {
-    running += point.count;
-    if (point.count >= peakDay.count) {
-      peakDay = { date: point.date.slice(5), count: point.count };
-    }
-    return {
-      label: point.date.slice(5),
-      fullDate: point.date,
-      count: point.count,
-      cumulative: running,
-    };
-  });
-
-  const renderChartTooltip = ({
-    active,
-    payload,
-    label,
-  }: TooltipContentProps) => {
-    if (!active || !payload?.length) return null;
-    const item = payload[0];
-    const rowPayload = item.payload as
-      | { fullDate?: string; name?: string }
-      | undefined;
-    const rowTitle =
-      rowPayload?.fullDate ?? rowPayload?.name ?? String(label ?? '');
-    const numericVal = Number(item.value ?? 0);
-    return (
-      <TooltipCard $palette={palette}>
-        <TooltipTitle $palette={palette}>{rowTitle}</TooltipTitle>
-        <TooltipValue $palette={palette}>
-          {numericVal.toLocaleString()}{' '}
-          {numericVal === 1 ? 'vendor' : 'vendors'}
-        </TooltipValue>
-      </TooltipCard>
-    );
-  };
-
   return (
-    <OverviewWrap style={{ opacity: isFetching ? 0.78 : 1 }}>
+    <OverviewWrap $dimmed={isFetching}>
       <OverviewHeader>
         <OverviewHeading>
           <OverviewEyebrow>{t('admin.vendorAnalyticsEyebrow')}</OverviewEyebrow>
@@ -206,7 +151,7 @@ export function VendorOverview({
 
         {onRangeChange && (
           <ControlsRow>
-            <SegmentedGroup role="group" aria-label="Vendor registration range">
+            <SegmentedGroup role="group" aria-label={t('admin.vendorRange')}>
               {RANGE_OPTIONS.map(option => (
                 <SegmentBtn
                   key={option.days}
@@ -222,56 +167,7 @@ export function VendorOverview({
         )}
       </OverviewHeader>
 
-      {showKpis && (
-        <KpiRow>
-          <StatCard $palette={palette}>
-            <StatLabel $palette={palette}>{t('admin.totalVendors')}</StatLabel>
-            <StatValue $palette={palette}>
-              {data.total.toLocaleString()}
-            </StatValue>
-            <KpiMeta $palette={palette}>
-              {data.byStatus.APPROVED ?? 0} approved · {pendingReviewCount} in
-              review
-            </KpiMeta>
-          </StatCard>
-
-          <StatCard $palette={palette}>
-            <StatLabel $palette={palette}>{t('admin.activeVendors')}</StatLabel>
-            <StatValue $palette={palette} style={{ color: palette.success }}>
-              {data.active.toLocaleString()}
-            </StatValue>
-            <KpiMeta $palette={palette}>
-              {activePct}% of total vendors live
-            </KpiMeta>
-          </StatCard>
-
-          <StatCard $palette={palette}>
-            <StatLabel $palette={palette}>
-              {t('admin.inactiveVendors')}
-            </StatLabel>
-            <StatValue $palette={palette} style={{ color: palette.text }}>
-              {data.inactive.toLocaleString()}
-            </StatValue>
-            <KpiMeta $palette={palette}>
-              {inactivePct}% pending, rejected or paused
-            </KpiMeta>
-          </StatCard>
-
-          <StatCard $palette={palette}>
-            <StatLabel $palette={palette}>
-              {t('admin.registrationsInRange')} ({rangeDays}D)
-            </StatLabel>
-            <StatValue $palette={palette}>
-              {data.registrationsInRange.toLocaleString()}
-            </StatValue>
-            <KpiMeta $palette={palette}>
-              {peakDay.count > 0
-                ? `Peak ${peakDay.count} on ${peakDay.date}`
-                : `${data.from} → ${data.to}`}
-            </KpiMeta>
-          </StatCard>
-        </KpiRow>
-      )}
+      <VendorKpis data={data} rangeDays={rangeDays} />
 
       <ChartGrid>
         <ChartCard $palette={palette}>
@@ -279,7 +175,9 @@ export function VendorOverview({
             <ChartTitle $palette={palette}>
               {t('admin.vendorOverview')}
             </ChartTitle>
-            <CardHint $tone="success">{activePct}% active</CardHint>
+            <CardHint $tone="success">
+              {t('admin.percentActive', { percent: activePct })}
+            </CardHint>
           </CardHead>
 
           {data.total === 0 ? (
@@ -304,8 +202,8 @@ export function VendorOverview({
                       tick={{ fontSize: 12 }}
                     />
                     <Tooltip
-                      content={renderChartTooltip}
-                      cursor={{ fill: 'rgba(234, 88, 12, 0.06)' }}
+                      content={ChartTooltip}
+                      cursor={{ fill: palette.primaryLight }}
                     />
                     <Bar
                       dataKey="value"
@@ -358,7 +256,9 @@ export function VendorOverview({
             <ChartTitle $palette={palette}>
               {t('admin.vendorStatusMix')}
             </ChartTitle>
-            <CardHint $tone="neutral">{data.total} total</CardHint>
+            <CardHint $tone="neutral">
+              {t('admin.countTotal', { count: data.total })}
+            </CardHint>
           </CardHead>
 
           {donutSlices.length === 0 ? (
@@ -381,12 +281,14 @@ export function VendorOverview({
                         <Cell key={item.status} fill={item.color} />
                       ))}
                     </Pie>
-                    <Tooltip content={renderChartTooltip} />
+                    <Tooltip content={ChartTooltip} />
                   </PieChart>
                 </ResponsiveContainer>
                 <DonutCenter>
                   <DonutTotal $palette={palette}>{data.total}</DonutTotal>
-                  <DonutLabel $palette={palette}>Vendors</DonutLabel>
+                  <DonutLabel $palette={palette}>
+                    {t('admin.vendors')}
+                  </DonutLabel>
                 </DonutCenter>
               </DonutWrap>
 
@@ -416,101 +318,7 @@ export function VendorOverview({
         </ChartCard>
 
         <WideChart>
-          <ChartCard $palette={palette}>
-            <CardHead>
-              <ChartTitle $palette={palette}>
-                {t('admin.registrationTrend')}
-              </ChartTitle>
-              <ControlsRow>
-                <CardHint
-                  $tone={data.registrationsInRange > 0 ? 'primary' : 'neutral'}
-                >
-                  {data.registrationsInRange > 0
-                    ? `${data.registrationsInRange} new · ${data.from} → ${data.to}`
-                    : t('admin.noVendorData')}
-                </CardHint>
-                <SegmentedGroup
-                  role="group"
-                  aria-label="Registration chart view"
-                >
-                  <SegmentBtn
-                    type="button"
-                    $active={trendMode === 'daily'}
-                    onClick={() => setTrendMode('daily')}
-                  >
-                    {t('admin.dailyRegistrations')}
-                  </SegmentBtn>
-                  <SegmentBtn
-                    type="button"
-                    $active={trendMode === 'cumulative'}
-                    onClick={() => setTrendMode('cumulative')}
-                  >
-                    {t('admin.cumulativeRegistrations')}
-                  </SegmentBtn>
-                </SegmentedGroup>
-              </ControlsRow>
-            </CardHead>
-
-            {trendData.length === 0 ? (
-              <EmptyState description={t('admin.noVendorData')} />
-            ) : (
-              <ChartBody>
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <AreaChart
-                    data={trendData}
-                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient
-                        id="vendorTrendFill"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor={palette.primary}
-                          stopOpacity={0.35}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={palette.primary}
-                          stopOpacity={0.02}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      vertical={false}
-                      strokeDasharray="3 3"
-                      stroke={palette.border}
-                    />
-                    <XAxis
-                      dataKey="label"
-                      stroke={palette.textMuted}
-                      tick={{ fontSize: 12 }}
-                      minTickGap={18}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      stroke={palette.textMuted}
-                      tick={{ fontSize: 12 }}
-                    />
-                    <Tooltip content={renderChartTooltip} />
-                    <Area
-                      type="monotone"
-                      dataKey={trendMode === 'daily' ? 'count' : 'cumulative'}
-                      stroke={palette.primary}
-                      fill="url(#vendorTrendFill)"
-                      strokeWidth={2.5}
-                      activeDot={{ r: 5, fill: palette.primary }}
-                      isAnimationActive={false}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </ChartBody>
-            )}
-          </ChartCard>
+          <VendorTrend data={data} />
         </WideChart>
       </ChartGrid>
     </OverviewWrap>

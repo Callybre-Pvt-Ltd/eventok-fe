@@ -202,6 +202,7 @@ export const buildBookingAddressPayload = (
     mobileNumber?: string;
     venueAddress?: string;
     city?: string;
+    state?: string;
     pincode?: string;
   },
 ): {
@@ -214,6 +215,7 @@ export const buildBookingAddressPayload = (
   const origVenue = formatVenueStreetFromAddress(selectedAddress);
   const nextVenue = overrides?.venueAddress?.trim();
   const nextCity = overrides?.city?.trim();
+  const nextState = overrides?.state?.trim();
   const nextPin = overrides?.pincode?.trim();
   const nextName = overrides?.fullName?.trim();
   const nextPhone = overrides?.mobileNumber?.trim();
@@ -221,6 +223,7 @@ export const buildBookingAddressPayload = (
   const matchesSaved =
     (!nextVenue || nextVenue === origVenue) &&
     (!nextCity || nextCity === selectedAddress.city) &&
+    (!nextState || nextState === selectedAddress.state) &&
     (!nextPin || nextPin === selectedAddress.pincode) &&
     (!nextName || nextName === selectedAddress.fullName) &&
     (!nextPhone || nextPhone === selectedAddress.mobileNumber);
@@ -245,7 +248,7 @@ export const buildBookingAddressPayload = (
           ? null
           : selectedAddress.landmark ?? null,
       city: nextCity || selectedAddress.city,
-      state: selectedAddress.state,
+      state: nextState || selectedAddress.state,
       pincode: nextPin || selectedAddress.pincode,
       address_type: selectedAddress.addressType,
       formatted_address: formatAddressSummary({
@@ -253,7 +256,7 @@ export const buildBookingAddressPayload = (
         streetArea: undefined,
         landmark: undefined,
         city: nextCity || selectedAddress.city,
-        state: selectedAddress.state,
+        state: nextState || selectedAddress.state,
         pincode: nextPin || selectedAddress.pincode,
       }),
     },

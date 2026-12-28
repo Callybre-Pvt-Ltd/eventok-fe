@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useBasket } from '@/hooks/storefront/use-basket';
+import { useBookingGate } from '@/hooks/storefront/use-booking-gate';
 import type { CatalogService } from '@/types/catalog';
 import {
   discountPercent,
@@ -9,13 +9,15 @@ import {
 } from '@/utils/storefront/pricing';
 
 export function useProductCard(service: CatalogService) {
-  const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWishlisted } = useBasket();
+  const { cart, addToCart, removeFromCart } = useBasket();
+  const goToCheckout = useBookingGate();
 
   const book = useCallback(() => {
     addToCart(service.slug);
-    navigate('/cart');
-  }, [addToCart, navigate, service.slug]);
+    goToCheckout();
+  }, [addToCart, goToCheckout, service.slug]);
+
+  const isAdded = cart.some(line => line.serviceSlug === service.slug);
 
   return {
     to: `/product/${service.slug}`,
@@ -23,8 +25,9 @@ export function useProductCard(service: CatalogService) {
     original: formatPrice(service.originalPrice),
     saved: formatPrice(savedAmount(service)),
     discount: discountPercent(service),
-    wishlisted: isWishlisted(service.slug),
-    toggleWish: () => toggleWishlist(service.slug),
+    isAdded,
+    toggleAdded: () =>
+      isAdded ? removeFromCart(service.slug) : addToCart(service.slug),
     book,
   };
 }

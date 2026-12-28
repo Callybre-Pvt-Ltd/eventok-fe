@@ -1,87 +1,32 @@
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
-import { useAuth } from '@/hooks/auth/use-auth';
-import i18n from '@/i18n';
+import { message, Modal } from 'antd';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import type { ServiceActions } from '@/components/vendor/service-list/helper';
+import { ROUTES } from '@/constants/routes';
+import { SERVICE_CHANGE_QUERIES } from '@/constants/vendor-services';
+import { useMyServices } from '@/hooks/vendor/use-my-catalog';
+import { useMyVendor } from '@/hooks/vendor/use-my-vendor';
 import { categoryService, vendorService } from '@/services';
-import { MAX_SERVICE_IMAGES } from '@/constants/servicePresets';
+import type { VendorApiService } from '@/services/vendorService';
 
-export type UpdateServiceInput = {
-  serviceId: string;
-  category_id: string;
-  title: string;
-  description?: string;
-  starting_price: number;
-  city: string;
-  state: string;
-  whats_included: string[];
-  good_to_know: string[];
-  cancellation_policy: string[];
-  images: File[];
-};
+export const SERVICES_PAGE_SIZE = 10;
 
-export type CreateServiceInput = {
-  category_id: string;
-  title: string;
-  description?: string;
-  starting_price: number;
-  city: string;
-  state: string;
-  whats_included: string[];
-  good_to_know: string[];
-  cancellation_policy: string[];
-  images: File[];
-};
+const STATUS_FILTERS = ['ALL', 'PUBLISHED', 'DRAFT', 'ARCHIVED'] as const;
+const LIST_QUERIES = SERVICE_CHANGE_QUERIES.filter(
+  key => !key.includes('service-images'),
+);
 
-function buildDescription(values: CreateServiceInput) {
-  const base = values.description?.trim() ?? '';
-  const area = `Service area: ${values.city}, ${values.state}, India`;
-  return base ? `${base}\n\n${area}` : area;
-}
+type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 export function useVendorServices() {
-  const { session } = useAuth();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const vendorId = session?.user.vendorId;
-
-  const meQuery = useQuery({
-    queryKey: ['vendor', 'me'],
-    queryFn: async () => {
-      const res = await vendorService.getMe();
-      if (res.error || !res.data) throw new Error(res.error ?? 'No vendor');
-      return res.data;
-    },
-    enabled: Boolean(session?.user.role === 'vendor'),
-  });
-
-  const resolvedVendorId = vendorId ?? meQuery.data?.id;
-
-  const servicesQuery = useQuery({
-    queryKey: ['vendor', 'services', resolvedVendorId],
-    queryFn: async () => {
-      const res = await vendorService.listMyServices(resolvedVendorId!);
-      if (res.error) throw new Error(res.error);
-      return res.data ?? [];
-    },
-    enabled: Boolean(resolvedVendorId),
-  });
-
-  const serviceIdsKey = (servicesQuery.data ?? []).map(s => s.id).join(',');
-  const coversQuery = useQuery({
-    queryKey: ['vendor', 'service-covers', serviceIdsKey],
-    queryFn: async () => {
-      const list = servicesQuery.data ?? [];
-      const entries = await Promise.all(
-        list.map(async s => {
-          const res = await vendorService.listServiceImages(s.id);
-          return [s.id, res.data?.[0]?.image_url ?? ''] as const;
-        }),
-      );
-      return Object.fromEntries(entries);
-    },
-    enabled: Boolean(serviceIdsKey),
-    staleTime: 30_000,
-  });
-
+  const vendorState = useMyVendor();
+  const { vendorId, isApproved } = vendorState;
+  const servicesQuery = useMyServices(vendorId);
   const categoriesQuery = useQuery({
     queryKey: ['categories', 'active'],
     queryFn: async () => {
@@ -91,179 +36,141 @@ export function useVendorServices() {
     },
   });
 
-  const createMutation = useMutation({
-    mutationFn: async (values: CreateServiceInput) => {
-      if (!values.category_id) {
-        throw new Error(i18n.t('vendor.pickCategory'));
-      }
-      if (values.images.length > MAX_SERVICE_IMAGES) {
-        throw new Error(`You can upload at most ${MAX_SERVICE_IMAGES} images.`);
-      }
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('ALL');
+  const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-      const res = await vendorService.createService(resolvedVendorId!, {
-        category_id: values.category_id,
-        title: values.title,
-        description: buildDescription(values),
-        starting_price: values.starting_price,
-        whats_included: values.whats_included,
-        good_to_know: values.good_to_know,
-        cancellation_policy: values.cancellation_policy,
-      });
-      if (res.error || !res.data) throw new Error(res.error ?? 'Create failed');
+  const services = useMemo(
+    () => servicesQuery.data ?? [],
+    [servicesQuery.data],
+  );
+  const categories = useMemo(
+    () => categoriesQuery.data ?? [],
+    [categoriesQuery.data],
+  );
 
-      await vendorService.updateVendor(resolvedVendorId!, {
-        city: values.city,
-        state: values.state,
-      });
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return services.filter(service => {
+      if (status !== 'ALL' && service.status !== status) return false;
+      if (!term) return true;
+      const category = categories.find(c => c.id === service.category_id);
+      return [service.title, category?.name].some(text =>
+        text?.toLowerCase().includes(term),
+      );
+    });
+  }, [services, categories, search, status]);
 
-      for (const file of values.images) {
-        const uploaded = await vendorService.uploadServiceImage(
-          res.data.id,
-          file,
-        );
-        if (uploaded.error) {
-          throw new Error(
-            uploaded.error ??
-              'Service created but an image failed to upload — retry from the card.',
-          );
-        }
-      }
+  const refresh = (queries = SERVICE_CHANGE_QUERIES) =>
+    Promise.all(
+      queries.map(queryKey => queryClient.invalidateQueries({ queryKey })),
+    );
 
-      const published = await vendorService.updateService(res.data.id, {
-        status: 'PUBLISHED',
-      });
-      if (published.error || !published.data) {
-        throw new Error(
-          published.error ??
-            'Service created but publish failed — use Publish on the card.',
-        );
-      }
-      return published.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'me'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'portfolio'] });
-      queryClient.invalidateQueries({ queryKey: ['storefront'] });
-      message.success('Service live with your photos — customers can book it');
-    },
-    onError: (err: Error) => message.error(err.message),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: async (values: UpdateServiceInput) => {
-      if (!values.category_id) {
-        throw new Error('Pick a category before saving.');
-      }
-      const res = await vendorService.updateService(values.serviceId, {
-        category_id: values.category_id,
-        title: values.title,
-        description: buildDescription(values),
-        starting_price: values.starting_price,
-        whats_included: values.whats_included,
-        good_to_know: values.good_to_know,
-        cancellation_policy: values.cancellation_policy,
-      });
-      if (res.error || !res.data) throw new Error(res.error ?? 'Update failed');
-
-      await vendorService.updateVendor(resolvedVendorId!, {
-        city: values.city,
-        state: values.state,
-      });
-
-      // Images are additive on edit: existing photos stay, new ones are appended.
-      for (const file of values.images.slice(0, MAX_SERVICE_IMAGES)) {
-        const uploaded = await vendorService.uploadServiceImage(
-          values.serviceId,
-          file,
-        );
-        if (uploaded.error) {
-          throw new Error(
-            uploaded.error ??
-              'Service saved but an image failed to upload — retry from the card.',
-          );
-        }
-      }
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'portfolio'] });
-      queryClient.invalidateQueries({ queryKey: ['storefront'] });
-      message.success('Service updated');
-    },
-    onError: (err: Error) => message.error(err.message),
-  });
-
-  const publishMutation = useMutation({
-    mutationFn: async (serviceId: string) => {
-      const res = await vendorService.updateService(serviceId, {
-        status: 'PUBLISHED',
+  const toggle = useMutation({
+    mutationFn: async (service: VendorApiService) => {
+      // The API has no paused state: an unpublished service is a draft again.
+      const next = service.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+      const res = await vendorService.updateService(service.id, {
+        status: next,
       });
       if (res.error) throw new Error(res.error);
-      return res.data;
+      return next;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
-      queryClient.invalidateQueries({ queryKey: ['storefront'] });
-      message.success('Service published — customers can book it');
+    onSuccess: next => {
+      message.success(
+        next === 'DRAFT'
+          ? t('vendor.serviceUnpublished')
+          : isApproved
+          ? t('vendor.serviceNowLive')
+          : t('vendor.serviceLiveOnApproval'),
+      );
+      return refresh();
     },
-    onError: (err: Error) => message.error(err.message),
+    onError: (error: Error) => message.error(error.message),
   });
 
-  const deleteMutation = useMutation({
+  const remove = useMutation({
     mutationFn: async (serviceId: string) => {
       const res = await vendorService.deleteService(serviceId);
       if (res.error) throw new Error(res.error);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'service-covers'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor-services-count'] });
-      queryClient.invalidateQueries({ queryKey: ['storefront'] });
-      queryClient.invalidateQueries({ queryKey: ['marketplace'] });
-      message.success('Service removed');
+      message.success(t('vendor.serviceDeleted'));
+      // Its photos are gone too, so only the lists are worth asking for again.
+      return refresh(LIST_QUERIES);
     },
-    onError: (err: Error) => message.error(err.message),
+    onError: (error: Error) => message.error(error.message),
   });
 
-  const uploadMutation = useMutation({
-    mutationFn: async ({
-      serviceId,
-      files,
-    }: {
-      serviceId: string;
-      files: File[];
-    }) => {
-      if (!files.length) throw new Error('Choose at least one image');
-      for (const file of files.slice(0, MAX_SERVICE_IMAGES)) {
-        const res = await vendorService.uploadServiceImage(serviceId, file);
-        if (res.error) throw new Error(res.error);
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'services'] });
-      queryClient.invalidateQueries({ queryKey: ['vendor', 'portfolio'] });
-      queryClient.invalidateQueries({ queryKey: ['storefront'] });
-      message.success('Images uploaded');
-    },
-    onError: (err: Error) => message.error(err.message),
-  });
+  const edit = (serviceId: string) =>
+    navigate(`${ROUTES.VENDOR_SERVICES}/${serviceId}/edit`);
 
-  const categoriesReady = (categoriesQuery.data ?? []).some(c => c.id);
+  const actions: ServiceActions = {
+    busyId: toggle.isPending
+      ? toggle.variables.id
+      : remove.isPending
+      ? remove.variables
+      : null,
+    open: service => setSelectedId(service.id),
+    edit,
+    toggle: toggle.mutate,
+    remove: service =>
+      Modal.confirm({
+        title: t('vendor.deleteServiceTitle', { name: service.title }),
+        content: t('vendor.deleteServiceBody'),
+        okText: t('vendor.deleteService'),
+        okButtonProps: { danger: true },
+        cancelText: t('common.cancel'),
+        onOk: () => remove.mutateAsync(service.id).catch(() => undefined),
+      }),
+  };
 
   return {
-    services: servicesQuery.data ?? [],
-    coverByServiceId: coversQuery.data ?? {},
-    categories: categoriesQuery.data ?? [],
-    categoriesReady,
-    isLoading: servicesQuery.isLoading || meQuery.isLoading,
-    createMutation,
-    updateMutation,
-    publishMutation,
-    deleteMutation,
-    uploadMutation,
-    vendorId: resolvedVendorId,
-    vendorCity: meQuery.data?.city ?? session?.user.city ?? '',
+    services: filtered.slice(
+      (page - 1) * SERVICES_PAGE_SIZE,
+      page * SERVICES_PAGE_SIZE,
+    ),
+    matching: filtered.length,
+    total: services.length,
+    categories,
+    page,
+    setPage,
+    search,
+    changeSearch: (next: string) => {
+      setSearch(next);
+      setPage(1);
+    },
+    status,
+    changeStatus: (next: StatusFilter) => {
+      setStatus(next);
+      setPage(1);
+    },
+    resetFilters: () => {
+      setSearch('');
+      setStatus('ALL');
+      setPage(1);
+    },
+    filters: STATUS_FILTERS.map(value => ({
+      value,
+      label: t(`vendor.serviceFilter_${value}`, {
+        count:
+          value === 'ALL'
+            ? services.length
+            : services.filter(service => service.status === value).length,
+      }),
+    })),
+    liveLabel: isApproved
+      ? t('vendor.serviceStatus_PUBLISHED')
+      : t('vendor.liveOnApproval'),
+    selected: services.find(service => service.id === selectedId) ?? null,
+    closeDetails: () => setSelectedId(null),
+    actions,
+    isLoading: vendorState.isLoading || servicesQuery.isLoading,
+    isError: servicesQuery.isError || (vendorState.isError && !vendorId),
+    refetch: () => {
+      vendorState.refetch();
+      if (vendorId) void servicesQuery.refetch();
+    },
   };
 }

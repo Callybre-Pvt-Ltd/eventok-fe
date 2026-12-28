@@ -1,12 +1,23 @@
 import { useCallback, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { CATALOG_MAX_PRICE, EVENT_TYPE_FILTERS } from '@/constants/catalog';
-import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
+import { usePageSeo } from '@/hooks/seo/use-page-seo';
+import {
+  CATALOG_MAX_PRICE,
+  EVENT_TYPE_FILTERS,
+  SORT_OPTIONS,
+} from '@/constants/catalog';
+import { useGuide } from '@/components/storefront/guide-article/helper';
+import { ROUTES } from '@/constants/routes';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { catalogService } from '@/services';
 import type { CatalogEventType, CatalogSortOption } from '@/types/catalog';
+import { breadcrumbSchema, faqSchema, listSchema } from '@/utils/seo';
 import { formatPrice } from '@/utils/storefront/pricing';
+
+const PAGE_STEP = 24;
+const FULL_PAGE = 9;
 
 export interface ActiveFilterChip {
   key: string;
@@ -15,6 +26,7 @@ export interface ActiveFilterChip {
 }
 
 export function useShopPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { slug: categorySlug } = useParams<{ slug?: string }>();
 
@@ -27,9 +39,6 @@ export function useShopPage() {
       ? Math.min(CATALOG_MAX_PRICE, Math.max(minPrice, Number(rawMax) || 0))
       : CATALOG_MAX_PRICE;
   const sort = (params.get('sort') ?? 'recommended') as CatalogSortOption;
-  const hasPhotosOnly = params.get('photos') === '1';
-  const hasInclusionsOnly = params.get('included') === '1';
-  const hasPolicyOnly = params.get('flexible') === '1';
   const selectedTags = useMemo(
     () => params.getAll('tag').filter(Boolean),
     [params],
@@ -50,6 +59,8 @@ export function useShopPage() {
     data: fetched,
     isLoading,
     isFetching,
+    isError,
+    refetch,
   } = useQuery({
     queryKey: [
       'storefront',
@@ -62,22 +73,23 @@ export function useShopPage() {
         sort,
       },
     ],
-    queryFn: async () =>
-      (
-        await catalogService.list({
-          search: debouncedSearch,
-          categorySlug,
-          minPrice: debouncedMinPrice,
-          maxPrice: debouncedMaxPrice,
-          sort,
-        })
-      ).data ?? [],
+    queryFn: async () => {
+      const res = await catalogService.list({
+        search: debouncedSearch,
+        categorySlug,
+        minPrice: debouncedMinPrice,
+        maxPrice: debouncedMaxPrice,
+        sort,
+      });
+      if (res.error) throw new Error(res.error);
+      return { items: res.data ?? [], isClosestMatch: res.isClosestMatch };
+    },
     placeholderData: keepPreviousData,
   });
 
   const services = useMemo(
     () =>
-      (fetched ?? []).filter(item => {
+      (fetched?.items ?? []).filter(item => {
         if (eventType !== 'all' && item.eventType !== eventType) return false;
         if (
           selectedTags.length > 0 &&
@@ -85,19 +97,9 @@ export function useShopPage() {
         ) {
           return false;
         }
-        if (hasPhotosOnly && item.images.length === 0) return false;
-        if (hasInclusionsOnly && item.whatsIncluded.length === 0) return false;
-        if (hasPolicyOnly && item.cancellationPolicy.length === 0) return false;
         return true;
       }),
-    [
-      eventType,
-      fetched,
-      hasInclusionsOnly,
-      hasPhotosOnly,
-      hasPolicyOnly,
-      selectedTags,
-    ],
+    [eventType, fetched, selectedTags],
   );
 
   const update = useCallback(
@@ -160,24 +162,47 @@ export function useShopPage() {
     [update],
   );
 
-  const togglePref = useCallback(
-    (pref: 'photos' | 'included' | 'flexible') =>
-      update(next => {
-        if (next.get(pref) === '1') next.delete(pref);
-        else next.set(pref, '1');
-      }),
-    [update],
-  );
-
   const reset = useCallback(
     () => setParams(new URLSearchParams(), { replace: true }),
     [setParams],
   );
 
   const category = (categories ?? []).find(item => item.slug === categorySlug);
+  const guide = useGuide(categorySlug ?? '');
+  const isWholeList = !params.toString();
+  usePageSeo(
+    category
+      ? {
+          title:
+            guide?.title ?? t('seo.categoryTitle', { category: category.name }),
+          description:
+            guide?.description ??
+            t('seo.categoryDescription', {
+              category: category.name.toLowerCase(),
+            }),
+          schema: [
+            breadcrumbSchema([
+              { name: t('storefront.shopBreadcrumbHome'), path: ROUTES.HOME },
+              { name: t('storefront.navAllServices'), path: ROUTES.SHOP },
+              { name: category.name, path: `/category/${category.slug}` },
+            ]),
+            ...(isWholeList && services.length > 0
+              ? [
+                  listSchema(
+                    services.map(service => ({
+                      name: service.title,
+                      path: `/product/${service.slug}`,
+                    })),
+                  ),
+                ]
+              : []),
+            ...(guide ? [faqSchema(guide.faqs)] : []),
+          ],
+        }
+      : null,
+  );
 
   const [filtersOpen, setFiltersOpen] = useState(false);
-  useBodyScrollLock(filtersOpen);
 
   const activeFilters = useMemo<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
@@ -189,11 +214,10 @@ export function useShopPage() {
       });
     }
     if (eventType !== 'all') {
-      const label =
-        EVENT_TYPE_FILTERS.find(f => f.value === eventType)?.label ?? eventType;
+      const known = EVENT_TYPE_FILTERS.find(item => item.value === eventType);
       chips.push({
         key: 'event',
-        label,
+        label: known ? t(known.labelKey) : eventType,
         onRemove: () => setEventType('all'),
       });
     }
@@ -203,7 +227,7 @@ export function useShopPage() {
           ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
           : minPrice > 0
           ? `${formatPrice(minPrice)}+`
-          : `Under ${formatPrice(maxPrice)}`;
+          : t('storefront.budgetUnder', { amount: formatPrice(maxPrice) });
       chips.push({
         key: 'budget',
         label,
@@ -217,33 +241,10 @@ export function useShopPage() {
         onRemove: () => toggleTag(tag),
       });
     });
-    if (hasPhotosOnly) {
-      chips.push({
-        key: 'photos',
-        label: 'With photos',
-        onRemove: () => togglePref('photos'),
-      });
-    }
-    if (hasInclusionsOnly) {
-      chips.push({
-        key: 'included',
-        label: 'Detailed inclusions',
-        onRemove: () => togglePref('included'),
-      });
-    }
-    if (hasPolicyOnly) {
-      chips.push({
-        key: 'flexible',
-        label: 'Cancellation policy',
-        onRemove: () => togglePref('flexible'),
-      });
-    }
     return chips;
   }, [
     eventType,
-    hasInclusionsOnly,
-    hasPhotosOnly,
-    hasPolicyOnly,
+    t,
     maxPrice,
     minPrice,
     search,
@@ -251,29 +252,49 @@ export function useShopPage() {
     setEventType,
     setPriceRange,
     setSearch,
-    togglePref,
     toggleTag,
   ]);
 
-  const activeFilterCount = activeFilters.length;
+  // Remembered per filter combination, so a new search starts from the top again.
+  const listKey = `${categorySlug ?? ''}?${params.toString()}`;
+  const [shown, setShown] = useState({ key: listKey, count: PAGE_STEP });
+  const visibleCount = shown.key === listKey ? shown.count : PAGE_STEP;
 
   return {
     services,
+    visibleServices: services.slice(0, visibleCount),
+    hasMore: services.length > visibleCount,
+    showMore: () => setShown({ key: listKey, count: visibleCount + PAGE_STEP }),
+    /** Nothing matched the whole search, so these are only the nearest. */
+    isClosestMatch: fetched?.isClosestMatch === true && services.length > 0,
+    shownIds: services.map(service => service.id),
+    /** A short list leaves the page bare; suggestions fill it. */
+    needsIdeas: !isLoading && services.length < FULL_PAGE,
+    isError: isError && !fetched,
+    retry: () => void refetch(),
     isLoading,
-    isFetching,
+    isUpdating: isFetching && !isLoading,
     filtersOpen,
     openFilters: () => setFiltersOpen(true),
     closeFilters: () => setFiltersOpen(false),
     activeFilters,
-    activeFilterCount,
+    /** Only what sits behind the Filters button; the rest is visible on the page. */
+    panelFilterCount:
+      selectedTags.length +
+      Number(minPrice > 0 || maxPrice < CATALOG_MAX_PRICE),
+    sortOptions: SORT_OPTIONS.map(option => ({
+      value: option.value,
+      label: t(option.labelKey),
+    })),
+    eventTypeOptions: EVENT_TYPE_FILTERS.map(option => ({
+      value: option.value,
+      label: t(option.labelKey),
+    })),
     search,
     eventType,
     minPrice,
     maxPrice,
     sort,
-    hasPhotosOnly,
-    hasInclusionsOnly,
-    hasPolicyOnly,
     selectedTags,
     category,
     setSearch,
@@ -281,7 +302,6 @@ export function useShopPage() {
     setPriceRange,
     setSort,
     toggleTag,
-    togglePref,
     reset,
   };
 }

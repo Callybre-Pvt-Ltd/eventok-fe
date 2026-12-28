@@ -1,11 +1,8 @@
 import dayjs from 'dayjs';
 import { Button, Input, Skeleton, Tag } from 'antd';
 import {
-  CalendarClock,
   CheckCircle2,
-  CreditCard,
   MapPin,
-  MessageSquare,
   Phone,
   Plus,
   ShieldCheck,
@@ -17,7 +14,6 @@ import { useNavigate } from 'react-router-dom';
 import { AddressCard, AddressFormModal } from '@/components/addresses';
 import { MobileOtpPanel } from '@/components/auth/mobile-otp-panel';
 import { ErrorState } from '@/components/global/error-state';
-import { BecomeVendorModal } from '@/components/vendor/become-vendor-modal';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerProfile } from './helper';
 import {
@@ -35,7 +31,6 @@ import {
   ProfileSub,
   ProfileTitle,
   ProfileWrap,
-  QuickActionsRow,
   SaveWrap,
   SectionHeader,
   SectionTitle,
@@ -62,14 +57,9 @@ export default function CustomerProfilePage() {
             <User size={18} aria-hidden="true" />
             <SectionTitle>{t('customer.personalInfo')}</SectionTitle>
           </SectionTitleRow>
-          {profile.user?.role === 'vendor' || profile.hasVendorAccount ? (
-            <Tag color="orange">VENDOR PARTNER</Tag>
-          ) : profile.user?.role === 'admin' ||
-            profile.user?.role === 'super_admin' ? (
-            <Tag color="red">ADMIN</Tag>
-          ) : (
-            <Tag color="default">CUSTOMER</Tag>
-          )}
+          <Tag color={profile.hasVendorAccount ? 'orange' : 'default'}>
+            {profile.roleLabel}
+          </Tag>
         </SectionHeader>
 
         <FormRow>
@@ -87,10 +77,7 @@ export default function CustomerProfilePage() {
           <InputGroup>
             <InputLabel>{t('customer.accountRole')}</InputLabel>
             <IdentityPill>
-              <span>
-                {profile.user?.role?.replace('_', ' ').toUpperCase() ||
-                  'CUSTOMER'}
-              </span>
+              <span>{profile.roleLabel}</span>
               {profile.user?.createdAt && (
                 <SmallNote>
                   {t('customer.accountSince')}:{' '}
@@ -228,39 +215,6 @@ export default function CustomerProfilePage() {
       <ProfileSection>
         <SectionHeader>
           <SectionTitleRow>
-            <CalendarClock size={18} aria-hidden="true" />
-            <SectionTitle>{t('customer.bookingHistory')}</SectionTitle>
-          </SectionTitleRow>
-        </SectionHeader>
-
-        <QuickActionsRow>
-          <Button
-            type="default"
-            icon={<CalendarClock size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_BOOKINGS)}
-          >
-            {t('customer.bookingHistory')}
-          </Button>
-          <Button
-            type="default"
-            icon={<CreditCard size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_PAYMENTS)}
-          >
-            {t('customer.paymentHistory')}
-          </Button>
-          <Button
-            type="default"
-            icon={<MessageSquare size={16} />}
-            onClick={() => navigate(ROUTES.CUSTOMER_CHAT)}
-          >
-            {t('customer.chatWithAdmin')}
-          </Button>
-        </QuickActionsRow>
-      </ProfileSection>
-
-      <ProfileSection>
-        <SectionHeader>
-          <SectionTitleRow>
             <Store size={18} aria-hidden="true" />
             <SectionTitle>
               {profile.hasVendorAccount
@@ -289,7 +243,7 @@ export default function CustomerProfilePage() {
               type="primary"
               size="large"
               icon={<Store size={16} />}
-              onClick={() => profile.setBecomeVendorOpen(true)}
+              onClick={() => navigate(ROUTES.BECOME_VENDOR)}
             >
               {t('customer.becomeVendor')}
             </Button>
@@ -328,12 +282,6 @@ export default function CustomerProfilePage() {
         }}
         onCancel={profile.closeAddressModal}
         onSubmit={profile.handleSaveAddress}
-      />
-
-      <BecomeVendorModal
-        open={profile.becomeVendorOpen}
-        onClose={() => profile.setBecomeVendorOpen(false)}
-        onSuccess={() => navigate(ROUTES.VENDOR_DASHBOARD)}
       />
     </ProfileWrap>
   );

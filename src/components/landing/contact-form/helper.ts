@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { apiRequest } from '@/api/client';
 
 export interface ContactFormData {
   name: string;
@@ -10,13 +11,20 @@ export function useContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [error, setError] = useState<string | null>(null);
+
   const onSubmit = useCallback(async (data: ContactFormData) => {
     setLoading(true);
-    await new Promise(r => setTimeout(r, 800));
-    setLoading(false);
-    setSubmitted(true);
-    return data;
+    setError(null);
+    try {
+      await apiRequest('/contact', { method: 'POST', auth: false, body: data });
+      setSubmitted(true);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { submitted, loading, onSubmit };
+  return { submitted, loading, error, onSubmit };
 }

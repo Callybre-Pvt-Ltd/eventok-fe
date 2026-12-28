@@ -1,4 +1,5 @@
 export { authService } from './authService';
+export { adminService } from './adminService';
 export { addressService } from './addressService';
 export { vendorService } from './vendorService';
 export { bookingService } from './bookingService';

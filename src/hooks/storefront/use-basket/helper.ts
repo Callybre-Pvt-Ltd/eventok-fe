@@ -8,66 +8,65 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CART_STORAGE_KEY, WISHLIST_STORAGE_KEY } from '@/constants/catalog';
-import type {
-  CartAddonSelection,
-  CartLine,
-  ImageCustomizationSelection,
-} from '@/types/catalog';
+import { CART_STORAGE_KEY, EVENT_DATE_STORAGE_KEY } from '@/constants/catalog';
+import type { CartAddonSelection, CartLine } from '@/types/catalog';
+import { upcomingDate } from '@/utils/storefront/event-date';
 import { readStorage, writeStorage } from '@/utils/storefront/storage';
 
+/** Older versions kept other names here, which the catalogue cannot look up. */
+const SERVICE_ID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
+const readCart = (): CartLine[] => {
+  const stored = readStorage<unknown>(CART_STORAGE_KEY, []);
+  return Array.isArray(stored)
+    ? stored.filter(line => SERVICE_ID.test(line?.serviceSlug))
+    : [];
+};
+
 interface AddToCartOptions {
-  eventDate?: string;
   addons?: CartAddonSelection[];
-  customization?: ImageCustomizationSelection;
 }
 
 interface BasketContextValue {
   cart: CartLine[];
-  wishlist: string[];
   cartCount: number;
-  addToCart: (
-    serviceSlug: string,
-    eventDateOrOpts?: string | AddToCartOptions,
-  ) => void;
+  /** The newest addition since the page was opened, for confirming it on screen. */
+  lastAdded: { serviceSlug: string; at: number } | null;
+  /** How many services were just taken out because they are no longer offered. */
+  droppedCount: number;
+  /** The day being planned for, as YYYY-MM-DD, or empty. Every booking form starts with it. */
+  eventDate: string;
+  setEventDate: (eventDate: string) => void;
+  addToCart: (serviceSlug: string, options?: AddToCartOptions) => void;
   removeFromCart: (serviceSlug: string) => void;
-  setQuantity: (serviceSlug: string, quantity: number) => void;
-  setEventDate: (serviceSlug: string, eventDate: string) => void;
+  dropUnavailable: (serviceSlugs: string[]) => void;
+  dismissDropped: () => void;
   setServiceAddons: (serviceSlug: string, addons: CartAddonSelection[]) => void;
-  setServiceCustomization: (
-    serviceSlug: string,
-    customization?: ImageCustomizationSelection,
-  ) => void;
   clearCart: () => void;
-  toggleWishlist: (serviceSlug: string) => void;
-  isWishlisted: (serviceSlug: string) => boolean;
 }
 
 const BasketContext = createContext<BasketContextValue | null>(null);
 
 export function BasketProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartLine[]>(() =>
-    readStorage<CartLine[]>(CART_STORAGE_KEY, []),
+  const [cart, setCart] = useState<CartLine[]>(readCart);
+  const [eventDate, setEventDate] = useState(() =>
+    upcomingDate(readStorage<string>(EVENT_DATE_STORAGE_KEY, '')),
   );
-  const [wishlist, setWishlist] = useState<string[]>(() =>
-    readStorage<string[]>(WISHLIST_STORAGE_KEY, []),
-  );
+  const [droppedCount, setDroppedCount] = useState(0);
+  const [lastAdded, setLastAdded] =
+    useState<BasketContextValue['lastAdded']>(null);
 
   useEffect(() => {
     writeStorage(CART_STORAGE_KEY, cart);
   }, [cart]);
 
   useEffect(() => {
-    writeStorage(WISHLIST_STORAGE_KEY, wishlist);
-  }, [wishlist]);
+    writeStorage(EVENT_DATE_STORAGE_KEY, eventDate);
+  }, [eventDate]);
 
   const addToCart = useCallback(
-    (serviceSlug: string, eventDateOrOpts?: string | AddToCartOptions) => {
-      const opts: AddToCartOptions =
-        typeof eventDateOrOpts === 'string'
-          ? { eventDate: eventDateOrOpts }
-          : eventDateOrOpts ?? {};
-
+    (serviceSlug: string, opts: AddToCartOptions = {}) => {
+      setLastAdded({ serviceSlug, at: Date.now() });
       setCart(prev => {
         const existing = prev.find(line => line.serviceSlug === serviceSlug);
         if (!existing) {
@@ -75,10 +74,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
             ...prev,
             {
               serviceSlug,
-              quantity: 1,
-              eventDate: opts.eventDate,
               addons: opts.addons?.length ? opts.addons : undefined,
-              customization: opts.customization,
             },
           ];
         }
@@ -86,18 +82,12 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           line.serviceSlug === serviceSlug
             ? {
                 ...line,
-                quantity:
-                  opts.addons !== undefined || opts.customization !== undefined
-                    ? line.quantity
-                    : line.quantity + 1,
-                eventDate: opts.eventDate ?? line.eventDate,
                 addons:
                   opts.addons !== undefined
                     ? opts.addons.length > 0
                       ? opts.addons
                       : undefined
                     : line.addons,
-                customization: opts.customization ?? line.customization,
               }
             : line,
         );
@@ -110,23 +100,14 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     setCart(prev => prev.filter(line => line.serviceSlug !== serviceSlug));
   }, []);
 
-  const setQuantity = useCallback((serviceSlug: string, quantity: number) => {
+  const dropUnavailable = useCallback((serviceSlugs: string[]) => {
     setCart(prev =>
-      quantity <= 0
-        ? prev.filter(line => line.serviceSlug !== serviceSlug)
-        : prev.map(line =>
-            line.serviceSlug === serviceSlug ? { ...line, quantity } : line,
-          ),
+      prev.filter(line => !serviceSlugs.includes(line.serviceSlug)),
     );
+    setDroppedCount(serviceSlugs.length);
   }, []);
 
-  const setEventDate = useCallback((serviceSlug: string, eventDate: string) => {
-    setCart(prev =>
-      prev.map(line =>
-        line.serviceSlug === serviceSlug ? { ...line, eventDate } : line,
-      ),
-    );
-  }, []);
+  const dismissDropped = useCallback(() => setDroppedCount(0), []);
 
   const setServiceAddons = useCallback(
     (serviceSlug: string, addons: CartAddonSelection[]) => {
@@ -141,53 +122,34 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const setServiceCustomization = useCallback(
-    (serviceSlug: string, customization?: ImageCustomizationSelection) => {
-      setCart(prev =>
-        prev.map(line =>
-          line.serviceSlug === serviceSlug ? { ...line, customization } : line,
-        ),
-      );
-    },
-    [],
-  );
-
   const clearCart = useCallback(() => setCart([]), []);
-
-  const toggleWishlist = useCallback((serviceSlug: string) => {
-    setWishlist(prev =>
-      prev.includes(serviceSlug)
-        ? prev.filter(slug => slug !== serviceSlug)
-        : [...prev, serviceSlug],
-    );
-  }, []);
 
   const value = useMemo<BasketContextValue>(
     () => ({
       cart,
-      wishlist,
-      cartCount: cart.reduce((sum, line) => sum + line.quantity, 0),
+      cartCount: cart.length,
+      lastAdded,
+      droppedCount,
+      eventDate,
       addToCart,
       removeFromCart,
-      setQuantity,
+      dropUnavailable,
+      dismissDropped,
       setEventDate,
       setServiceAddons,
-      setServiceCustomization,
       clearCart,
-      toggleWishlist,
-      isWishlisted: (serviceSlug: string) => wishlist.includes(serviceSlug),
     }),
     [
       cart,
-      wishlist,
+      lastAdded,
+      droppedCount,
+      eventDate,
       addToCart,
       removeFromCart,
-      setQuantity,
-      setEventDate,
+      dropUnavailable,
+      dismissDropped,
       setServiceAddons,
-      setServiceCustomization,
       clearCart,
-      toggleWishlist,
     ],
   );
 

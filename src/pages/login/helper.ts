@@ -48,25 +48,23 @@ export function useLoginPage() {
 
   const redirectForSession = useCallback(
     (activeSession: Session) => {
-      const from =
-        nextPath ??
-        (location.state as { from?: { pathname: string } })?.from?.pathname;
       if (needsMobileCollection(activeSession.user)) {
-        navigate(withNextPath(ROUTES.COMPLETE_PROFILE, from), {
+        navigate(withNextPath(ROUTES.COMPLETE_PROFILE, nextPath), {
           replace: true,
         });
         return;
       }
       navigate(
         getSafeReturnPath(
-          from,
+          nextPath ?? undefined,
           activeSession.user.role,
           activeSession.user.vendorStatus,
+          activeSession.user.vendorId,
         ),
         { replace: true },
       );
     },
-    [location.state, navigate, nextPath],
+    [navigate, nextPath],
   );
 
   useEffect(() => {
@@ -93,7 +91,7 @@ export function useLoginPage() {
         return;
       }
       if (!password) {
-        setError(t('auth.invalidCredentials'));
+        setError(t('auth.passwordRequired'));
         return;
       }
       setLoading(true);

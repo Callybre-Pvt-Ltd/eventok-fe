@@ -5,6 +5,8 @@
 
 const CHECKOUT_DRAFT_KEY = 'eventok_checkout_draft';
 const ONE_CLICK_DRAFT_KEY = 'eventok_one_click_draft';
+const PACKAGE_DRAFT_KEY = 'eventok_package_draft';
+const VENDOR_APPLICATION_DRAFT_KEY = 'eventok_vendor_application_draft';
 
 function writeSessionDraft(key: string, draft: unknown): void {
   try {
@@ -51,3 +53,21 @@ export const readOneClickDraft = <T>(): Partial<T> | null =>
 
 export const clearOneClickDraft = (): void =>
   removeSessionDraft(ONE_CLICK_DRAFT_KEY);
+
+export const savePackageDraft = (packageId: string, draft: unknown): void =>
+  writeSessionDraft(`${PACKAGE_DRAFT_KEY}:${packageId}`, draft);
+
+export const readPackageDraft = <T>(packageId: string): Partial<T> | null =>
+  readSessionDraft<T>(`${PACKAGE_DRAFT_KEY}:${packageId}`);
+
+export const clearPackageDraft = (packageId: string): void =>
+  removeSessionDraft(`${PACKAGE_DRAFT_KEY}:${packageId}`);
+
+export const saveVendorApplicationDraft = (draft: unknown): void =>
+  writeSessionDraft(VENDOR_APPLICATION_DRAFT_KEY, draft);
+
+export const readVendorApplicationDraft = <T>(): Partial<T> | null =>
+  readSessionDraft<T>(VENDOR_APPLICATION_DRAFT_KEY);
+
+export const clearVendorApplicationDraft = (): void =>
+  removeSessionDraft(VENDOR_APPLICATION_DRAFT_KEY);

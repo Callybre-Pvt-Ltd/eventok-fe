@@ -1,6 +1,15 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { fontFamily, fontSizes, media, radii } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  headerAction,
+  iconButton,
+  media,
+  pageWidth,
+  primaryButton,
+  radii,
+} from '@/theme';
 
 export const HeaderRoot = styled.header`
   position: sticky;
@@ -23,24 +32,23 @@ export const MainBarOuter = styled.div`
 export const MainBar = styled.div`
   position: relative;
   z-index: 20;
-  max-width: 1400px;
-  margin: 0 auto;
+  ${pageWidth}
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 1rem;
+  padding-block: 0.625rem;
   color: #1c1917;
 
   ${media.belowSm} {
     flex-wrap: wrap;
     row-gap: 0.5rem;
     column-gap: 0.5rem;
-    padding: 0.5rem 0.75rem 0.625rem;
+    padding-block: 0.5rem 0.625rem;
   }
 
   ${media.lg} {
     gap: 1.5rem;
-    padding: 0.7rem clamp(1.25rem, 3vw, 2.5rem);
+    padding-block: 0.7rem;
   }
 `;
 
@@ -70,95 +78,6 @@ export const BrandWord = styled.span`
 
   ${media.md} {
     display: inline;
-  }
-`;
-
-export const SearchForm = styled.form`
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 42rem;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.2rem 0.2rem 0.2rem 0.85rem;
-  background: #faf7f2;
-  border: 1px solid #e8e1d5;
-  border-radius: 10px;
-  transition: border-color 0.2s ease, background 0.2s ease;
-
-  &:focus-within {
-    border-color: #ea580c;
-    background: #ffffff;
-  }
-
-  ${media.belowSm} {
-    order: 3;
-    flex: 1 0 100%;
-    width: 100%;
-    max-width: 100%;
-    min-height: 36px;
-    gap: 0.35rem;
-    padding: 0.15rem 0.2rem 0.15rem 0.65rem;
-    border-radius: 10px;
-  }
-`;
-
-export const SearchIcon = styled.span`
-  display: inline-flex;
-  color: #8c827a;
-  flex: 0 0 auto;
-`;
-
-export const SearchInput = styled.input`
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 36px;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: ${fontFamily.body};
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #1c1917;
-
-  ${media.belowSm} {
-    min-height: 30px;
-    font-size: 0.8125rem;
-  }
-
-  &::placeholder {
-    color: #8c827a;
-    font-weight: 500;
-  }
-`;
-
-export const SearchSubmit = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: 0 0 auto;
-  border: none;
-  border-radius: 9px;
-  background: #ea580c;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
-
-  ${media.belowSm} {
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 8px;
-  }
-
-  &:hover {
-    background: #c2410c;
-  }
-
-  &:active {
-    transform: scale(0.95);
   }
 `;
 
@@ -230,110 +149,47 @@ export const DesktopOnly = styled.div`
 `;
 
 export const MenuButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  border: 1px solid #e8e1d5;
-  border-radius: 10px;
-  background: #faf7f2;
-  color: #1c1917;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease,
-    border-color 0.15s ease, color 0.15s ease;
-
-  ${media.belowSm} {
-    min-width: 34px;
-    min-height: 34px;
-    border-radius: 8px;
-  }
-
-  &:hover {
-    background: #ea580c;
-    border-color: #ea580c;
-    color: #ffffff;
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
+  ${iconButton}
 `;
 
-export const IconLink = styled(Link)`
+export const ActionLink = styled(Link)`
+  ${headerAction}
+`;
+
+export const ActionIcon = styled.span`
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: ${radii.full};
-  color: #1c1917;
-  text-decoration: none;
-  transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+`;
 
-  ${media.belowSm} {
-    min-width: 34px;
-    min-height: 34px;
-  }
+export const ActionLabel = styled.span`
+  margin-left: 0.125rem;
 
-  &:hover {
-    background: #fff7ed;
-    color: #ea580c;
-  }
-
-  &:active {
-    transform: scale(0.95);
+  ${media.belowLg} {
+    display: none;
   }
 `;
 
 export const Badge = styled.span`
   position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  min-width: 1.05rem;
-  height: 1.05rem;
-  padding: 0 0.25rem;
-
-  ${media.belowLg} {
-    top: 0.15rem;
-    right: 0.1rem;
-    min-width: 0.85rem;
-    height: 0.85rem;
-    padding: 0 0.15rem;
-    font-size: 0.5rem;
-    line-height: 1;
-  }
+  top: -0.5rem;
+  right: -0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
   border-radius: ${radii.full};
-  background: #ea580c;
-  color: #ffffff;
-  font-size: 0.625rem;
-  font-weight: 800;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+  line-height: 1;
 `;
 
 export const LoginButton = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.525rem 1.15rem;
-  border-radius: ${radii.full};
-  background: #ea580c;
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
-  transition: transform 0.2s ease, background 0.2s ease;
-
-  &:hover {
-    background: #c2410c;
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
+  ${primaryButton}
+  min-height: 40px;
 `;
 
 export const LoginLabel = styled.span`

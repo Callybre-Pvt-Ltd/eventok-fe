@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
 import { DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { ROUTES } from '@/constants/routes';
 import { catalogService } from '@/services';
+import { breakpoints } from '@/theme';
 import type { CatalogEventType } from '@/types/catalog';
 
 interface NavGroup {
@@ -12,6 +14,8 @@ interface NavGroup {
   eventType?: CatalogEventType;
   children: { slug: string; name: string; serviceCount?: number }[];
 }
+
+const MENUS_AFTER_MS = 800;
 
 const GROUPS: Omit<NavGroup, 'children'>[] = [
   { key: 'all', labelKey: 'storefront.navAllServices', to: ROUTES.SHOP },
@@ -85,5 +89,18 @@ export function useCategoryNav() {
     [resolvedCategories],
   );
 
-  return { groups };
+  const { pathname, search } = useLocation();
+
+  // Menus open by pointing, so touch screens keep plain links and never load the menu code.
+  const [hasMenus, setHasMenus] = useState(false);
+  useEffect(() => {
+    const canPoint = window.matchMedia(
+      `(hover: hover) and (min-width: ${breakpoints.lg}px)`,
+    ).matches;
+    if (!canPoint) return;
+    const id = window.setTimeout(() => setHasMenus(true), MENUS_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return { groups, current: `${pathname}${search}`, hasMenus };
 }

@@ -1,59 +1,58 @@
-import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { FILTER_ALL } from '@/constants/admin';
+import { useAdminTable } from '@/hooks/admin/use-admin-table';
+import { useAdminVendorList } from '@/hooks/admin/use-admin-vendors';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { bookingService, vendorService } from '@/services';
+import { bookingService } from '@/services';
+import type { Booking } from '@/types';
 
-export const ALL_VENDORS = 'all';
+export const BOOKING_STATUS_FILTERS = [
+  FILTER_ALL,
+  'PENDING_VENDOR_ACCEPTANCE',
+  'PENDING_PAYMENT',
+  'CONFIRMED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'DISPUTED',
+  'REJECTED',
+  'CANCELLED',
+];
+
+const optional = (value: string) => (value === FILTER_ALL ? undefined : value);
 
 export function useAdminBookings() {
   const [search, setSearch] = useState('');
-  const [vendorId, setVendorId] = useState<string>(ALL_VENDORS);
-  const debouncedSearch = useDebouncedValue(search);
+  const [vendorId, setVendorId] = useState(FILTER_ALL);
+  const [status, setStatus] = useState(FILTER_ALL);
+  const [selected, setSelected] = useState<Booking | null>(null);
+  const q = useDebouncedValue(search).trim();
+  const { vendorOptions } = useAdminVendorList();
 
-  const vendorsQuery = useQuery({
-    queryKey: ['admin', 'vendors', 'options'],
-    queryFn: async () => {
-      const res = await vendorService.getAdminVendors();
-      if (res.error) throw new Error(res.error);
-      return res.data ?? [];
-    },
-    staleTime: 60_000,
-  });
-
-  const bookingsQuery = useQuery({
-    queryKey: ['admin', 'bookings', debouncedSearch, vendorId],
-    queryFn: async () => {
+  const table = useAdminTable<Booking>({
+    queryKey: 'admin-bookings',
+    filters: { q, vendorId, status },
+    fetchPage: async page => {
       const res = await bookingService.getAdminBookings({
-        q: debouncedSearch || undefined,
-        vendorId: vendorId === ALL_VENDORS ? undefined : vendorId,
+        page,
+        q: q || undefined,
+        vendorId: optional(vendorId),
+        status: optional(status),
       });
-      if (res.error) throw new Error(res.error);
-      return res.data ?? [];
+      if (res.error || !res.data) throw new Error(res.error ?? '');
+      return res.data;
     },
   });
-
-  const vendorOptions = useMemo(
-    () => [
-      { value: ALL_VENDORS, label: 'All vendors' },
-      ...(vendorsQuery.data ?? []).map(vendor => ({
-        value: vendor.id,
-        label: vendor.businessName,
-      })),
-    ],
-    [vendorsQuery.data],
-  );
 
   return {
-    bookings: bookingsQuery.data ?? [],
-    isLoading: bookingsQuery.isLoading,
-    isFetching: bookingsQuery.isFetching,
-    error:
-      bookingsQuery.error instanceof Error ? bookingsQuery.error.message : null,
-    refetch: bookingsQuery.refetch,
+    table,
     search,
     setSearch,
     vendorId,
     setVendorId,
     vendorOptions,
+    status,
+    setStatus,
+    selected,
+    setSelected,
   };
 }

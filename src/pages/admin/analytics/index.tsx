@@ -1,60 +1,52 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { AdminPageHeader } from '@/components/admin/page-header';
+import { VendorOverview } from '@/components/admin/vendor-analytics';
 import { ErrorState } from '@/components/global/error-state';
 import { LoadingState } from '@/components/global/loading-state';
-import { VendorOverview } from '@/components/admin/vendor-analytics';
-import { useVendorAnalytics } from '@/components/admin/vendor-analytics/helper';
-import { ROUTES } from '@/constants/routes';
 import { usePortalPalette } from '@/components/ui/portal-primitives/helper';
+import { formatRupees } from '@/utils/admin/format';
 import { useAdminAnalytics } from './helper';
-import { PageTitle, StatCard, StatLabel, StatValue, StatsGrid } from './styled';
+import { StatCard, StatLabel, StatsGrid, StatValue } from './styled';
 
 export default function AdminAnalyticsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { palette } = usePortalPalette();
-  const { stats, isLoading } = useAdminAnalytics();
-  const vendors = useVendorAnalytics();
-
-  if (isLoading && !vendors.data) return <LoadingState />;
+  const { vendors, pendingVendors, collected, openVendors } =
+    useAdminAnalytics();
 
   return (
     <>
-      <PageTitle $palette={palette}>{t('admin.analytics')}</PageTitle>
+      <AdminPageHeader
+        eyebrow={t('admin.navOverview')}
+        title={t('admin.analytics')}
+        lead={t('admin.analyticsLead')}
+      />
       <StatsGrid>
         <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>
-            {t('admin.pendingApprovals')}
-          </StatLabel>
-          <StatValue $palette={palette}>
-            {stats?.pendingApprovals ?? 0}
-          </StatValue>
+          <StatLabel $palette={palette}>{t('admin.queueVendors')}</StatLabel>
+          <StatValue $palette={palette}>{pendingVendors ?? '—'}</StatValue>
         </StatCard>
         <StatCard $palette={palette}>
-          <StatLabel $palette={palette}>{t('admin.totalRevenue')}</StatLabel>
+          <StatLabel $palette={palette}>
+            {t('admin.paymentsCollected')}
+          </StatLabel>
           <StatValue $palette={palette}>
-            ₹{(stats?.totalRevenue ?? 0).toLocaleString()}
+            {collected === undefined ? '—' : formatRupees(collected)}
           </StatValue>
         </StatCard>
       </StatsGrid>
-      {vendors.isError ? (
+      {vendors.data ? (
+        <VendorOverview
+          data={vendors.data}
+          rangeDays={vendors.rangeDays}
+          onRangeChange={vendors.setRangeDays}
+          isFetching={vendors.isFetching}
+          onSelectStatus={openVendors}
+        />
+      ) : vendors.isError ? (
         <ErrorState onRetry={vendors.refetch} />
       ) : (
-        vendors.data && (
-          <VendorOverview
-            data={vendors.data}
-            rangeDays={vendors.rangeDays}
-            onRangeChange={vendors.setRangeDays}
-            isFetching={vendors.isFetching}
-            onSelectStatus={statusFilter =>
-              navigate(
-                statusFilter === 'all'
-                  ? ROUTES.ADMIN_VENDORS
-                  : `${ROUTES.ADMIN_VENDORS}?status=${statusFilter}`,
-              )
-            }
-          />
-        )
+        <LoadingState />
       )}
     </>
   );

@@ -1,23 +1,35 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
+import { useTranslation } from 'react-i18next';
+import {
+  DEFAULT_CATEGORY_TILES,
+  EVENT_TYPE_FILTERS,
+} from '@/constants/catalog';
 import { catalogService } from '@/services';
-import type { CatalogCategory } from '@/types/catalog';
-
-export { DEFAULT_CATEGORY_TILES };
+import type { CatalogEventType } from '@/types/catalog';
 
 export function useCategoryTiles(limit?: number) {
-  const { data, isLoading } = useQuery({
+  const { t } = useTranslation();
+  const [filter, setFilter] = useState<CatalogEventType | 'all'>('all');
+
+  const { data } = useQuery({
     queryKey: ['storefront', 'categories'],
-    queryFn: async () => {
-      const res = await catalogService.getCategories();
-      if (res.data && res.data.length > 0) return res.data;
-      return DEFAULT_CATEGORY_TILES;
-    },
+    queryFn: async () => (await catalogService.getCategories()).data ?? [],
     staleTime: 5 * 60_000,
   });
 
-  const source = data && data.length > 0 ? data : DEFAULT_CATEGORY_TILES;
-  const categories: CatalogCategory[] = limit ? source.slice(0, limit) : source;
+  const all = data?.length ? data : DEFAULT_CATEGORY_TILES;
 
-  return { categories, isLoading };
+  return {
+    categories: all
+      .filter(category => filter === 'all' || category.eventType === filter)
+      .slice(0, limit),
+    filters: EVENT_TYPE_FILTERS.filter(
+      option =>
+        option.value === 'all' ||
+        all.some(category => category.eventType === option.value),
+    ).map(option => ({ value: option.value, label: t(option.labelKey) })),
+    filter,
+    setFilter,
+  };
 }

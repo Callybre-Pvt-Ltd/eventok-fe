@@ -1,13 +1,11 @@
 import { CATALOG_MAX_PRICE, DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { photography } from '@/design-system/tokens/photography';
 import {
-  DEFAULT_PAGE_SIZE,
   marketplaceService,
   type ApiCategory,
   type ApiIncludedItem,
   type ApiRecommendationItem,
   type ApiService,
-  type ApiServiceImage,
 } from '@/services/marketplaceService';
 import type {
   CatalogCategory,
@@ -19,10 +17,10 @@ import type {
   HeroSlide,
   PreviousWorkItem,
   RecommendationItem,
-  ServiceImageMedia,
-  VenueListing,
+  SearchSuggestion,
 } from '@/types/catalog';
 import type { ServiceResponse } from '@/types';
+import { fetchAllPages } from '@/utils/fetch-all-pages';
 
 const EVENT_FROM_SLUG: Record<string, CatalogEventType> = {
   'wedding-decorations': 'wedding',
@@ -99,33 +97,10 @@ const mapIncludedItems = (
   return (legacyStrings ?? []).map(label => ({ label, included: true }));
 };
 
-const mapImageMedia = (
-  media?: ApiServiceImage[],
-  fallbackUrls: string[] = [],
-): ServiceImageMedia[] => {
-  if (media?.length) {
-    return media.map(img => ({
-      id: img.id,
-      imageUrl: img.image_url,
-      displayOrder: img.display_order,
-      isColorCustomizable: img.is_color_customizable ?? true,
-      customizableElements: img.customizable_elements ?? [],
-    }));
-  }
-  return fallbackUrls.map((url, idx) => ({
-    id: `local-${idx}`,
-    imageUrl: url,
-    displayOrder: idx,
-    isColorCustomizable: true,
-    customizableElements: [],
-  }));
-};
-
 const toCatalog = (
   service: ApiService,
   category?: Pick<ApiCategory, 'id' | 'name' | 'slug'> | null,
   images: string[] = [],
-  imageMedia?: ApiServiceImage[],
 ): CatalogService => {
   const price =
     Number(service.customer_price) || Number(service.starting_price) || 0;
@@ -146,7 +121,6 @@ const toCatalog = (
     rating: 0,
     reviewCount: 0,
     images,
-    imageMedia: mapImageMedia(imageMedia, images),
     tags: category ? [category.name] : [],
     attributes: category ? [category.name] : [],
     whatsIncluded: mapIncludedItems(
@@ -184,33 +158,12 @@ const toRecommendationItem = (
   };
 };
 
-/**
- * First available cover image across a package's component services ('' when none).
- * Lookups run in parallel and are shared through `cache`, since packages often reuse
- * the same services.
- */
-const firstServiceImage = async (
-  serviceIds: string[],
-  cache: Map<string, Promise<string[]>>,
-): Promise<string> => {
-  const lists = await Promise.all(
-    serviceIds.map(serviceId => {
-      let images = cache.get(serviceId);
-      if (!images) {
-        images = marketplaceService.listServiceImages(serviceId);
-        cache.set(serviceId, images);
-      }
-      return images;
-    }),
-  );
-  return lists.find(images => images.length)?.[0] ?? '';
-};
-
 export const catalogService = {
   async list(
     filters: CatalogFilters = {},
-  ): Promise<ServiceResponse<CatalogService[]>> {
-    return wrap(async () => {
+  ): Promise<ServiceResponse<CatalogService[]> & { isClosestMatch: boolean }> {
+    let isClosestMatch = false;
+    const result = await wrap(async () => {
       const categoriesRes = await marketplaceService.listCategories();
       const categories = categoriesRes.data ?? [];
       const bySlug = new Map(categories.map(c => [c.slug, c]));
@@ -221,7 +174,7 @@ export const catalogService = {
         categoryId = bySlug.get(filters.categorySlug)?.id;
       }
 
-      const page = await marketplaceService.listServices({
+      const query = {
         q: filters.search,
         category_id: categoryId,
         min_price:
@@ -236,14 +189,24 @@ export const catalogService = {
           filters.sort && filters.sort !== 'recommended'
             ? filters.sort
             : undefined,
-        page: 1,
-        page_size: Math.min(100, filters.pageSize ?? DEFAULT_PAGE_SIZE),
-      });
-      if (page.error || !page.data) {
-        throw new Error(page.error ?? 'Failed to load services');
-      }
+      };
+      const fetchPage = async (paging: { page: number; page_size: number }) => {
+        const res = await marketplaceService.listServices({
+          ...query,
+          ...paging,
+        });
+        if (res.error || !res.data) {
+          throw new Error(res.error ?? 'Failed to load services');
+        }
+        isClosestMatch = res.data.isClosestMatch;
+        return res.data;
+      };
+      // Filters below run in the browser, so without a `pageSize` every service is needed.
+      const cards = filters.pageSize
+        ? (await fetchPage({ page: 1, page_size: filters.pageSize })).items
+        : await fetchAllPages(fetchPage);
 
-      let items: CatalogService[] = page.data.items.map(d => {
+      let items: CatalogService[] = cards.map(d => {
         const cat =
           bySlug.get(d.categorySlug) ??
           byName.get(d.category) ??
@@ -286,6 +249,7 @@ export const catalogService = {
       }
       return items;
     });
+    return { ...result, isClosestMatch };
   },
 
   async getBySlug(slug: string): Promise<ServiceResponse<CatalogService>> {
@@ -299,57 +263,64 @@ export const catalogService = {
       const cat =
         (categoriesRes.data ?? []).find(c => c.id === d.raw.category_id) ??
         null;
-      return toCatalog(d.raw, cat, d.images, d.imageMedia);
+      return toCatalog(d.raw, cat, d.images);
     });
   },
 
+  /** In the order asked for. A service that is no longer offered is left out. */
   async getManyBySlug(slugs: string[]): Promise<CatalogService[]> {
-    const results = await Promise.all(
-      slugs.map(async id => {
-        const res = await catalogService.getBySlug(id);
-        return res.data;
-      }),
+    if (!slugs.length) return [];
+    const [servicesRes, categoriesRes] = await Promise.all([
+      marketplaceService.listServicesByIds(slugs),
+      marketplaceService.listCategories(),
+    ]);
+    if (servicesRes.error) throw new Error(servicesRes.error);
+    const categories = new Map(
+      (categoriesRes.data ?? []).map(category => [category.id, category]),
     );
-    return results.filter((item): item is CatalogService => Boolean(item));
+    const services = new Map(
+      (servicesRes.data ?? []).map(service => [
+        service.id,
+        toCatalog(
+          service,
+          categories.get(service.category_id),
+          service.image_urls ?? [],
+        ),
+      ]),
+    );
+    return slugs
+      .map(slug => services.get(slug))
+      .filter(service => service !== undefined);
   },
 
-  /** Pass the already-loaded `categorySlug` to skip re-fetching the product itself. */
   async getRelated(
-    slug: string,
-    categorySlug?: string,
-  ): Promise<ServiceResponse<CatalogService[]>> {
-    const category =
-      categorySlug ?? (await catalogService.getBySlug(slug)).data?.categorySlug;
-    const list = await catalogService.list(
-      category ? { categorySlug: category } : {},
-    );
-    return {
-      data: (list.data ?? []).filter(item => item.slug !== slug).slice(0, 5),
-      error: list.error,
-    };
-  },
-
-  async getRecommendations(
     serviceId: string,
-    limit = 6,
-  ): Promise<ServiceResponse<RecommendationItem[]>> {
+  ): Promise<
+    ServiceResponse<Record<'similar' | 'goesWell', RecommendationItem[]>>
+  > {
     return wrap(async () => {
-      const [recRes, catRes] = await Promise.all([
-        marketplaceService.getServiceRecommendations(serviceId, limit),
+      const [relatedRes, categoriesRes] = await Promise.all([
+        marketplaceService.getRelatedServices(serviceId),
         marketplaceService.listCategories(),
       ]);
-      if (recRes.error || !recRes.data) {
-        throw new Error(recRes.error ?? 'Failed to load recommendations');
+      if (relatedRes.error || !relatedRes.data) {
+        throw new Error(relatedRes.error ?? 'Failed to load related services');
       }
-      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
-      return recRes.data.map(item => toRecommendationItem(item, byId));
+      const byId = new Map((categoriesRes.data ?? []).map(c => [c.id, c]));
+      return {
+        similar: relatedRes.data.similar.map(item =>
+          toRecommendationItem(item, byId),
+        ),
+        goesWell: relatedRes.data.goes_well.map(item =>
+          toRecommendationItem(item, byId),
+        ),
+      };
     });
   },
 
   async getBatchRecommendations(
     serviceIds: string[],
     limit = 8,
-    fallbackCategorySlug?: string,
   ): Promise<ServiceResponse<RecommendationItem[]>> {
     return wrap(async () => {
       if (!serviceIds.length) return [];
@@ -357,28 +328,41 @@ export const catalogService = {
         marketplaceService.getBatchRecommendations(serviceIds, limit),
         marketplaceService.listCategories(),
       ]);
-      if (!recRes.error && recRes.data && recRes.data.length > 0) {
-        const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
-        return recRes.data.map(item => toRecommendationItem(item, byId));
-      }
-      const excluded = new Set(serviceIds);
-      const related = await catalogService.getRelated(
-        serviceIds[0],
-        fallbackCategorySlug,
-      );
-      return (related.data ?? [])
-        .filter(item => !excluded.has(item.id))
-        .slice(0, limit)
-        .map(item => ({
-          service: item,
-          categoryName: item.tags[0] ?? null,
-          categorySlug: item.categorySlug,
-          imageUrl: item.images[0] ?? null,
-          reason: 'Popular companion service for your celebration',
-          matchType: 'complementary',
-          compatibleWithSelection: true,
-        }));
+      if (recRes.error) throw new Error(recRes.error);
+      const byId = new Map((catRes.data ?? []).map(c => [c.id, c]));
+      return (recRes.data ?? []).map(item => toRecommendationItem(item, byId));
     });
+  },
+
+  /** Suggestions while typing: categories first, since they lead to more to choose from. */
+  async suggest(term: string): Promise<SearchSuggestion[]> {
+    const [found, categoriesRes] = await Promise.all([
+      marketplaceService.suggestSearches(term),
+      marketplaceService.listCategories(),
+    ]);
+    const slugs = new Map(
+      (categoriesRes.data ?? []).map(category => [category.id, category.slug]),
+    );
+    const suggestions = (found.data ?? []).flatMap(item => {
+      if (item.type === 'service') {
+        return {
+          kind: 'service' as const,
+          id: item.id,
+          label: item.label,
+          to: `/product/${item.id}`,
+        };
+      }
+      const slug = slugs.get(item.id);
+      return item.type === 'category' && slug
+        ? {
+            kind: 'category' as const,
+            id: item.id,
+            label: item.label,
+            to: `/category/${slug}`,
+          }
+        : [];
+    });
+    return suggestions.sort((a, b) => a.kind.localeCompare(b.kind));
   },
 
   async getCategories(): Promise<ServiceResponse<CatalogCategory[]>> {
@@ -421,27 +405,13 @@ export const catalogService = {
           ctaHref: '/shop?event=wedding',
         },
         {
-          id: 'hero-2',
-          eyebrow: 'Curated venues & banquet halls',
-          titleLead: 'Grand Venues,',
-          titleAccent: 'Unforgettable',
-          titleTrail: 'Evenings',
-          subtitle:
-            'Explore luxury farmhouses, ballrooms, and open lawns with transparent pricing and verified host reviews.',
-          image: photography.hero.venue,
-          imageLight: photography.hero.venueLight,
-          imageDark: photography.hero.venueDark,
-          objectPosition: 'center 40%',
-          ctaHref: '/shop?category=venues',
-        },
-        {
           id: 'hero-3',
           eyebrow: 'Birthdays & milestones',
           titleLead: 'Magical Birthdays,',
           titleAccent: 'Crafted With',
           titleTrail: 'Joy',
           subtitle:
-            'Custom theme decorations, balloon styling, and complete birthday setups starting from ₹2,999.',
+            'Theme decorations, balloon styling and complete birthday setups.',
           image: photography.hero.birthday,
           imageLight: photography.hero.birthdayLight,
           imageDark: photography.hero.birthdayDark,
@@ -455,7 +425,7 @@ export const catalogService = {
           titleAccent: 'Professional',
           titleTrail: 'Staging',
           subtitle:
-            'Seamless AV equipment, executive backdrops, and corporate gala staging managed by certified event professionals.',
+            'Stages, backdrops and sound for office parties, launches and conferences.',
           image: photography.hero.corporate,
           imageLight: photography.hero.corporateLight,
           imageDark: photography.hero.corporateDark,
@@ -470,8 +440,7 @@ export const catalogService = {
   /**
    * Vendor-created packages, as the public storefront shows them.
    *
-   * A package has no image of its own, so the cover is borrowed from the first component
-   * service that has one. When none of them has a photo the cover is left empty and the card
+   * A package has no image of its own, so the API lends it a component service's cover. When none of them has a photo the cover is left empty and the card
    * draws its own placeholder, rather than dropping in an unrelated stock photo.
    */
   async getPackages(): Promise<ServiceResponse<CatalogPackage[]>> {
@@ -480,29 +449,18 @@ export const catalogService = {
       if (res.error || !res.data) {
         throw new Error(res.error ?? 'Failed to load packages');
       }
-      const imageCache = new Map<string, Promise<string[]>>();
-      return Promise.all(
-        res.data.items.map(async pkg => {
-          const image = await firstServiceImage(pkg.service_ids, imageCache);
-          return {
-            id: pkg.id,
-            slug: pkg.id,
-            name: pkg.name,
-            description: pkg.description ?? '',
-            startingPrice: Number(pkg.customer_price) || Number(pkg.price) || 0,
-            image,
-            serviceSlugs: pkg.service_ids,
-            vendorName: pkg.vendor_name ?? '',
-            individualTotal: Number(pkg.individual_total) || 0,
-            savings: Number(pkg.savings) || 0,
-          };
-        }),
-      );
+      return res.data.items.map(pkg => ({
+        id: pkg.id,
+        slug: pkg.id,
+        name: pkg.name,
+        description: pkg.description ?? '',
+        startingPrice: Number(pkg.customer_price) || Number(pkg.price) || 0,
+        image: pkg.image_url ?? '',
+        serviceTitles: pkg.service_titles ?? [],
+        individualTotal: Number(pkg.individual_total) || 0,
+        savings: Number(pkg.savings) || 0,
+      }));
     });
-  },
-
-  async getVenues(): Promise<ServiceResponse<VenueListing[]>> {
-    return { data: [], error: null };
   },
 
   async getPreviousWork(): Promise<ServiceResponse<PreviousWorkItem[]>> {

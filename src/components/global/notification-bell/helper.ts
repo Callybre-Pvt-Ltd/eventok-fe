@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/hooks/auth/use-auth';
 import {
   notificationsQueryKey,
   useNotifications,
@@ -9,13 +10,20 @@ import {
 import { notificationService } from '@/services';
 import type { Notification, UserRole } from '@/types';
 
-/** Booking alerts are the only kind that currently has a destination. */
 const BOOKING_TYPES = new Set([
   'BOOKING_REQUESTED',
   'BOOKING_CONFIRMED',
+  'BOOKING_REJECTED',
+  'BOOKING_CANCELLED',
   'BOOKING_RESCHEDULED',
   'BOOKING_REMINDER',
 ]);
+
+/** A decision on the application also changes what the signed-in vendor may do. */
+const VENDOR_DECISION_ROUTE: Record<string, string> = {
+  VENDOR_APPROVED: ROUTES.VENDOR_DASHBOARD,
+  VENDOR_REJECTED: ROUTES.BECOME_VENDOR,
+};
 
 const BOOKINGS_ROUTE: Record<UserRole, string> = {
   super_admin: ROUTES.ADMIN_BOOKINGS,
@@ -29,6 +37,14 @@ export function notificationTarget(
   notification: Notification,
   role: UserRole,
 ): string | null {
+  if (notification.type === 'VENDOR_APPLICATION_SUBMITTED') {
+    const vendorId = notification.data?.vendor_id;
+    return typeof vendorId === 'string'
+      ? `${ROUTES.ADMIN_VENDORS}?review=${vendorId}`
+      : ROUTES.ADMIN_VENDORS;
+  }
+  const decisionRoute = VENDOR_DECISION_ROUTE[notification.type];
+  if (decisionRoute) return decisionRoute;
   if (!BOOKING_TYPES.has(notification.type)) return null;
   return BOOKINGS_ROUTE[role] ?? null;
 }
@@ -38,6 +54,7 @@ const POLL_INTERVAL_MS = 60_000;
 export function useNotificationBell(role: UserRole) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { refreshSession } = useAuth();
   const [open, setOpen] = useState(false);
   const query = useNotifications({ refetchInterval: POLL_INTERVAL_MS });
   const { userId } = query;
@@ -55,10 +72,8 @@ export function useNotificationBell(role: UserRole) {
     onSuccess: invalidate,
   });
 
-  // One refetch for the whole batch instead of one per notification.
   const markAll = useMutation({
-    mutationFn: (ids: string[]) =>
-      Promise.all(ids.map(id => notificationService.markRead(id))),
+    mutationFn: () => notificationService.markAllRead(),
     onSettled: invalidate,
   });
 
@@ -69,18 +84,16 @@ export function useNotificationBell(role: UserRole) {
     (notification: Notification) => {
       setOpen(false);
       if (!notification.read) markRead.mutate(notification.id);
+      if (VENDOR_DECISION_ROUTE[notification.type]) void refreshSession();
       const target = notificationTarget(notification, role);
       if (target) navigate(target);
     },
-    [markRead, navigate, role],
+    [markRead, navigate, refreshSession, role],
   );
 
   const markAllRead = useCallback(() => {
-    const unread = notifications
-      .filter(item => !item.read)
-      .map(item => item.id);
-    if (unread.length) markAll.mutate(unread);
-  }, [markAll, notifications]);
+    if (unreadCount > 0) markAll.mutate();
+  }, [markAll, unreadCount]);
 
   return {
     notifications,

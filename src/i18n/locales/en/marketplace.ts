@@ -38,31 +38,57 @@ export const marketplace = {
   detailRelated: 'You may also like',
   detailAbout: 'About this service',
 
-  aboutHero: 'We help you create memorable events',
-  aboutMission: 'Our mission',
-  aboutVision: 'Our vision',
-  aboutVisionText:
-    'A world where every celebration — from intimate gatherings to grand weddings — is planned with joy, not anxiety. Where trust is built in, not bolted on.',
-  aboutMissionText:
-    'Every celebration deserves a team that cares as much as you do. EventOK exists so you can plan with confidence — never alone, never overwhelmed.',
-  aboutStory: 'Our story',
-  aboutStoryText:
-    'Born from a wedding that almost went wrong, EventOK was built to put human connection back into event planning. We supervise every booking so you focus on the moment, not the logistics.',
-  aboutValues: 'What we stand for',
-  aboutValueTrust: 'Trust first',
-  aboutValueTrustDesc: 'Every service is verified. Every payment is protected.',
-  aboutValueHuman: 'Human connection',
-  aboutValueHumanDesc: 'Real people guide you — not bots or black boxes.',
-  aboutValueJoy: 'Joy in the details',
-  aboutValueJoyDesc:
-    'We obsess over the small things that make events magical.',
-  aboutHowItWorks: 'How it works',
-  aboutTimeline: 'Our journey',
-  aboutTeam: 'Meet the team',
-  aboutStats: 'By the numbers',
-  aboutAwards: 'Recognition',
-  aboutPartners: 'Partner brands',
-  aboutCta: 'Start planning your event',
+  faqTitle: 'Questions and answers',
+  faqIntro: 'Could not find your answer? Write to us and we will reply.',
+  faqBook: 'How do I book?',
+  faqBookText:
+    'Open a service, choose your date and send a request. To book many services together, use Plan My Event. The vendor then accepts or declines.',
+  faqAccount: 'Do I need an account?',
+  faqAccountText:
+    'You can look at every service and price without an account. You only log in when you send a request.',
+  faqPay: 'When do I pay?',
+  faqPayText:
+    'Nothing is charged when you send a request. The vendor first confirms your date.',
+  faqDecline: 'What if the vendor cannot do my date?',
+  faqDeclineText:
+    'We notify you. You can then book another vendor from My Bookings.',
+  faqCancel: 'Can I cancel?',
+  faqCancelText:
+    'Yes, from My Bookings. Each service page shows the cancellation terms of that vendor, so read them before you book.',
+  faqPackage: 'What is a package?',
+  faqPackageText:
+    'A package is several services sold together at one total price. The package page lists everything inside it.',
+  faqVendor: 'I am a vendor. How do I join?',
+  faqVendorText:
+    'Fill in the Become a Vendor form. Our team checks it, and you can add your services after approval.',
+  aboutTitle: 'One place to book your whole event',
+  aboutIntro:
+    'EventOK is a marketplace for weddings, birthdays and other celebrations in India. You can compare decorators, caterers, photographers and other event services, see their prices and book them online.',
+  aboutIntroVendors:
+    'Event businesses use EventOK to list their services, receive booking requests and manage them from one place.',
+  aboutHowItWorks: 'How booking works',
+  aboutStepFind: 'Choose services',
+  aboutStepFindText:
+    'Pick one service, a package, or everything for your event together.',
+  aboutStepSend: 'Send a request',
+  aboutStepSendText:
+    'Give your date, city and phone number. Sending a request is free.',
+  aboutStepConfirm: 'The vendor replies',
+  aboutStepConfirmText:
+    'They accept or decline. If one declines, you can book another vendor.',
+  aboutStepCelebrate: 'Enjoy your event',
+  aboutStepCelebrateText: 'Track every booking in My bookings until the day.',
+  aboutPromiseTitle: 'What you can expect',
+  aboutPromiseChecked: 'Vendors are checked',
+  aboutPromiseCheckedText:
+    'We review the documents of each business before its services appear here.',
+  aboutPromisePrices: 'Prices are shown first',
+  aboutPromisePricesText:
+    'You see the price and what is included before you send a request.',
+  aboutPromisePrivate: 'Your number is never public',
+  aboutPromisePrivateText:
+    'Your contact details go only to the vendors you send a request to.',
+  aboutCta: 'Ready to plan your event?',
 
   testimonialsHero: 'Stories that move us',
   testimonialsTrustScore: 'Trust score',
@@ -81,13 +107,9 @@ export const marketplace = {
   authBenefit3: 'Secure payments',
   authGoogle: 'Continue with Google',
   authApple: 'Continue with Apple',
-  authOr: 'or continue with email',
+  authOr: 'or',
   authPasswordStrength: 'Password strength',
   authWeak: 'Weak',
   authFair: 'Fair',
   authStrong: 'Strong',
-  authSocialProof: 'Join 12,000+ event hosts',
-  authTestimonial:
-    '"EventOK made our wedding planning stress-free. The admin team was incredible."',
-  authTestimonialAuthor: '— Priya & Rahul, Mumbai',
 };

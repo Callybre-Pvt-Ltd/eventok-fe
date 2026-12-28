@@ -7,10 +7,12 @@ import type { CustomerAddress, CustomerAddressPayload } from '@/types';
 
 export function useAddressSelectorState({
   selectedAddressId,
+  hasTypedAddress,
   onSelectAddress,
   onClearAddress,
 }: {
   selectedAddressId: string | null;
+  hasTypedAddress: boolean;
   onSelectAddress: (address: CustomerAddress) => void;
   onClearAddress?: () => void;
 }) {
@@ -23,12 +25,9 @@ export function useAddressSelectorState({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     createAddress,
     updateAddress,
-    setDefaultAddress,
-    deleteAddress,
   } = useAddresses();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -45,6 +44,11 @@ export function useAddressSelectorState({
     const stillPresent = selectedAddressId
       ? addresses.find(a => a.id === selectedAddressId)
       : undefined;
+    // Never replace a venue or city the customer has already typed.
+    if (!selectedAddressId && hasTypedAddress) {
+      autoAppliedRef.current = true;
+      return;
+    }
     if (!stillPresent && (!autoAppliedRef.current || selectedAddressId)) {
       const target = defaultAddress ?? addresses[0];
       if (target) {
@@ -58,6 +62,7 @@ export function useAddressSelectorState({
     addresses,
     defaultAddress,
     selectedAddressId,
+    hasTypedAddress,
     onSelectAddress,
     onClearAddress,
   ]);
@@ -97,25 +102,6 @@ export function useAddressSelectorState({
     }
   };
 
-  const handleSetDefault = async (addressId: string) => {
-    try {
-      const updated = await setDefaultAddress(addressId);
-      message.success(t('customer.addressDefaultUpdated'));
-      onSelectAddress(updated);
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : t('common.error'));
-    }
-  };
-
-  const handleDelete = async (addressId: string) => {
-    try {
-      await deleteAddress(addressId);
-      message.success(t('customer.addressDeleted'));
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : t('common.error'));
-    }
-  };
-
   return {
     isSignedIn: Boolean(session?.user),
     addresses,
@@ -123,7 +109,6 @@ export function useAddressSelectorState({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     modalOpen,
     editing,
@@ -131,7 +116,5 @@ export function useAddressSelectorState({
     openEdit,
     closeModal,
     handleSave,
-    handleSetDefault,
-    handleDelete,
   };
 }

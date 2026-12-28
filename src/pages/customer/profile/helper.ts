@@ -4,7 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { useAddresses } from '@/hooks/addresses/use-addresses';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { authService } from '@/services/authService';
-import type { CustomerAddress, CustomerAddressPayload } from '@/types';
+import type {
+  CustomerAddress,
+  CustomerAddressPayload,
+  UserRole,
+} from '@/types';
+
+const ROLE_KEYS: Record<UserRole, string> = {
+  super_admin: 'customer.roleSuperAdmin',
+  admin: 'customer.roleAdmin',
+  vendor: 'customer.roleVendor',
+  customer: 'customer.roleCustomer',
+};
 
 export function useCustomerProfile() {
   const { t } = useTranslation();
@@ -15,7 +26,6 @@ export function useCustomerProfile() {
   const [editingPhone, setEditingPhone] = useState(false);
   const [pendingPhone, setPendingPhone] = useState(user?.phone ?? '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [becomeVendorOpen, setBecomeVendorOpen] = useState(false);
 
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState<CustomerAddress | null>(
@@ -32,10 +42,7 @@ export function useCustomerProfile() {
     }
   }, [editingPhone, user]);
 
-  const hasVendorAccount =
-    user?.role === 'vendor' ||
-    Boolean(user?.vendorId) ||
-    Boolean(user?.vendorStatus);
+  const hasVendorAccount = Boolean(user?.vendorId);
 
   const isPhoneVerified = Boolean(user?.phone && user?.phoneVerified);
 
@@ -149,8 +156,7 @@ export function useCustomerProfile() {
     isSavingProfile,
     handleSaveProfile,
     hasVendorAccount,
-    becomeVendorOpen,
-    setBecomeVendorOpen,
+    roleLabel: t(ROLE_KEYS[user?.role ?? 'customer']),
     addresses: addressState.addresses,
     addressesLoading: addressState.isLoading,
     addressesError: addressState.isError ? addressState.error : null,

@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { catalogService } from '@/services';
 
 export function useServiceRail() {
+  const { t } = useTranslation();
   const railRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<string>('all');
 
@@ -12,21 +14,20 @@ export function useServiceRail() {
     staleTime: 60_000,
   });
 
-  const { data } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['storefront', 'services', tab],
-    queryFn: async () =>
-      (
-        await catalogService.list(
-          tab === 'all'
-            ? { pageSize: 48 }
-            : { categorySlug: tab, pageSize: 48 },
-        )
-      ).data ?? [],
+    queryFn: async () => {
+      const res = await catalogService.list(
+        tab === 'all' ? { pageSize: 48 } : { categorySlug: tab, pageSize: 48 },
+      );
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
     staleTime: 15_000,
   });
 
   const tabs = useMemo(() => {
-    const base = [{ value: 'all', label: 'All' }];
+    const base = [{ value: 'all', label: t('storefront.railAll') }];
     // Prioritize categories that currently have published vendor services.
     const sorted = [...(categories ?? [])].sort((a, b) => {
       const aHas = a.serviceCount > 0 ? 1 : 0;
@@ -39,7 +40,7 @@ export function useServiceRail() {
       label: c.name,
     }));
     return [...base, ...cats];
-  }, [categories]);
+  }, [categories, t]);
 
   const services = useMemo(() => data ?? [], [data]);
 
@@ -50,5 +51,15 @@ export function useServiceRail() {
     });
   };
 
-  return { tabs, tab, setTab, services, railRef, scrollBy };
+  return {
+    tabs,
+    tab,
+    setTab,
+    services,
+    isLoading,
+    isError: isError && !data,
+    retry: () => void refetch(),
+    railRef,
+    scrollBy,
+  };
 }

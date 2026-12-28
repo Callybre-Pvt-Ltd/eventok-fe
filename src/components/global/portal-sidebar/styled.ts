@@ -164,7 +164,7 @@ export const NavItem = styled(Link)<{
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.7rem 0.8rem;
+  padding: 0.5rem 0.8rem;
   border-radius: ${radii.md};
   text-decoration: none;
   color: ${({ $active }) =>
@@ -178,6 +178,47 @@ export const NavItem = styled(Link)<{
     background: ${({ $active }) =>
       $active ? '#ea580c' : 'rgba(255, 255, 255, 0.08)'};
     color: #ffffff;
+  }
+`;
+
+export const NavGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & + & {
+    margin-top: 0.6rem;
+  }
+`;
+
+export const NavGroupLabel = styled.span<{ $collapsed: boolean }>`
+  display: ${({ $collapsed }) => ($collapsed ? 'none' : 'block')};
+  padding: 0 0.8rem 0.15rem;
+  font-size: ${fontSizes.xs};
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+
+  ${media.belowLg} {
+    display: block;
+  }
+`;
+
+export const NavBadge = styled.span<{ $active: boolean; $collapsed: boolean }>`
+  display: ${({ $collapsed }) => ($collapsed ? 'none' : 'inline-block')};
+  margin-left: auto;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: ${radii.full};
+  font-size: ${fontSizes.xs};
+  font-weight: 700;
+  text-align: center;
+  color: ${({ $active }) =>
+    $active ? brandColors.orange600 : brandColors.white};
+  background: ${({ $active }) =>
+    $active ? brandColors.white : brandColors.orange600};
+
+  ${media.belowLg} {
+    display: inline-block;
   }
 `;
 

@@ -1,10 +1,7 @@
 import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import type { PublicVendor, VendorPrivate, ServiceResponse } from '@/types';
-import {
-  getAllStates,
-  getCitiesByState,
-  INDIA_LOCATIONS,
-} from '@/constants/indiaLocations';
+import { fetchAllPages } from '@/utils/fetch-all-pages';
+import { compressImage } from '@/utils/compress-image';
 
 interface ApiVendor {
   id: string;
@@ -23,6 +20,7 @@ interface ApiVendor {
   gstin?: string | null;
   masked_aadhaar?: string | null;
   masked_pan?: string | null;
+  rejection_reason?: string | null;
 }
 
 export interface ApiVendorKyc {
@@ -105,8 +103,23 @@ const toPrivate = (v: ApiVendor): VendorPrivate => ({
   gstin: v.gstin ?? '',
   maskedAadhaar: v.masked_aadhaar ?? '',
   maskedPan: v.masked_pan ?? '',
+  rejectionReason: v.rejection_reason ?? '',
   createdAt: v.created_at,
 });
+
+const setVendorStatus = (id: string, status: string, reason?: string) =>
+  apiRequest<ApiVendor>(`/admin/vendors/${id}`, {
+    method: 'PATCH',
+    body: { status, reason },
+  });
+
+/** The API only accepts a decision on a vendor that is UNDER_REVIEW. */
+const ensureUnderReview = async (id: string) => {
+  const current = await apiRequest<ApiVendor>(`/admin/vendors/${id}`);
+  if (current.status !== 'UNDER_REVIEW') {
+    await setVendorStatus(id, 'UNDER_REVIEW');
+  }
+};
 
 export const vendorService = {
   async getPublicVendors(): Promise<ServiceResponse<PublicVendor[]>> {
@@ -125,28 +138,24 @@ export const vendorService = {
 
   async getAdminVendors(): Promise<ServiceResponse<VendorPrivate[]>> {
     return wrap(async () => {
-      const page = await apiRequestPaginated<ApiVendor>('/admin/vendors', {
-        query: { page: 1, page_size: 100 },
-      });
-      return page.items.map(toPrivate);
+      const vendors = await fetchAllPages(query =>
+        apiRequestPaginated<ApiVendor>('/admin/vendors', { query }),
+      );
+      return vendors.map(toPrivate);
     });
+  },
+
+  /** Puts a rejected application back in the review queue. */
+  async reopenVendor(id: string): Promise<ServiceResponse<VendorPrivate>> {
+    return wrap(async () =>
+      toPrivate(await setVendorStatus(id, 'UNDER_REVIEW')),
+    );
   },
 
   async approveVendor(id: string): Promise<ServiceResponse<VendorPrivate>> {
     return wrap(async () => {
-      // Backend: PENDING → UNDER_REVIEW → APPROVED
-      const current = await apiRequest<ApiVendor>(`/admin/vendors/${id}`);
-      if (current.status === 'PENDING') {
-        await apiRequest<ApiVendor>(`/admin/vendors/${id}`, {
-          method: 'PATCH',
-          body: { status: 'UNDER_REVIEW' },
-        });
-      }
-      const vendor = await apiRequest<ApiVendor>(`/admin/vendors/${id}`, {
-        method: 'PATCH',
-        body: { status: 'APPROVED' },
-      });
-      return toPrivate(vendor);
+      await ensureUnderReview(id);
+      return toPrivate(await setVendorStatus(id, 'APPROVED'));
     });
   },
 
@@ -155,18 +164,8 @@ export const vendorService = {
     reason: string,
   ): Promise<ServiceResponse<VendorPrivate>> {
     return wrap(async () => {
-      const current = await apiRequest<ApiVendor>(`/admin/vendors/${id}`);
-      if (current.status === 'PENDING') {
-        await apiRequest<ApiVendor>(`/admin/vendors/${id}`, {
-          method: 'PATCH',
-          body: { status: 'UNDER_REVIEW' },
-        });
-      }
-      const vendor = await apiRequest<ApiVendor>(`/admin/vendors/${id}`, {
-        method: 'PATCH',
-        body: { status: 'REJECTED', reason: reason || undefined },
-      });
-      return toPrivate(vendor);
+      await ensureUnderReview(id);
+      return toPrivate(await setVendorStatus(id, 'REJECTED', reason));
     });
   },
 
@@ -190,16 +189,16 @@ export const vendorService = {
 
   async createProfile(payload: {
     business_name: string;
-    description?: string;
+    description?: string | null;
     experience_years?: number;
-    address?: string;
+    address?: string | null;
     city?: string;
-    state?: string;
+    state?: string | null;
     owner_name?: string;
     mobile_number?: string;
     aadhaar_number?: string;
     pan_number?: string;
-    gstin?: string;
+    gstin?: string | null;
   }): Promise<ServiceResponse<VendorPrivate>> {
     return wrap(async () =>
       toPrivate(
@@ -221,6 +220,18 @@ export const vendorService = {
       );
       return page.items;
     });
+  },
+
+  async listAllMyServices(
+    vendorId: string,
+  ): Promise<ServiceResponse<ApiService[]>> {
+    return wrap(() =>
+      fetchAllPages(query =>
+        apiRequestPaginated<ApiService>(`/vendors/${vendorId}/services`, {
+          query,
+        }),
+      ),
+    );
   },
 
   async createService(
@@ -287,7 +298,7 @@ export const vendorService = {
   ): Promise<ServiceResponse<{ id: string; image_url: string }>> {
     return wrap(async () => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', await compressImage(file));
       return apiRequest<{ id: string; image_url: string }>(
         `/services/${serviceId}/images`,
         { method: 'POST', formData },
@@ -301,8 +312,6 @@ export const vendorService = {
         id: string;
         image_url: string;
         display_order: number;
-        is_color_customizable?: boolean;
-        customizable_elements?: string[];
       }[]
     >
   > {
@@ -312,34 +321,8 @@ export const vendorService = {
           id: string;
           image_url: string;
           display_order: number;
-          is_color_customizable?: boolean;
-          customizable_elements?: string[];
         }[]
       >(`/services/${serviceId}/images`, { auth: true }),
-    );
-  },
-
-  async updateServiceImage(
-    serviceId: string,
-    imageId: string,
-    payload: {
-      is_color_customizable?: boolean;
-      customizable_elements?: string[];
-    },
-  ): Promise<
-    ServiceResponse<{
-      id: string;
-      image_url: string;
-      display_order: number;
-      is_color_customizable: boolean;
-      customizable_elements: string[];
-    }>
-  > {
-    return wrap(() =>
-      apiRequest(`/services/${serviceId}/images/${imageId}`, {
-        method: 'PATCH',
-        body: payload,
-      }),
     );
   },
 
@@ -377,16 +360,16 @@ export const vendorService = {
     vendorId: string,
     payload: {
       business_name?: string;
-      description?: string;
+      description?: string | null;
       experience_years?: number;
-      address?: string;
+      address?: string | null;
       city?: string;
-      state?: string;
+      state?: string | null;
       owner_name?: string;
       mobile_number?: string;
       aadhaar_number?: string;
       pan_number?: string;
-      gstin?: string;
+      gstin?: string | null;
     },
   ): Promise<ServiceResponse<VendorPrivate>> {
     return wrap(async () =>
@@ -407,6 +390,15 @@ export const vendorService = {
     );
   },
 
+  /** Sends a rejected application back for review. */
+  async resubmitApplication(): Promise<ServiceResponse<VendorPrivate>> {
+    return wrap(async () =>
+      toPrivate(
+        await apiRequest<ApiVendor>('/vendors/me/resubmit', { method: 'POST' }),
+      ),
+    );
+  },
+
   async submitVerification(
     vendorId: string,
     documentType:
@@ -422,20 +414,12 @@ export const vendorService = {
     file: File,
   ): Promise<ServiceResponse<{ id: string; status: string }>> {
     return wrap(async () => {
-      let apiType: string = documentType;
-      if (documentType === 'AADHAAR_FRONT') {
-        apiType = 'ID_PROOF';
-      } else if (documentType === 'AADHAAR_BACK') {
-        apiType = 'ADDRESS_PROOF';
-      } else if (documentType === 'VENDOR_PROFILE_IMAGE') {
-        apiType = 'OTHER';
-      } else if (documentType === 'SHOP_PROOF') {
-        apiType = 'BUSINESS_LICENSE';
-      }
-
       const formData = new FormData();
-      formData.append('document_type', apiType);
-      formData.append('file', file);
+      formData.append(
+        'document_type',
+        documentType === 'SHOP_PROOF' ? 'BUSINESS_LICENSE' : documentType,
+      );
+      formData.append('file', await compressImage(file));
       return apiRequest<{ id: string; status: string }>(
         `/vendors/${vendorId}/verification`,
         { method: 'POST', formData },
@@ -464,6 +448,14 @@ export const vendorService = {
       }>('/payouts/me', { query: { page: 1, page_size: 100 } });
       return page.items;
     });
+  },
+
+  async listAllMyPayouts(): Promise<ServiceResponse<ApiPayout[]>> {
+    return wrap(() =>
+      fetchAllPages(query =>
+        apiRequestPaginated<ApiPayout>('/payouts/me', { query }),
+      ),
+    );
   },
 
   getAll() {
@@ -580,6 +572,7 @@ export const vendorService = {
     } catch {
       // Backend does not host static locations; use bundled dataset
     }
+    const { getAllStates } = await import('@/constants/indiaLocations');
     return { data: getAllStates(), error: null };
   },
 
@@ -597,6 +590,7 @@ export const vendorService = {
     } catch {
       // Backend does not host static locations; use bundled dataset
     }
+    const { getCitiesByState } = await import('@/constants/indiaLocations');
     return { data: getCitiesByState(stateId), error: null };
   },
 
@@ -674,30 +668,15 @@ export const vendorService = {
       }),
     );
   },
-
-  async listAdminLocations(): Promise<ServiceResponse<ApiStateCoverage[]>> {
-    try {
-      const res = await apiRequest<ApiStateCoverage[]>('/admin/locations');
-      if (Array.isArray(res) && res.length > 0) {
-        return { data: res, error: null };
-      }
-    } catch {
-      // fallback
-    }
-    const fallback: ApiStateCoverage[] = INDIA_LOCATIONS.map(s => ({
-      id: s.id,
-      name: s.name,
-      total_vendors: 0,
-      cities: s.cities.map(c => ({
-        id: c.id,
-        name: c.name,
-        state_id: s.id,
-        vendor_count: 0,
-      })),
-    }));
-    return { data: fallback, error: null };
-  },
 };
+
+export interface ApiPayout {
+  id: string;
+  amount: string | number;
+  vendor_amount: string | number;
+  status: string;
+  created_at: string;
+}
 
 export interface ApiPackage {
   id: string;
@@ -751,20 +730,6 @@ export interface ApiVendorVerification {
   verified_by: string | null;
   verified_at: string | null;
   created_at: string;
-}
-
-export interface ApiCityCoverage {
-  id: string;
-  state_id: string;
-  name: string;
-  vendor_count: number;
-}
-
-export interface ApiStateCoverage {
-  id: string;
-  name: string;
-  cities: ApiCityCoverage[];
-  total_vendors: number;
 }
 
 export type { ApiService as VendorApiService, ApiVendor };

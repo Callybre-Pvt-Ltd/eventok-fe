@@ -60,9 +60,12 @@ export function useAuthContinuePage() {
   };
 
   return {
-    // Missing/unverified mobile always stops at mandatory Complete Profile first.
+    // Missing mobile always stops at mandatory Complete Profile first.
     redirectTo: session ? resolveAuthContinueTarget(session, nextPath) : null,
-    toLogin: !session && !isSignedIn && !isLoading,
+    loginPath:
+      !session && !isSignedIn && !isLoading
+        ? withNextPath(ROUTES.LOGIN, nextPath)
+        : null,
     failed: isSignedIn && !session && !isLoading && sessionFailed && !retrying,
     sessionError,
     retry,

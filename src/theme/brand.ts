@@ -66,8 +66,13 @@ export const brandColors = {
   /** Semantic */
   success500: '#16A34A',
   success50: '#F0FDF4',
+  success700: '#15803D',
   warning500: '#F59E0B',
+  warning50: '#FFFBEB',
+  warning700: '#B45309',
   danger500: '#EF4444',
+  danger50: '#FEF2F2',
+  danger700: '#B91C1C',
   info500: '#0284C7',
   info50: '#F0F9FF',
   /** Legacy aliases */

@@ -1,0 +1,1 @@
+export { useMyVendor } from './helper';

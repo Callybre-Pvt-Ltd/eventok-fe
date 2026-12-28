@@ -1,128 +1,116 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Modal, message } from 'antd';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { message } from 'antd';
+import { useTranslation } from 'react-i18next';
+import { ADMIN_PAGE_SIZE, FILTER_ALL } from '@/constants/admin';
+import { useAdminTable } from '@/hooks/admin/use-admin-table';
 import { useAuth } from '@/hooks/auth/use-auth';
-import { authService } from '@/services';
-import type { User, UserRole } from '@/types';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { adminService } from '@/services';
+import type { AdminUser } from '@/services/adminService';
 
-export type RoleFilter = 'ALL' | UserRole;
+export const ROLE_FILTERS = [
+  FILTER_ALL,
+  'CLIENT',
+  'VENDOR',
+  'ADMIN',
+  'SUPER_ADMIN',
+];
+export const USER_STATUS_FILTERS = [
+  FILTER_ALL,
+  'ACTIVE',
+  'SUSPENDED',
+  'DEACTIVATED',
+];
 
-export function useAdminCustomers() {
+export type UserAction = 'promote' | 'demote' | 'suspend' | 'reactivate';
+
+const RUN: Record<UserAction, (id: string) => Promise<unknown>> = {
+  promote: id => adminService.promoteToSuperAdmin(id),
+  demote: id => adminService.demoteSuperAdmin(id),
+  suspend: id => adminService.setUserStatus(id, 'SUSPENDED'),
+  reactivate: id => adminService.setUserStatus(id, 'ACTIVE'),
+};
+
+const matches = (user: AdminUser, term: string) =>
+  [user.name, user.email, user.phone].some(value =>
+    value.toLowerCase().includes(term),
+  );
+
+export function useAdminUsers() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { session } = useAuth();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
+  const { session, refreshSession } = useAuth();
+  const [search, setSearch] = useState('');
+  const [role, setRole] = useState(FILTER_ALL);
+  const [status, setStatus] = useState(FILTER_ALL);
+  const term = useDebouncedValue(search).trim().toLowerCase();
 
-  const isSuperAdmin = session?.user?.role === 'super_admin';
-  const currentUserId = session?.user?.id;
+  const currentUserId = session?.user.id;
+  const isSuperAdmin = session?.user.role === 'super_admin';
 
-  const query = useQuery({
-    queryKey: ['admin-users', roleFilter],
-    queryFn: async () => {
-      const res = await authService.listUsers(
-        roleFilter !== 'ALL' ? roleFilter : undefined,
+  const table = useAdminTable<AdminUser>({
+    queryKey: 'admin-users',
+    filters: { role, status, term },
+    fetchPage: async page => {
+      if (!term) return adminService.listUsers(page, { role, status });
+      const found = (await adminService.listAllUsers({ role, status })).filter(
+        user => matches(user, term),
       );
-      if (res.error) throw new Error(res.error);
-      return (res.data ?? []) as User[];
+      const start = (page - 1) * ADMIN_PAGE_SIZE;
+      return {
+        items: found.slice(start, start + ADMIN_PAGE_SIZE),
+        total: found.length,
+      };
     },
   });
 
-  const updateRoleMutation = useMutation({
-    mutationFn: async ({
-      userId,
-      role,
-    }: {
-      userId: string;
-      role: UserRole;
-    }) => {
-      const res = await authService.updateUserRole(userId, role);
-      if (res.error || !res.data) {
-        throw new Error(res.error ?? 'Failed to update user role');
-      }
-      return res.data;
-    },
-    onSuccess: updatedUser => {
+  const mutation = useMutation({
+    mutationFn: ({ user, action }: { user: AdminUser; action: UserAction }) =>
+      RUN[action](user.id),
+    onSuccess: async (_data, { user, action }) => {
       message.success(
-        `Role for ${
-          updatedUser.name || updatedUser.email
-        } updated to ${updatedUser.role.replace('_', ' ').toUpperCase()}`,
+        t(`admin.userActions.${action}.success`, {
+          name: user.name || user.email,
+        }),
       );
-      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      if (user.id === currentUserId) await refreshSession();
     },
-    onError: (err: Error) => {
-      message.error(err.message || 'Failed to update user role');
-    },
+    onError: (error: Error) => message.error(error.message),
   });
 
-  const handleRoleChange = (targetUser: User, newRole: UserRole) => {
-    if (targetUser.role === newRole) return;
-
-    const isPromotingToSuperAdmin = newRole === 'super_admin';
-    const isDemotingFromSuperAdmin = targetUser.role === 'super_admin';
-    const targetName = targetUser.name || targetUser.email || 'this user';
-
-    let title = 'Change User Role';
-    let content = `Are you sure you want to change the role of ${targetName} to ${newRole
-      .replace('_', ' ')
-      .toUpperCase()}?`;
-
-    if (isPromotingToSuperAdmin) {
-      title = 'Promote to Super Administrator';
-      content = `Are you sure you want to promote ${targetName} to Super Admin? This user will receive full administrative access across EventOK.`;
-    } else if (isDemotingFromSuperAdmin) {
-      title = 'Revoke Super Administrator Privileges';
-      content = `Are you sure you want to revoke Super Admin privileges from ${targetName}?`;
-    }
-
-    Modal.confirm({
-      title,
-      content,
-      okText: 'Confirm Change',
-      cancelText: 'Cancel',
-      okType:
-        isPromotingToSuperAdmin || isDemotingFromSuperAdmin
-          ? 'danger'
-          : 'primary',
-      onOk: async () => {
-        await updateRoleMutation.mutateAsync({
-          userId: targetUser.id,
-          role: newRole,
-        });
+  const actionsFor = useMemo(
+    () =>
+      (user: AdminUser): UserAction[] => {
+        const isSelf = user.id === currentUserId;
+        if (user.status !== 'active') return ['reactivate'];
+        const actions: UserAction[] = [];
+        if (isSuperAdmin) {
+          actions.push(user.role === 'super_admin' ? 'demote' : 'promote');
+        }
+        if (!isSelf && (isSuperAdmin || user.role !== 'super_admin')) {
+          actions.push('suspend');
+        }
+        return actions;
       },
-    });
-  };
-
-  const rawUsers = query.data ?? [];
-
-  const customers = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-    if (!term) return rawUsers;
-    return rawUsers.filter(u => {
-      const name = (u.name || '').toLowerCase();
-      const email = (u.email || '').toLowerCase();
-      const phone = (u.phone || '').toLowerCase();
-      const city = (u.city || '').toLowerCase();
-      return (
-        name.includes(term) ||
-        email.includes(term) ||
-        phone.includes(term) ||
-        city.includes(term)
-      );
-    });
-  }, [rawUsers, searchTerm]);
+    [currentUserId, isSuperAdmin],
+  );
 
   return {
-    customers,
-    rawCount: rawUsers.length,
-    isLoading: query.isLoading,
-    isUpdatingRole: updateRoleMutation.isPending,
-    searchTerm,
-    setSearchTerm,
-    roleFilter,
-    setRoleFilter,
-    isSuperAdmin,
+    table,
+    search,
+    setSearch,
+    role,
+    setRole,
+    status,
+    setStatus,
     currentUserId,
-    handleRoleChange,
-    refetch: query.refetch,
+    actionsFor,
+    runAction: mutation.mutate,
+    isRunning: (user: AdminUser, action: UserAction) =>
+      mutation.isPending &&
+      mutation.variables.user.id === user.id &&
+      mutation.variables.action === action,
   };
 }

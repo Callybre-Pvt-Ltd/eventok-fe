@@ -9,6 +9,7 @@ export type BookingStatus =
   | 'confirmed'
   | 'in_progress'
   | 'completed'
+  | 'disputed'
   | 'rejected'
   | 'cancelled';
 
@@ -60,6 +61,8 @@ export interface Booking extends BookingRequest {
   eventLocation?: string | null;
   eventTime?: string | null;
   paymentStatus?: string | null;
+  /** What the vendor told the customer when declining the request. */
+  rejectionReason?: string | null;
   /** The other side of the deal, released only once the booking is confirmed. */
   counterpartyName?: string;
   counterpartyPhone?: string;

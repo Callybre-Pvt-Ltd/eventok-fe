@@ -1,101 +1,132 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/hooks/auth/use-auth';
-import { vendorService, bookingService } from '@/services';
-import type { Booking } from '@/types';
+import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { useMyPackages, useMyServices } from '@/hooks/vendor/use-my-catalog';
+import { useMyVendor } from '@/hooks/vendor/use-my-vendor';
+import { bookingService } from '@/services';
+import { formatPrice } from '@/utils/storefront/pricing';
+import { vendorEarning } from '@/utils/vendor-bookings';
 
-const toNumber = (value: string | number | null | undefined): number => {
-  if (value === null || value === undefined) return 0;
-  return typeof value === 'number' ? value : Number(value) || 0;
-};
+const EARNING_STATUSES = ['confirmed', 'in_progress', 'completed'];
+const UPCOMING_STATUSES = ['confirmed', 'in_progress'];
 
-const isFutureOrToday = (isoDate: string): boolean => {
-  const date = new Date(isoDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return date >= today;
+const greetingKey = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'vendor.goodMorning';
+  return hour < 17 ? 'vendor.goodAfternoon' : 'vendor.goodEvening';
 };
 
 export function useVendorDashboard() {
-  const { session } = useAuth();
-  const userId = session?.user.id ?? '';
-  const vendorQuery = useQuery({
-    queryKey: ['vendor-profile', userId],
-    queryFn: () => vendorService.getVendorByUserId(userId),
-    enabled: !!userId,
-  });
-  const vendor = vendorQuery.data?.data;
-  // The session already knows the vendor id, so the lists need not wait for the profile.
-  const vendorId = session?.user.vendorId ?? vendor?.id;
+  const { t } = useTranslation();
+  const vendorState = useMyVendor();
+  const { vendor, vendorId } = vendorState;
 
   const bookingsQuery = useQuery({
     queryKey: ['vendor-bookings', vendorId],
-    queryFn: () => bookingService.getVendorBookings(vendorId!),
-    enabled: !!vendorId,
+    queryFn: async () => {
+      const res = await bookingService.getVendorBookings(vendorId);
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
+    enabled: Boolean(vendorId),
   });
+  const servicesQuery = useMyServices(vendorId);
+  const packagesQuery = useMyPackages(vendorId);
+
   const bookings = useMemo(
-    () => bookingsQuery.data?.data ?? [],
+    () => bookingsQuery.data ?? [],
     [bookingsQuery.data],
   );
 
-  const packagesQuery = useQuery({
-    queryKey: ['vendor-packages', vendorId],
-    queryFn: () => vendorService.listPackages(vendorId!),
-    enabled: !!vendorId,
-  });
-
-  const servicesQuery = useQuery({
-    queryKey: ['vendor-services-count', vendorId],
-    queryFn: () => vendorService.listMyServices(vendorId!),
-    enabled: !!vendorId,
-  });
-
   const pendingRequests = useMemo(
-    () =>
-      bookings.filter((b: Booking) => b.status === 'pending_vendor_acceptance'),
+    () => bookings.filter(b => b.status === 'pending_vendor_acceptance'),
     [bookings],
   );
-
   const upcomingBookings = useMemo(
     () =>
       bookings
         .filter(
-          (b: Booking) =>
-            (b.status === 'confirmed' || b.status === 'in_progress') &&
-            isFutureOrToday(b.eventDate),
+          b =>
+            UPCOMING_STATUSES.includes(b.status) &&
+            !dayjs(b.eventDate).isBefore(dayjs(), 'day'),
         )
-        .sort((a: Booking, b: Booking) =>
-          a.eventDate.localeCompare(b.eventDate),
-        ),
+        .sort((a, b) => a.eventDate.localeCompare(b.eventDate)),
     [bookings],
   );
-
-  const active = bookings.filter(
-    (b: Booking) => !['completed', 'cancelled', 'rejected'].includes(b.status),
-  );
-
-  const revenue = useMemo(
+  const earnings = useMemo(
     () =>
       bookings
-        .filter((b: Booking) =>
-          ['confirmed', 'in_progress', 'completed'].includes(b.status),
-        )
-        .reduce((sum: number, b: Booking) => sum + toNumber(b.totalAmount), 0),
+        .filter(b => EARNING_STATUSES.includes(b.status))
+        .reduce((sum, b) => sum + vendorEarning(b), 0),
     [bookings],
   );
+
+  const services = servicesQuery.data ?? [];
+  const liveServices = services.filter(s => s.status === 'PUBLISHED').length;
+  const draftServices = services.filter(s => s.status === 'DRAFT').length;
+  const packagesCount = packagesQuery.data?.length ?? 0;
+  const queries = [bookingsQuery, servicesQuery, packagesQuery];
 
   return {
     vendor,
+    greeting: t(greetingKey(), {
+      name: vendor?.businessName || vendor?.ownerName || t('vendor.partner'),
+    }),
+    metrics: [
+      {
+        key: 'earnings',
+        label: t('vendor.yourEarnings'),
+        value: formatPrice(earnings),
+        hint: t('vendor.yourEarningsHint'),
+        accent: true,
+      },
+      {
+        key: 'pending',
+        label: t('vendor.pendingRequests'),
+        value: pendingRequests.length,
+        hint: t('vendor.pendingRequestsHint'),
+        accent: false,
+      },
+      {
+        key: 'upcoming',
+        label: t('vendor.upcomingEvents'),
+        value: upcomingBookings.length,
+        hint: t('vendor.upcomingEventsHint'),
+        accent: false,
+      },
+      {
+        key: 'bookings',
+        label: t('vendor.totalBookings'),
+        value: bookings.length,
+        hint: t('vendor.totalBookingsHint'),
+        accent: false,
+      },
+      {
+        key: 'services',
+        label: t('vendor.liveServices'),
+        value: liveServices,
+        hint: t('vendor.draftsAndPackages', {
+          drafts: draftServices,
+          packages: packagesCount,
+        }),
+        accent: false,
+      },
+    ],
     pendingRequests,
     upcomingBookings,
-    totalBookings: bookings.length,
-    activeBookings: active.length,
-    revenue,
-    servicesCount: servicesQuery.data?.data?.length ?? 0,
-    packagesCount: packagesQuery.data?.data?.length ?? 0,
-    rating: vendor?.rating ?? 0,
-    isLoading: vendorQuery.isLoading,
-    isPending: session?.user.vendorStatus === 'pending',
-    vendorStatus: vendor?.status ?? 'pending',
+    liveServices,
+    draftServices,
+    packagesCount,
+    isLoading: vendorState.isLoading || queries.some(query => query.isLoading),
+    isError:
+      (vendorState.isError && !vendor) ||
+      queries.some(query => query.isError && !query.data),
+    refetch: () => {
+      vendorState.refetch();
+      queries.forEach(query => {
+        if (vendorId) void query.refetch();
+      });
+    },
   };
 }

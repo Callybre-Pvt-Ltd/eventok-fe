@@ -18,6 +18,7 @@ const TONES: Record<BookingStatus, BookingTone> = {
   confirmed: 'positive',
   in_progress: 'active',
   completed: 'positive',
+  disputed: 'negative',
   rejected: 'negative',
   cancelled: 'negative',
 };
@@ -31,6 +32,7 @@ const LABEL_KEYS: Record<BookingStatus, string> = {
   confirmed: 'customer.bookingStatusConfirmed',
   in_progress: 'customer.bookingStatusInProgress',
   completed: 'customer.bookingStatusCompleted',
+  disputed: 'customer.bookingStatusDisputed',
   rejected: 'customer.bookingStatusRejected',
   cancelled: 'customer.bookingStatusCancelled',
 };

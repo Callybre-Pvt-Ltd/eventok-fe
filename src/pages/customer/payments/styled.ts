@@ -1,14 +1,14 @@
 import styled from 'styled-components';
-import { fontSizes, radii } from '@/theme';
+import { ItemMeta } from '@/components/ui/portal-primitives/styled';
+import { brandColors, fontSizes, media, radii } from '@/theme';
 
 export * from '@/components/ui/portal-primitives/styled';
 
 export const PaymentRow = styled.div`
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 0.75rem;
 `;
 
 export const PaymentLeft = styled.div`
@@ -16,11 +16,18 @@ export const PaymentLeft = styled.div`
   align-items: center;
   gap: 0.85rem;
   min-width: 0;
-  flex: 1 1 220px;
+  flex: 1 1 auto;
 `;
 
+const PAYMENT_TONES = {
+  success: brandColors.success500,
+  info: brandColors.info500,
+  error: brandColors.danger500,
+  warning: brandColors.orange600,
+} as const;
+
 export const PaymentIconBox = styled.div<{
-  $tone: 'success' | 'warning' | 'info' | 'error';
+  $tone: keyof typeof PAYMENT_TONES;
 }>`
   display: inline-flex;
   align-items: center;
@@ -28,33 +35,42 @@ export const PaymentIconBox = styled.div<{
   width: 40px;
   height: 40px;
   flex-shrink: 0;
+
+  ${media.belowSm} {
+    display: none;
+  }
+
   border-radius: ${radii.lg};
-  background: ${({ $tone }) =>
-    $tone === 'success'
-      ? 'rgba(22, 163, 74, 0.12)'
-      : $tone === 'info'
-      ? 'rgba(59, 130, 246, 0.12)'
-      : $tone === 'error'
-      ? 'rgba(220, 38, 38, 0.12)'
-      : 'rgba(234, 88, 12, 0.12)'};
-  color: ${({ $tone }) =>
-    $tone === 'success'
-      ? '#16A34A'
-      : $tone === 'info'
-      ? '#2563EB'
-      : $tone === 'error'
-      ? '#DC2626'
-      : '#EA580C'};
+  background: color-mix(
+    in srgb,
+    ${({ $tone }) => PAYMENT_TONES[$tone]} 12%,
+    transparent
+  );
+  color: ${({ $tone }) => PAYMENT_TONES[$tone]};
+`;
+
+export const PaymentMeta = styled(ItemMeta)`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+`;
+
+export const PaymentAmount = styled.strong`
+  font-size: ${fontSizes.md};
+  color: var(--color-text);
 `;
 
 export const PaymentRight = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  flex-shrink: 0;
   gap: 0.25rem;
 `;
 
 export const BookingRefChip = styled.code`
+  white-space: nowrap;
   padding: 0.15rem 0.5rem;
   border-radius: ${radii.sm};
   background: var(--color-bg-alt);

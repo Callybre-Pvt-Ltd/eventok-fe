@@ -1,150 +1,78 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
-import { apiRequest } from '@/api/client';
+import { useQuery } from '@tanstack/react-query';
+import { ADMIN_PAGE_SIZE, FILTER_ALL } from '@/constants/admin';
+import { useAdminTable } from '@/hooks/admin/use-admin-table';
+import { useAdminVendorList } from '@/hooks/admin/use-admin-vendors';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { vendorService, type ApiServiceAddon } from '@/services/vendorService';
+import { categoryService, vendorService } from '@/services';
 import type { AdminApiService } from '@/services/vendorService';
-import {
-  marketplaceService,
-  type ApiCategory,
-  type ApiServiceImage,
-} from '@/services/marketplaceService';
 
-/** Mirrors the backend `ServiceStatus` enum; there is no approval state — vendors publish. */
-export type ServiceStatusFilter = 'all' | 'PUBLISHED' | 'DRAFT' | 'ARCHIVED';
+export const SERVICE_STATUS_FILTERS = [
+  FILTER_ALL,
+  'PUBLISHED',
+  'DRAFT',
+  'ARCHIVED',
+];
 
-export const ALL_CATEGORIES = 'all';
-export const ALL_VENDORS = 'all';
+const optional = (value: string) => (value === FILTER_ALL ? undefined : value);
 
 export function useAdminServices() {
-  const queryClient = useQueryClient();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ServiceStatusFilter>('all');
-  const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
-  const [vendorFilter, setVendorFilter] = useState(ALL_VENDORS);
-  const [selectedService, setSelectedService] =
-    useState<AdminApiService | null>(null);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState(FILTER_ALL);
+  const [categoryId, setCategoryId] = useState(FILTER_ALL);
+  const [vendorId, setVendorId] = useState(FILTER_ALL);
+  const [selected, setSelected] = useState<AdminApiService | null>(null);
+  const q = useDebouncedValue(search).trim();
+  const { vendorOptions } = useAdminVendorList();
 
-  const debouncedSearch = useDebouncedValue(searchTerm);
-
-  const { data: categories = [] } = useQuery<ApiCategory[]>({
-    queryKey: ['categories'],
-    queryFn: async () => (await marketplaceService.listCategories()).data ?? [],
-    staleTime: 60_000,
+  const { data: categories } = useQuery({
+    queryKey: ['admin', 'categories'],
+    queryFn: async () => {
+      const res = await categoryService.listForAdmin();
+      if (res.error) throw new Error(res.error);
+      return res.data ?? [];
+    },
   });
 
-  const categoryMap = useMemo(
-    () => new Map(categories.map(category => [category.id, category.name])),
+  const table = useAdminTable<AdminApiService>({
+    queryKey: 'admin-services',
+    filters: { q, status, categoryId, vendorId },
+    fetchPage: async page => {
+      const res = await vendorService.listAdminServices({
+        page,
+        page_size: ADMIN_PAGE_SIZE,
+        q: q || undefined,
+        status: optional(status),
+        category_id: optional(categoryId),
+        vendor_id: optional(vendorId),
+      });
+      if (res.error || !res.data) throw new Error(res.error ?? '');
+      return res.data;
+    },
+  });
+
+  const categoryNames = useMemo(
+    () => new Map(categories?.map(c => [c.id, c.name])),
     [categories],
   );
 
-  const { data: vendors = [] } = useQuery({
-    queryKey: ['admin', 'vendors', 'options'],
-    queryFn: async () => {
-      const res = await vendorService.getAdminVendors();
-      if (res.error) throw new Error(res.error);
-      return res.data ?? [];
-    },
-    staleTime: 60_000,
-  });
-
-  const vendorOptions = useMemo(
-    () => [
-      { value: ALL_VENDORS, label: 'All vendors' },
-      ...vendors.map(vendor => ({
-        value: vendor.id,
-        label: vendor.businessName,
-      })),
-    ],
-    [vendors],
-  );
-
-  const servicesQuery = useQuery({
-    queryKey: [
-      'admin-services',
-      statusFilter,
-      categoryFilter,
-      vendorFilter,
-      debouncedSearch,
-    ],
-    queryFn: async () => {
-      const res = await vendorService.listAdminServices({
-        status: statusFilter === 'all' ? undefined : statusFilter,
-        category_id:
-          categoryFilter === ALL_CATEGORIES ? undefined : categoryFilter,
-        vendor_id: vendorFilter === ALL_VENDORS ? undefined : vendorFilter,
-        q: debouncedSearch || undefined,
-        page_size: 100,
-      });
-      if (res.error) throw new Error(res.error);
-      return res.data?.items ?? [];
-    },
-  });
-
-  const { data: drawerImages = [] } = useQuery<ApiServiceImage[]>({
-    queryKey: ['admin-service-images', selectedService?.id],
-    queryFn: async () => {
-      if (!selectedService) return [];
-      try {
-        return (
-          (await apiRequest<ApiServiceImage[]>(
-            `/services/${selectedService.id}/images`,
-            { auth: false },
-          )) ?? []
-        );
-      } catch {
-        return [];
-      }
-    },
-    enabled: Boolean(selectedService),
-  });
-
-  const { data: drawerAddons = [] } = useQuery<ApiServiceAddon[]>({
-    queryKey: ['admin-service-addons', selectedService?.id],
-    queryFn: async () => {
-      if (!selectedService) return [];
-      const res = await vendorService.listServiceAddons(selectedService.id);
-      return res.data ?? [];
-    },
-    enabled: Boolean(selectedService),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (serviceId: string) => {
-      const res = await vendorService.deleteAdminService(serviceId);
-      if (res.error) throw new Error(res.error);
-    },
-    onSuccess: () => {
-      message.success('Service removed from the marketplace');
-      queryClient.invalidateQueries({ queryKey: ['admin-services'] });
-      setSelectedService(null);
-    },
-    onError: (error: Error) => message.error(error.message),
-  });
-
   return {
-    searchTerm,
-    setSearchTerm,
-    statusFilter,
-    setStatusFilter,
-    categoryFilter,
-    setCategoryFilter,
-    vendorFilter,
-    setVendorFilter,
+    table,
+    search,
+    setSearch,
+    status,
+    setStatus,
+    categoryId,
+    setCategoryId,
+    categoryOptions: (categories ?? []).map(c => ({
+      value: c.id,
+      label: c.name,
+    })),
+    categoryNames,
+    vendorId,
+    setVendorId,
     vendorOptions,
-    categories,
-    categoryMap,
-    services: servicesQuery.data ?? [],
-    isLoading: servicesQuery.isLoading,
-    isFetching: servicesQuery.isFetching,
-    error:
-      servicesQuery.error instanceof Error ? servicesQuery.error.message : null,
-    refetch: servicesQuery.refetch,
-    selectedService,
-    setSelectedService,
-    drawerImages,
-    drawerAddons,
-    deleteMutation,
+    selected,
+    setSelected,
   };
 }

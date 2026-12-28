@@ -1,5 +1,6 @@
 import { apiRequest, apiRequestPaginated, ApiError } from '@/api/client';
 import type { Payment, ServiceResponse } from '@/types';
+import { fetchAllPages } from '@/utils/fetch-all-pages';
 
 export interface PaymentCreateResult {
   payment_id: string;
@@ -77,19 +78,10 @@ export const paymentService = {
    */
   async getHistory(customerId = ''): Promise<ServiceResponse<Payment[]>> {
     return wrap(async () => {
-      const page = await apiRequestPaginated<ApiPayment>('/payments', {
-        query: { page: 1, page_size: 100 },
-      });
-      return page.items.map(p => mapPayment(p, customerId));
-    });
-  },
-
-  async getAllPayments(): Promise<ServiceResponse<Payment[]>> {
-    return wrap(async () => {
-      const page = await apiRequestPaginated<ApiPayment>('/admin/payments', {
-        query: { page: 1, page_size: 100 },
-      });
-      return page.items.map(p => mapPayment(p));
+      const payments = await fetchAllPages(query =>
+        apiRequestPaginated<ApiPayment>('/payments', { query }),
+      );
+      return payments.map(p => mapPayment(p, customerId));
     });
   },
 
@@ -109,20 +101,25 @@ export const paymentService = {
     email?: string;
     onSuccess?: () => void;
     onDismiss?: () => void;
-  }): Promise<ServiceResponse<{ configured: boolean; message?: string }>> {
+  }): Promise<ServiceResponse<{ configured: boolean }>> {
     return wrap(async () => {
-      const order = await apiRequest<PaymentCreateResult>(
-        `/bookings/${options.bookingId}/payments`,
-        { method: 'POST' },
-      );
-
-      if (!order.razorpay_key_id) {
-        return {
-          configured: false,
-          message:
-            'Payments are not configured. Set RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET on the API.',
-        };
+      let order: PaymentCreateResult;
+      try {
+        order = await apiRequest<PaymentCreateResult>(
+          `/bookings/${options.bookingId}/payments`,
+          { method: 'POST' },
+        );
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          /not configured/i.test(error.message)
+        ) {
+          return { configured: false };
+        }
+        throw error;
       }
+
+      if (!order.razorpay_key_id) return { configured: false };
 
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay) {
@@ -174,61 +171,4 @@ export const paymentService = {
       };
     });
   },
-
-  async refund(paymentId: string): Promise<ServiceResponse<Payment>> {
-    return wrap(async () => {
-      const current = await apiRequest<ApiPayment>(`/payments/${paymentId}`);
-      await apiRequest(`/payments/${paymentId}/refunds`, {
-        method: 'POST',
-        body: { amount: current.amount, reason: 'Admin refund' },
-      });
-      const payment = await apiRequest<ApiPayment>(`/payments/${paymentId}`);
-      return mapPayment(payment);
-    });
-  },
-
-  async getAllRefunds(): Promise<ServiceResponse<AdminRefund[]>> {
-    return wrap(async () => {
-      const page = await apiRequestPaginated<ApiAdminRefund>('/admin/refunds', {
-        query: { page: 1, page_size: 100 },
-      });
-      return page.items.map(mapAdminRefund);
-    });
-  },
 };
-
-export interface ApiAdminRefund {
-  id: string;
-  payment_id: string;
-  booking_id: string | null;
-  client_id: string | null;
-  vendor_id: string | null;
-  amount: string | number;
-  reason: string | null;
-  status: string;
-  created_at: string;
-}
-
-export interface AdminRefund {
-  id: string;
-  paymentId: string;
-  bookingId: string | null;
-  clientId: string | null;
-  vendorId: string | null;
-  amount: number;
-  reason: string | null;
-  status: string;
-  createdAt: string;
-}
-
-const mapAdminRefund = (r: ApiAdminRefund): AdminRefund => ({
-  id: r.id,
-  paymentId: r.payment_id,
-  bookingId: r.booking_id,
-  clientId: r.client_id,
-  vendorId: r.vendor_id,
-  amount: Number(r.amount),
-  reason: r.reason,
-  status: r.status.toLowerCase(),
-  createdAt: r.created_at,
-});

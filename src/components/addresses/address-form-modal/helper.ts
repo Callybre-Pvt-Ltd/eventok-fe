@@ -3,6 +3,9 @@ import type {
   CustomerAddress,
   CustomerAddressPayload,
 } from '@/types';
+import { cleanPincode, stateFromPincode } from '@/utils/locations/pincode';
+
+export { PINCODE_PATTERN } from '@/utils/locations/pincode';
 
 export interface AddressFormValues {
   fullName: string;
@@ -18,7 +21,18 @@ export interface AddressFormValues {
 }
 
 export const MOBILE_PATTERN = /^\+?[0-9\s-]{10,16}$/;
-export const PINCODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{2,18}[A-Za-z0-9]$/;
+
+export const pincodeFromEvent = (event: {
+  target: { value: string };
+}): string => cleanPincode(event.target.value);
+
+export const fillStateFromPincode = (
+  typed: string,
+  setFieldValue: (field: 'state', state: string) => void,
+): void => {
+  const state = stateFromPincode(cleanPincode(typed));
+  if (state) setFieldValue('state', state);
+};
 
 export function getInitialAddressValues(
   address?: CustomerAddress | null,
@@ -26,6 +40,7 @@ export function getInitialAddressValues(
     fullName?: string;
     mobileNumber?: string;
     city?: string;
+    state?: string;
     pincode?: string;
   },
 ): AddressFormValues {
@@ -50,7 +65,7 @@ export function getInitialAddressValues(
     streetArea: '',
     landmark: '',
     city: defaults?.city ?? '',
-    state: '',
+    state: defaults?.state ?? '',
     pincode: defaults?.pincode ?? '',
     addressType: 'HOME',
     isDefault: true,

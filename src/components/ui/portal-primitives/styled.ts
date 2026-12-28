@@ -67,7 +67,12 @@ export const StatsGrid = styled.div`
   margin-bottom: 1.5rem;
 
   ${media.belowSm} {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 `;
 
@@ -80,6 +85,10 @@ export const StatCard = styled.div<{ $palette: ThemePalette }>`
   padding: 1.25rem 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: transform 0.2s ease, border-color 0.2s ease;
+
+  ${media.belowSm} {
+    padding: 0.875rem 1rem;
+  }
 
   &::before {
     content: '';

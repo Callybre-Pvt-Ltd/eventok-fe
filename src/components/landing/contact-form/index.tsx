@@ -1,3 +1,4 @@
+import { Alert } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/theme';
@@ -10,7 +11,6 @@ import {
   Section,
   SectionHeader,
   SectionSubtitle,
-  SectionTitle,
   SuccessMsg,
   TextArea,
 } from './styled';
@@ -18,13 +18,13 @@ import {
 export function ContactForm() {
   const { t } = useTranslation();
   const { palette } = useTheme();
-  const { submitted, loading, onSubmit } = useContactForm();
+  const { submitted, loading, error, onSubmit } = useContactForm();
 
   if (submitted) {
     return (
       <Section $palette={palette}>
         <SuccessMsg $palette={palette}>
-          {t('landing.contactSuccess')}
+          {t('storefront.contactSuccess')}
         </SuccessMsg>
       </Section>
     );
@@ -33,11 +33,8 @@ export function ContactForm() {
   return (
     <Section $palette={palette}>
       <SectionHeader>
-        <SectionTitle $palette={palette}>
-          {t('landing.contactTitle')}
-        </SectionTitle>
         <SectionSubtitle $palette={palette}>
-          {t('landing.contactSubtitle')}
+          {t('storefront.contactSubtitle')}
         </SectionSubtitle>
       </SectionHeader>
       <Form
@@ -52,33 +49,36 @@ export function ContactForm() {
         }}
       >
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactName')}</Label>
+          <Label $palette={palette}>{t('storefront.contactName')}</Label>
           <Input
             $palette={palette}
             name="name"
-            placeholder={t('landing.contactName')}
+            maxLength={100}
+            placeholder={t('storefront.contactName')}
             required
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactEmail')}</Label>
+          <Label $palette={palette}>{t('storefront.contactEmail')}</Label>
           <Input
             $palette={palette}
             name="email"
             type="email"
-            placeholder={t('landing.contactEmail')}
+            placeholder={t('storefront.contactEmail')}
             required
           />
         </Field>
         <Field $palette={palette}>
-          <Label $palette={palette}>{t('landing.contactMessage')}</Label>
+          <Label $palette={palette}>{t('storefront.contactMessage')}</Label>
           <TextArea
             $palette={palette}
             name="message"
-            placeholder={t('landing.contactMessage')}
+            maxLength={2000}
+            placeholder={t('storefront.contactMessage')}
             required
           />
         </Field>
+        {error && <Alert type="error" showIcon title={error} />}
         <Button
           type="submit"
           variant="primary"
@@ -86,7 +86,7 @@ export function ContactForm() {
           fullWidth
           loading={loading}
         >
-          {t('landing.contactSend')}
+          {t('storefront.contactSend')}
         </Button>
       </Form>
     </Section>

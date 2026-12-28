@@ -1,16 +1,19 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { brandColors } from '@/theme/brand';
-import { fontFamily, fontSizes, media, radii, shadows } from '@/theme';
+import {
+  fontFamily,
+  fontSizes,
+  media,
+  pageWidth,
+  primaryButton,
+  radii,
+  shadows,
+} from '@/theme';
 
 export const Page = styled.div`
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
-
-  ${media.lg} {
-    padding: 1.75rem 2.5rem 3rem;
-  }
+  ${pageWidth}
+  padding-block: 1rem 2rem;
 `;
 
 export const BackLink = styled(Link)`
@@ -48,14 +51,6 @@ export const Hero = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-`;
-
-export const VendorName = styled.span`
-  font-size: ${fontSizes.xs};
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: ${brandColors.accent500};
 `;
 
 export const Title = styled.h1`
@@ -256,27 +251,8 @@ export const SavingsTag = styled.span`
 `;
 
 export const BookButton = styled.button`
-  margin-top: 0.5rem;
-  min-height: 46px;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: ${radii.md};
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: ${fontSizes.md};
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: opacity 0.15s ease;
-
-  &:hover {
-    opacity: 0.92;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  ${primaryButton}
+  min-height: 48px;
 `;
 
 export const Note = styled.p`
@@ -287,15 +263,5 @@ export const Note = styled.p`
 
   [data-theme='dark'] & {
     color: var(--color-text-muted);
-  }
-`;
-
-export const StateWrap = styled.div`
-  padding: 3rem 1rem;
-  text-align: center;
-  color: ${brandColors.gray600};
-
-  [data-theme='dark'] & {
-    color: var(--color-text-secondary);
   }
 `;

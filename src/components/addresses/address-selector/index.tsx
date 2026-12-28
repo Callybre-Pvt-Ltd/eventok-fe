@@ -9,8 +9,6 @@ import { useAddressSelectorState } from './helper';
 import {
   AddAddressBtn,
   CardsGrid,
-  EmptyBox,
-  EmptyCopy,
   ErrorBox,
   SelectorHeader,
   SelectorSubtitle,
@@ -22,10 +20,13 @@ import {
 interface AddressSelectorProps {
   selectedAddressId: string | null;
   compact?: boolean;
+  /** True when the form already holds a typed venue or city, so no address is auto-applied. */
+  hasTypedAddress?: boolean;
   prefillDefaults?: {
     fullName?: string;
     mobileNumber?: string;
     city?: string;
+    state?: string;
     pincode?: string;
   };
   onSelectAddress: (address: CustomerAddress) => void;
@@ -35,6 +36,7 @@ interface AddressSelectorProps {
 export function AddressSelector({
   selectedAddressId,
   compact = false,
+  hasTypedAddress = false,
   prefillDefaults,
   onSelectAddress,
   onClearAddress,
@@ -49,7 +51,6 @@ export function AddressSelector({
     isError,
     error,
     refetch,
-    mutatingId,
     isSaving,
     modalOpen,
     editing,
@@ -57,15 +58,16 @@ export function AddressSelector({
     openEdit,
     closeModal,
     handleSave,
-    handleSetDefault,
-    handleDelete,
   } = useAddressSelectorState({
     selectedAddressId,
+    hasTypedAddress,
     onSelectAddress,
     onClearAddress,
   });
 
   if (!isSignedIn) return null;
+
+  const hasSaved = addresses.length > 0;
 
   return (
     <SelectorWrap $palette={palette}>
@@ -75,7 +77,11 @@ export function AddressSelector({
             {t('customer.selectVenueAddress')}
           </SelectorTitle>
           <SelectorSubtitle $palette={palette}>
-            {t('customer.changeOrAddAddressHint')}
+            {t(
+              hasSaved
+                ? 'customer.changeOrAddAddressHint'
+                : 'customer.noAddressesDesc',
+            )}
           </SelectorSubtitle>
         </TitleGroup>
 
@@ -97,20 +103,7 @@ export function AddressSelector({
             {t('common.retry')}
           </AddAddressBtn>
         </ErrorBox>
-      ) : addresses.length === 0 ? (
-        <EmptyBox $palette={palette}>
-          <EmptyCopy $palette={palette}>
-            {t('customer.noAddressesDesc')}
-          </EmptyCopy>
-          <AddAddressBtn
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={openAdd}
-          >
-            {t('customer.addNewAddress')}
-          </AddAddressBtn>
-        </EmptyBox>
-      ) : (
+      ) : hasSaved ? (
         <CardsGrid $compact={compact}>
           {addresses.map(address => (
             <AddressCard
@@ -118,15 +111,12 @@ export function AddressSelector({
               address={address}
               selectable
               selected={address.id === selectedAddressId}
-              busy={mutatingId === address.id}
               onSelect={onSelectAddress}
               onEdit={openEdit}
-              onSetDefault={handleSetDefault}
-              onDelete={handleDelete}
             />
           ))}
         </CardsGrid>
-      )}
+      ) : null}
 
       <AddressFormModal
         open={modalOpen}

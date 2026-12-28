@@ -11,6 +11,7 @@ export const spacing = {
 
 export const radii = {
   sm: '8px',
+  control: '10px',
   md: '12px',
   lg: '16px',
   xl: '24px',

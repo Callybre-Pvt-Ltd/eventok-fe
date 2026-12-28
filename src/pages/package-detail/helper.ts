@@ -1,20 +1,34 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
+import { usePageSeo } from '@/hooks/seo/use-page-seo';
+import { breadcrumbSchema, offerSchema } from '@/utils/seo';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
+import { useBasket } from '@/hooks/storefront/use-basket';
 import { bookingService, catalogService } from '@/services';
 import { withNextPath } from '@/utils/auth/auth-return';
 import { marketplaceService } from '@/services/marketplaceService';
 import type { CustomerAddress } from '@/types';
 import type { CatalogService, RecommendationItem } from '@/types/catalog';
+import {
+  clearPackageDraft,
+  readPackageDraft,
+  savePackageDraft,
+} from '@/utils/storefront/checkout-draft';
+
+interface PackageDraft {
+  eventType: string;
+  eventTime: string;
+  notes: string;
+}
 
 export interface PackageDetail {
   id: string;
   name: string;
   description: string;
-  vendorName: string;
   price: number;
   customerPrice: number;
   individualTotal: number;
@@ -23,18 +37,21 @@ export interface PackageDetail {
 }
 
 export function usePackageDetailPage() {
+  const { t } = useTranslation();
   const { packageId = '' } = useParams<{ packageId: string }>();
   const { session } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [eventDate, setEventDate] = useState('');
-  const [eventType, setEventType] = useState('Wedding');
-  const [eventTime, setEventTime] = useState('');
-  const [notes, setNotes] = useState('');
+  // What was filled in before signing in is still there afterwards.
+  const [draft] = useState(() => readPackageDraft<PackageDraft>(packageId));
+  const { eventDate, setEventDate } = useBasket();
+  const [eventType, setEventType] = useState(draft?.eventType ?? 'Wedding');
+  const [eventTime, setEventTime] = useState(draft?.eventTime ?? '');
+  const [notes, setNotes] = useState(draft?.notes ?? '');
   const [selectedAddress, setSelectedAddress] =
     useState<CustomerAddress | null>(null);
 
-  const { data, isLoading, error } = useQuery<PackageDetail | null>({
+  const { data, isLoading, error, refetch } = useQuery<PackageDetail | null>({
     queryKey: ['storefront', 'package', packageId],
     queryFn: async () => {
       const res = await marketplaceService.getPackage(packageId);
@@ -49,7 +66,6 @@ export function usePackageDetailPage() {
         id: pkg.id,
         name: pkg.name,
         description: pkg.description ?? '',
-        vendorName: pkg.vendor_name ?? '',
         price: Number(pkg.price) || 0,
         customerPrice: Number(pkg.customer_price) || 0,
         individualTotal: Number(pkg.individual_total) || 0,
@@ -64,24 +80,35 @@ export function usePackageDetailPage() {
   const { data: recommendations } = useQuery<RecommendationItem[]>({
     queryKey: ['storefront', 'package-recommendations', pkgServiceIds],
     queryFn: async () =>
-      (
-        await catalogService.getBatchRecommendations(
-          pkgServiceIds,
-          6,
-          data?.services[0]?.categorySlug,
-        )
-      ).data ?? [],
+      (await catalogService.getBatchRecommendations(pkgServiceIds, 8)).data ??
+      [],
     enabled: pkgServiceIds.length > 0,
   });
 
-  useEffect(() => {
-    if (!data) return;
-    const previous = document.title;
-    document.title = data.name;
-    return () => {
-      document.title = previous;
-    };
-  }, [data]);
+  const packageImages = (data?.services ?? []).flatMap(item =>
+    item.images.slice(0, 1),
+  );
+  usePageSeo(
+    data
+      ? {
+          title: data.name,
+          description: data.description,
+          image: packageImages[0],
+          schema: [
+            offerSchema({
+              name: data.name,
+              description: data.description,
+              images: packageImages,
+              price: data.customerPrice,
+            }),
+            breadcrumbSchema([
+              { name: t('seo.packagesTitle'), path: ROUTES.PACKAGES },
+              { name: data.name, path: `${ROUTES.PACKAGES}/${data.id}` },
+            ]),
+          ],
+        }
+      : null,
+  );
 
   const bookMutation = useMutation({
     mutationFn: async () => {
@@ -98,6 +125,7 @@ export function usePackageDetailPage() {
       return res.data;
     },
     onSuccess: () => {
+      clearPackageDraft(packageId);
       void Promise.all([
         qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
         qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
@@ -110,6 +138,11 @@ export function usePackageDetailPage() {
 
   const book = useCallback(() => {
     if (!session) {
+      savePackageDraft(packageId, {
+        eventType,
+        eventTime,
+        notes,
+      } satisfies PackageDraft);
       navigate(withNextPath(ROUTES.LOGIN, `${ROUTES.PACKAGES}/${packageId}`));
       return;
     }
@@ -122,12 +155,23 @@ export function usePackageDetailPage() {
       return;
     }
     bookMutation.mutate();
-  }, [bookMutation, eventDate, navigate, packageId, selectedAddress, session]);
+  }, [
+    bookMutation,
+    eventDate,
+    eventTime,
+    eventType,
+    navigate,
+    notes,
+    packageId,
+    selectedAddress,
+    session,
+  ]);
 
   return {
     pkg: data ?? null,
     recommendations: recommendations ?? [],
     isLoading,
+    retry: () => void refetch(),
     error: error instanceof Error ? error.message : null,
     eventDate,
     setEventDate,

@@ -33,6 +33,8 @@ export interface ApiService {
   included_items?: ApiIncludedItem[];
   good_to_know?: string[];
   cancellation_policy?: string[];
+  /** Sent by the catalogue listing; absent elsewhere. */
+  image_urls?: string[] | null;
 }
 
 export interface ApiServiceImage {
@@ -40,25 +42,7 @@ export interface ApiServiceImage {
   service_id: string;
   display_order: number;
   image_url: string;
-  is_color_customizable?: boolean;
-  customizable_elements?: string[];
   created_at: string;
-}
-
-export interface ApiColorSelection {
-  object_name: string;
-  colors: string[];
-  color_names: string[];
-}
-
-export interface ApiImageRecolorResponse {
-  preview_url: string | null;
-  image_base64: string | null;
-  ai_powered: boolean;
-  provider: string;
-  cached: boolean;
-  disclaimer: string;
-  selections: ApiColorSelection[];
 }
 
 export interface ApiRecommendationItem {
@@ -69,6 +53,17 @@ export interface ApiRecommendationItem {
   reason: string;
   match_type: string;
   compatible_with_selection: boolean;
+}
+
+export interface ApiRelatedServices {
+  similar: ApiRecommendationItem[];
+  goes_well: ApiRecommendationItem[];
+}
+
+export interface ApiSearchSuggestion {
+  type: string;
+  id: string;
+  label: string;
 }
 
 export interface ApiServiceAddon {
@@ -83,7 +78,6 @@ export interface ApiServiceAddon {
 
 export interface ApiPublicPackage {
   id: string;
-  vendor_id: string;
   name: string;
   description: string | null;
   price: string | number;
@@ -93,7 +87,8 @@ export interface ApiPublicPackage {
   savings: string | number;
   commission_amount: string | number;
   customer_price: string | number;
-  vendor_name: string | null;
+  service_titles?: string[];
+  image_url?: string | null;
   created_at: string;
 }
 
@@ -212,53 +207,50 @@ async function fetchCategories(): Promise<ApiCategory[]> {
   return categoriesInflight;
 }
 
-/** Full image metadata records (including colour customization flags); returns [] on failure. */
-const fetchServiceImageMedia = (id: string): Promise<ApiServiceImage[]> =>
-  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, {
-    auth: false,
-  }).catch(() => []);
-
 /** Image URLs of one service; a failed lookup just means no photos. */
 const fetchServiceImages = (id: string): Promise<string[]> =>
-  fetchServiceImageMedia(id).then(imgs => imgs.map(i => i.image_url));
+  apiRequest<ApiServiceImage[]>(`/services/${id}/images`, {
+    auth: false,
+  })
+    .then(images => images.map(image => image.image_url))
+    .catch(() => []);
 
 export const marketplaceService = {
   listServiceImages: fetchServiceImages,
-  listServiceImageMedia: fetchServiceImageMedia,
 
-  async recolorServiceImage(
+  async getRelatedServices(
     serviceId: string,
-    imageId: string,
-    payload: {
-      selections: ApiColorSelection[];
-      combination_name?: string;
-    },
-  ): Promise<ServiceResponse<ApiImageRecolorResponse>> {
+  ): Promise<ServiceResponse<ApiRelatedServices>> {
     return wrap(() =>
-      apiRequest<ApiImageRecolorResponse>(
-        `/services/${serviceId}/images/${imageId}/recolor`,
-        {
-          method: 'POST',
-          auth: false,
-          body: payload,
-        },
-      ),
+      apiRequest<ApiRelatedServices>(`/services/${serviceId}/related`, {
+        auth: false,
+      }),
     );
   },
 
-  async getServiceRecommendations(
-    serviceId: string,
-    limit = 8,
-  ): Promise<ServiceResponse<ApiRecommendationItem[]>> {
+  async suggestSearches(
+    term: string,
+  ): Promise<ServiceResponse<ApiSearchSuggestion[]>> {
     return wrap(() =>
-      apiRequest<ApiRecommendationItem[]>(
-        `/services/${serviceId}/recommendations`,
-        {
-          auth: false,
-          query: { limit },
-        },
-      ),
+      apiRequest<ApiSearchSuggestion[]>('/search/autocomplete', {
+        auth: false,
+        query: { q: term },
+      }),
     );
+  },
+
+  /** Full listings for these ids, in one request; hidden services are left out. */
+  async listServicesByIds(
+    ids: string[],
+  ): Promise<ServiceResponse<ApiService[]>> {
+    return wrap(async () => {
+      const params = ids.map(id => `ids=${encodeURIComponent(id)}`).join('&');
+      const page = await apiRequestPaginated<ApiService>(
+        `/services?page_size=50&${params}`,
+        { auth: false },
+      );
+      return page.items;
+    });
   },
 
   async getBatchRecommendations(
@@ -278,10 +270,13 @@ export const marketplaceService = {
     return wrap(async () => fetchCategories());
   },
 
-  async listServices(
-    filters: ServiceListFilters = {},
-  ): Promise<
-    ServiceResponse<{ items: DiscoveryVendor[]; total: number; pages: number }>
+  async listServices(filters: ServiceListFilters = {}): Promise<
+    ServiceResponse<{
+      items: DiscoveryVendor[];
+      total: number;
+      pages: number;
+      isClosestMatch: boolean;
+    }>
   > {
     return wrap(async () => {
       const [categories, page] = await Promise.all([
@@ -306,12 +301,18 @@ export const marketplaceService = {
       const items = await Promise.all(
         page.items.map(async service => {
           const cat = byId.get(service.category_id);
-          const images = await fetchServiceImages(service.id);
+          const images =
+            service.image_urls ?? (await fetchServiceImages(service.id));
           return toDiscoveryCard(service, cat ?? null, images);
         }),
       );
 
-      return { items, total: page.total, pages: page.pages };
+      return {
+        items,
+        total: page.total,
+        pages: page.pages,
+        isClosestMatch: page.is_closest_match === true,
+      };
     });
   },
 
@@ -356,24 +357,18 @@ export const marketplaceService = {
 
   async getService(
     id: string,
-  ): Promise<
-    ServiceResponse<
-      DiscoveryVendor & { raw: ApiService; imageMedia: ApiServiceImage[] }
-    >
-  > {
+  ): Promise<ServiceResponse<DiscoveryVendor & { raw: ApiService }>> {
     return wrap(async () => {
       // Independent requests: fetch them together instead of one after another.
-      const [service, categories, imageMedia] = await Promise.all([
+      const [service, categories, images] = await Promise.all([
         apiRequest<ApiService>(`/services/${id}`, { auth: false }),
         fetchCategories(),
-        fetchServiceImageMedia(id),
+        fetchServiceImages(id),
       ]);
-      const images = imageMedia.map(img => img.image_url);
       const cat = categories.find(c => c.id === service.category_id);
       return {
         ...toDiscoveryCard(service, cat ?? null, images),
         raw: service,
-        imageMedia,
       };
     });
   },

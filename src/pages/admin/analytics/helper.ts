@@ -1,38 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
-import { analyticsService } from '@/services';
+import { useNavigate } from 'react-router-dom';
+import { useVendorAnalytics } from '@/components/admin/vendor-analytics/helper';
+import { ROUTES } from '@/constants/routes';
+import { useAdminStats } from '@/hooks/admin/use-admin-stats';
+import { usePaymentsSummary } from '@/hooks/admin/use-payments-summary';
 
 export function useAdminAnalytics() {
-  const dash = useQuery({
-    queryKey: ['admin-stats'],
-    queryFn: () => analyticsService.getDashboardStats(),
-  });
-
-  const range = useQuery({
-    queryKey: ['admin-analytics-range'],
-    queryFn: async () => {
-      const to = new Date();
-      const from = new Date();
-      from.setDate(to.getDate() - 30);
-      const res = await analyticsService.getAnalytics(
-        from.toISOString().slice(0, 10),
-        to.toISOString().slice(0, 10),
-      );
-      if (res.error) throw new Error(res.error);
-      return res.data as {
-        revenue?: { total_gross?: string | number };
-      } | null;
-    },
-  });
-
-  const stats = dash.data?.data
-    ? {
-        ...dash.data.data,
-        totalRevenue: Number(range.data?.revenue?.total_gross ?? 0),
-      }
-    : undefined;
+  const navigate = useNavigate();
+  const vendors = useVendorAnalytics();
+  const stats = useAdminStats();
+  const summary = usePaymentsSummary();
 
   return {
-    stats,
-    isLoading: dash.isLoading || range.isLoading,
+    vendors,
+    pendingVendors: stats.data?.pendingVendors,
+    collected: summary.data?.gross_revenue,
+    openVendors: (status: string) =>
+      navigate(
+        status === 'all'
+          ? ROUTES.ADMIN_VENDORS
+          : `${ROUTES.ADMIN_VENDORS}?status=${status}`,
+      ),
   };
 }

@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SearchIconWrap, SearchWrapper, StyledSearchInput } from './styled';
+import { SearchIcon, StyledSearchInput } from './styled';
 
 interface CustomAntdSearchInputProps {
   value: string;
@@ -14,18 +14,20 @@ export function CustomAntdSearchInput({
   placeholder,
 }: CustomAntdSearchInputProps) {
   const { t } = useTranslation();
+  const label = placeholder ?? t('common.search');
 
   return (
-    <SearchWrapper>
-      <SearchIconWrap>
-        <Search size={18} />
-      </SearchIconWrap>
-      <StyledSearchInput
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder ?? t('common.search')}
-        allowClear
-      />
-    </SearchWrapper>
+    <StyledSearchInput
+      value={value}
+      onChange={event => onChange(event.target.value)}
+      placeholder={label}
+      aria-label={label}
+      prefix={
+        <SearchIcon>
+          <Search size={17} aria-hidden="true" />
+        </SearchIcon>
+      }
+      allowClear
+    />
   );
 }

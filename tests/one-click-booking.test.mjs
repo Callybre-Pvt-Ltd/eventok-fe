@@ -28,7 +28,7 @@ const {
   matchesCustomizeTrack,
   resolveServiceTrackId,
   WEDDING_CUSTOMIZE_TRACKS,
-} = loadTsModule('src/pages/one-click-booking/constants.ts');
+} = loadTsModule('src/constants/one-click-booking.ts');
 
 const { saveOneClickDraft, readOneClickDraft, clearOneClickDraft } =
   loadTsModule('src/utils/storefront/checkout-draft.ts');

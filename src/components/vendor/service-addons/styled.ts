@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { fontSizes } from '@/theme';
+import { fontSizes, media, radii } from '@/theme';
 import { brandColors } from '@/theme/brand';
 
 export const Wrap = styled.div`
@@ -10,15 +10,15 @@ export const Wrap = styled.div`
 
 export const CommissionNotice = styled.div`
   padding: 0.75rem 1rem;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
+  background: var(--color-bg-alt);
+  border: 1px solid ${brandColors.success500};
+  border-radius: ${radii.md};
   font-size: ${fontSizes.xs};
-  color: #166534;
+  color: var(--color-text);
   line-height: 1.5;
 
   strong {
-    color: #14532d;
+    color: ${brandColors.success500};
   }
 `;
 
@@ -33,9 +33,9 @@ export const AddonRow = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 0.85rem;
-  background: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #f1f5f9;
+  background: var(--color-bg-alt);
+  border-radius: ${radii.md};
+  border: 1px solid var(--color-border);
   gap: 0.75rem;
 `;
 
@@ -49,13 +49,14 @@ export const AddonInfo = styled.div`
 export const AddonName = styled.span<{ $inactive?: boolean }>`
   font-size: ${fontSizes.sm};
   font-weight: 600;
-  color: ${({ $inactive }) => ($inactive ? '#94a3b8' : '#1e293b')};
+  color: ${({ $inactive }) =>
+    $inactive ? 'var(--color-text-muted)' : 'var(--color-text)'};
   text-decoration: ${({ $inactive }) => ($inactive ? 'line-through' : 'none')};
 `;
 
 export const AddonDesc = styled.span`
   font-size: ${fontSizes.xs};
-  color: #64748b;
+  color: var(--color-text-secondary);
 `;
 
 export const AddonPrice = styled.span`
@@ -70,48 +71,36 @@ export const AddonActions = styled.div`
   gap: 0.5rem;
 `;
 
-export const RemoveBtn = styled.button`
-  background: none;
-  border: none;
-  padding: 0.25rem;
-  cursor: pointer;
-  color: #94a3b8;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 4px;
-
-  &:hover {
-    color: #ef4444;
-    background: #fee2e2;
-  }
-`;
-
 export const AddForm = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.85rem;
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: ${radii.md};
 `;
 
 export const AddFormRow = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(7rem, 1fr) auto;
   gap: 0.5rem;
   align-items: center;
 
-  @media (max-width: 600px) {
-    flex-direction: column;
-    align-items: stretch;
+  .ant-input-number {
+    width: 100%;
+  }
+
+  ${media.belowSm} {
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 export const EmptyAddons = styled.div`
   padding: 1.25rem;
   text-align: center;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: ${fontSizes.xs};
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--color-bg-alt);
+  border-radius: ${radii.md};
 `;

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { photography } from '@/design-system/tokens/photography';
 import { useTheme } from '@/theme/useTheme';
+import { photoProps } from '@/utils/images';
 import { useHeroCarousel } from './helper';
 import {
   Accent,
@@ -17,16 +18,12 @@ import {
   HeroSection,
   HeroWrap,
   OfferCard,
-  OfferChip,
   OfferCtaPill,
   OfferHeadline,
-  OfferRibbon,
   OfferSub,
   PrimaryCta,
   PromoStack,
-  QuickBadge,
   QuickGrid,
-  QuickHead,
   QuickPlannerCard,
   QuickSub,
   QuickTile,
@@ -40,22 +37,22 @@ import {
 
 const QUICK_EVENTS = [
   {
-    label: 'Birthday',
+    labelKey: 'storefront.navBirthday',
     img: photography.birthdays[0],
     to: `${ROUTES.SHOP}?event=birthday`,
   },
   {
-    label: 'Anniversary',
+    labelKey: 'storefront.navAnniversary',
     img: photography.anniversary[0],
     to: `${ROUTES.SHOP}?event=anniversary`,
   },
   {
-    label: 'Baby Shower',
+    labelKey: 'storefront.navBabyShower',
     img: photography.birthdays[2],
     to: `${ROUTES.SHOP}?event=baby-shower`,
   },
   {
-    label: 'Wedding',
+    labelKey: 'storefront.navWedding',
     img: photography.weddings[0],
     to: `${ROUTES.SHOP}?event=wedding`,
   },
@@ -78,12 +75,14 @@ export function HeroCarousel() {
 
             return (
               <Slide key={slide.id} $active={position === hero.index}>
-                <SlideImage
-                  src={heroImage}
-                  alt={`${slide.titleLead} ${slide.titleAccent} ${slide.titleTrail}`}
-                  loading={position === 0 ? 'eager' : 'lazy'}
-                  $position={slide.objectPosition}
-                />
+                {hero.hasPhoto(position) && (
+                  <SlideImage
+                    {...photoProps(heroImage, 'main')}
+                    alt={`${slide.titleLead} ${slide.titleAccent} ${slide.titleTrail}`}
+                    fetchPriority={position === 0 ? 'high' : 'low'}
+                    $position={slide.objectPosition}
+                  />
+                )}
                 <Scrim />
                 <Content>
                   <Eyebrow>{slide.eyebrow}</Eyebrow>
@@ -152,31 +151,27 @@ export function HeroCarousel() {
 
         <PromoStack>
           <OfferCard to={ROUTES.ONE_CLICK_BOOKING}>
-            <OfferChip>One-Click Wedding Booking</OfferChip>
-            <OfferRibbon>
-              <OfferHeadline>Quick Smart Packages</OfferHeadline>
-              <OfferSub>Or Customize Your Entire Event in 1 Request</OfferSub>
-            </OfferRibbon>
+            <OfferHeadline>{t('storefront.planCardTitle')}</OfferHeadline>
+            <OfferSub>{t('storefront.planCardText')}</OfferSub>
             <OfferCtaPill>
-              Start One-Click Booking <ArrowRight size={13} />
+              {t('storefront.planCardCta')} <ArrowRight size={15} />
             </OfferCtaPill>
           </OfferCard>
 
           <QuickPlannerCard>
-            <QuickHead>
-              <QuickTitle>
-                <span>Plan Your</span>
-                <QuickBadge>Event Now</QuickBadge>
-              </QuickTitle>
-              <QuickSub>
-                Book Verified Decorators for Your Special Occasions
-              </QuickSub>
-            </QuickHead>
+            <div>
+              <QuickTitle>{t('storefront.occasionTitle')}</QuickTitle>
+              <QuickSub>{t('storefront.occasionText')}</QuickSub>
+            </div>
             <QuickGrid>
               {QUICK_EVENTS.map(item => (
-                <QuickTile key={item.label} to={item.to}>
-                  <img src={item.img} alt={item.label} loading="lazy" />
-                  <span>{item.label}</span>
+                <QuickTile key={item.labelKey} to={item.to}>
+                  <img
+                    {...photoProps(item.img, 'thumb')}
+                    alt=""
+                    loading="lazy"
+                  />
+                  <span>{t(item.labelKey)}</span>
                 </QuickTile>
               ))}
             </QuickGrid>

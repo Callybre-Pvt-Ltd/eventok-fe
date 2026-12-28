@@ -1,6 +1,5 @@
-import { useTheme } from '@/theme';
-import { useButton, type ButtonVariant, type ButtonSize } from './helper';
-import { StyledButton, ButtonContent, Spinner } from './styled';
+import { useButton, type ButtonSize, type ButtonVariant } from './helper';
+import { Spinner, StyledButton } from './styled';
 
 interface ButtonProps {
   children: React.ReactNode;
@@ -23,7 +22,6 @@ export function Button({
   type = 'button',
   onClick,
 }: ButtonProps) {
-  const { palette } = useTheme();
   const { isDisabled, handleClick } = useButton({
     loading,
     disabled,
@@ -36,15 +34,12 @@ export function Button({
       $variant={variant}
       $size={size}
       $fullWidth={fullWidth}
-      $palette={palette}
       disabled={isDisabled}
+      aria-busy={loading || undefined}
       onClick={handleClick}
-      whileHover={isDisabled ? undefined : { scale: 1.02, y: -1 }}
-      whileTap={isDisabled ? undefined : { scale: 0.98 }}
     >
-      <ButtonContent $loading={loading}>
-        {loading ? <Spinner $palette={palette} /> : children}
-      </ButtonContent>
+      {loading ? <Spinner aria-hidden="true" /> : null}
+      {children}
     </StyledButton>
   );
 }

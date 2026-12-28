@@ -31,8 +31,6 @@ export default function ForgotPasswordPage() {
     setCode,
     password,
     setPassword,
-    confirmPassword,
-    setConfirmPassword,
     error,
     loading,
     submit,
@@ -66,8 +64,13 @@ export default function ForgotPasswordPage() {
           ? t('auth.resetEmailSubtitle')
           : t('auth.resetCodeSubtitle', { email })}
       </AuthSubtitle>
-      {error && <ErrorMsg $palette={palette}>{error}</ErrorMsg>}
+      {error && (
+        <ErrorMsg role="alert" $palette={palette}>
+          {error}
+        </ErrorMsg>
+      )}
       <AuthForm
+        noValidate
         onSubmit={event => {
           event.preventDefault();
           void submit();
@@ -75,8 +78,12 @@ export default function ForgotPasswordPage() {
       >
         {stage === 'email' ? (
           <Field $palette={palette}>
-            <Label $palette={palette}>{t('auth.email')}</Label>
+            <Label $palette={palette} htmlFor="reset-email">
+              {t('auth.email')}
+            </Label>
             <Input
+              id="reset-email"
+              placeholder={t('auth.emailPlaceholder')}
               $palette={palette}
               type="email"
               autoComplete="email"
@@ -88,8 +95,12 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             <Field $palette={palette}>
-              <Label $palette={palette}>{t('auth.verificationCode')}</Label>
+              <Label $palette={palette} htmlFor="reset-code">
+                {t('auth.verificationCode')}
+              </Label>
               <Input
+                id="reset-code"
+                autoFocus
                 $palette={palette}
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -100,23 +111,17 @@ export default function ForgotPasswordPage() {
               />
             </Field>
             <Field $palette={palette}>
-              <Label $palette={palette}>{t('auth.newPassword')}</Label>
+              <Label $palette={palette} htmlFor="reset-password">
+                {t('auth.newPassword')}
+              </Label>
               <PasswordInput
+                id="reset-password"
                 autoComplete="new-password"
                 value={password}
                 onChange={setPassword}
                 required
               />
               <FieldHint $palette={palette}>{t('auth.passwordHint')}</FieldHint>
-            </Field>
-            <Field $palette={palette}>
-              <Label $palette={palette}>{t('auth.confirmPassword')}</Label>
-              <PasswordInput
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                required
-              />
             </Field>
           </>
         )}

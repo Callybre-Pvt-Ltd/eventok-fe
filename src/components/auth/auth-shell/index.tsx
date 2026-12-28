@@ -12,9 +12,6 @@ import {
   BenefitsPanel,
   BenefitsLogoWrap,
   BenefitItem,
-  SocialProof,
-  Quote,
-  QuoteAuthor,
   CardWrap,
   CardLogoWrap,
   GlassCard,
@@ -39,6 +36,7 @@ const Eyebrow = styled.p`
 
 interface AuthShellProps {
   children: React.ReactNode;
+  mode?: 'login' | 'register';
   eyebrow?: string;
   asideTitle?: string;
   asideSubtitle?: string;
@@ -46,6 +44,7 @@ interface AuthShellProps {
 
 export function AuthShell({
   children,
+  mode = 'login',
   eyebrow,
   asideTitle,
   asideSubtitle,
@@ -80,9 +79,30 @@ export function AuthShell({
           <BenefitsLogoWrap>
             <BrandLogo size={32} fontSize="1.35rem" to={ROUTES.HOME} />
           </BenefitsLogoWrap>
-          <Eyebrow>{eyebrow ?? t('auth.loginTitle')}</Eyebrow>
-          <h2>{asideTitle ?? `${t('auth.login')} — ${t('common.appName')}`}</h2>
-          <p>{asideSubtitle ?? t('auth.loginSubtitle')}</p>
+          <Eyebrow>
+            {eyebrow ??
+              t(
+                mode === 'login'
+                  ? 'auth.shellLoginEyebrow'
+                  : 'auth.shellRegisterEyebrow',
+              )}
+          </Eyebrow>
+          <h2>
+            {asideTitle ??
+              t(
+                mode === 'login'
+                  ? 'auth.shellLoginTitle'
+                  : 'auth.shellRegisterTitle',
+              )}
+          </h2>
+          <p>
+            {asideSubtitle ??
+              t(
+                mode === 'login'
+                  ? 'auth.loginSubtitle'
+                  : 'auth.registerSubtitle',
+              )}
+          </p>
           <ul>
             {benefits.map(b => (
               <BenefitItem key={b} $palette={palette}>
@@ -91,15 +111,6 @@ export function AuthShell({
               </BenefitItem>
             ))}
           </ul>
-          <SocialProof $palette={palette}>
-            {t('marketplace.authSocialProof')}
-          </SocialProof>
-          <Quote $palette={palette}>
-            &ldquo;{t('marketplace.authTestimonial')}&rdquo;
-          </Quote>
-          <QuoteAuthor $palette={palette}>
-            {t('marketplace.authTestimonialAuthor')}
-          </QuoteAuthor>
         </BenefitsPanel>
 
         <CardWrap

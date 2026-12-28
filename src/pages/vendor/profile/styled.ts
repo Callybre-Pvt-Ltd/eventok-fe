@@ -1,99 +1,52 @@
 import styled from 'styled-components';
-import { media, radii } from '@/theme';
+import { fontSizes, fontWeight, media } from '@/theme';
 
 export * from '@/components/ui/portal-primitives/styled';
 
-export const SectionSpacer = styled.div`
-  margin-top: 1.25rem;
+export const ProfileStack = styled.div`
+  display: grid;
+  gap: 1.25rem;
 `;
 
-export const UploadSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
-`;
-
-export const UploadSectionTitle = styled.h3`
+export const SectionTitle = styled.h2`
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: ${fontSizes.lg};
+  font-weight: ${fontWeight.medium};
   color: var(--color-text);
 `;
 
-export const UploadSectionDesc = styled.p`
-  margin: 0 0 0.5rem;
-  font-size: 0.8rem;
+export const SectionLead = styled.p`
+  margin: 0.25rem 0 1.25rem;
+  font-size: ${fontSizes.sm};
   color: var(--color-text-secondary);
 `;
 
-export const UploadGrid = styled.div`
+export const Fields = styled.div`
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1rem;
 
-  ${media.sm} {
+  ${media.md} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .ant-input-number {
+    width: 100%;
+  }
+`;
+
+export const WideField = styled.div`
   ${media.md} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-column: 1 / -1;
   }
 `;
 
-export const UploadCard = styled.div`
+export const SaveRow = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.85rem;
-  border-radius: ${radii.md};
-  border: 1px dashed var(--color-border);
-  background: var(--color-bg-alt);
-  transition: border-color 0.15s ease;
+  justify-content: flex-end;
 
-  &:hover {
-    border-color: var(--color-primary);
-  }
-
-  .ant-upload {
-    width: 100% !important;
-  }
-
-  .ant-btn {
-    width: 100% !important;
-    min-height: 40px;
-    font-weight: 600;
-  }
-`;
-
-export const UploadLabel = styled.span`
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-text);
-`;
-
-export const UploadStatus = styled.span<{ $done?: boolean }>`
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: ${({ $done }) => ($done ? '#059669' : 'var(--color-text-muted)')};
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-`;
-
-export const SaveButtonWrap = styled.div`
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
-
-  .ant-btn {
-    min-height: 44px;
-    font-weight: 700;
-    padding: 0 2rem;
-
-    ${media.belowSm} {
+  ${media.belowSm} {
+    .ant-btn {
       width: 100%;
     }
   }

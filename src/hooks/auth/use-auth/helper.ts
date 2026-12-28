@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { ApiError, setAuthTokenProvider } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
+import i18n from '@/i18n';
 import { withNextPath } from '@/utils/auth/auth-return';
 import {
   consumePendingProfileDraft,
@@ -204,7 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               : null;
           const msg =
             reason === 'TOKEN_EXPIRED'
-              ? 'Clerk session token was rejected as expired. Verify your device/server clock matches UTC time, or sign out and try again.'
+              ? i18n.t('auth.openAccountFailed')
               : result.error.message || 'Authentication failed';
           lastSessionErrorRef.current = msg;
           setSessionError(msg);
@@ -371,7 +372,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string): Promise<LoginResult> => {
-      if (!signInLoaded || !signIn) return { error: 'Clerk is still loading' };
+      if (!signInLoaded || !signIn)
+        return { error: i18n.t('auth.stillLoading') };
       const cleanEmail = email.trim();
       const attempt = () => signIn.create({ identifier: cleanEmail, password });
       try {
@@ -419,7 +421,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyLoginCode = useCallback(
     async (code: string): Promise<SessionResult> => {
       if (!signInLoaded || !signIn) {
-        return { error: 'Clerk is still loading' };
+        return { error: i18n.t('auth.stillLoading') };
       }
       try {
         const cleanCode = code.trim();
@@ -447,7 +449,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (payload: RegisterPayload): Promise<RegisterResult> => {
       if (!signUpLoaded || !signUp) {
-        return { error: 'Clerk is still loading' };
+        return { error: i18n.t('auth.stillLoading') };
       }
       setAuthIntent(payload.role === 'vendor' ? 'vendor' : 'customer');
       const saveDraft = () =>
@@ -496,7 +498,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const resendRegistrationCode = useCallback(async () => {
-    if (!signUpLoaded || !signUp) return 'Clerk is still loading';
+    if (!signUpLoaded || !signUp) return i18n.t('auth.stillLoading');
     try {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       return null;
@@ -508,7 +510,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyRegistration = useCallback(
     async (code: string): Promise<SessionResult> => {
       if (!signUpLoaded || !signUp) {
-        return { error: 'Clerk is still loading' };
+        return { error: i18n.t('auth.stillLoading') };
       }
       try {
         const result = await signUp.attemptEmailAddressVerification({
@@ -527,7 +529,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(
     async (nextPath?: string | null) => {
-      if (!signUpLoaded || !signUp) return 'Clerk is still loading';
+      if (!signUpLoaded || !signUp) return i18n.t('auth.stillLoading');
       const redirect = () =>
         signUp.authenticateWithRedirect({
           strategy: 'oauth_google',

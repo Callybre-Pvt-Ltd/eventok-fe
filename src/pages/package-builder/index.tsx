@@ -46,7 +46,7 @@ export default function PackageBuilderPage() {
   }, [builder.step]);
 
   return (
-    <StoreLayout>
+    <StoreLayout explore="categories">
       <Page>
         <Title>{t('storefront.builderTitle')}</Title>
         <Subtitle>{t('storefront.builderSubtitle')}</Subtitle>
@@ -106,7 +106,7 @@ export default function PackageBuilderPage() {
               </ReviewRow>
             ))}
             <ReviewRow>
-              <span>{t('storefront.cartSubtotal')}</span>
+              <span>{t('storefront.cartTotal')}</span>
               <span>{formatPrice(builder.total)}</span>
             </ReviewRow>
             <ReviewRow>

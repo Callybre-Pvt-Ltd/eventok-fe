@@ -118,7 +118,7 @@ export function PublicFooter() {
             <FooterLink to={`${ROUTES.HOME}#process`}>
               {t('landing.wedluxFooterHowItWorks')}
             </FooterLink>
-            <FooterLink to="/?applyVendor=1">
+            <FooterLink to={ROUTES.BECOME_VENDOR}>
               {t('landing.wedluxFooterBecomeVendor')}
             </FooterLink>
           </FooterCol>

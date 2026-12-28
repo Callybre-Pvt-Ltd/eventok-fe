@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import { message } from 'antd';
+import { useQueryClient } from '@tanstack/react-query';
+import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import { useNavigate } from 'react-router-dom';
+import { EVENT_TYPE_OPTIONS } from '@/constants/event-types';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/auth/use-auth';
 import { useCartLines } from '@/hooks/storefront/use-cart-lines';
+import { PINCODE_PATTERN, placeLabel } from '@/utils/locations/pincode';
 import { withNextPath } from '@/utils/auth/auth-return';
 import { needsMobileCollection } from '@/utils/auth/post-auth';
 import {
@@ -18,12 +15,13 @@ import {
   readCheckoutDraft,
   saveCheckoutDraft,
 } from '@/utils/storefront/checkout-draft';
-import { bookingService, catalogService } from '@/services';
+import { bookingService } from '@/services';
 import {
   buildBookingAddressPayload,
   formatVenueStreetFromAddress,
 } from '@/services/addressService';
 import type { CustomerAddress } from '@/types';
+import type { CatalogEventType } from '@/types/catalog';
 
 export interface CheckoutForm {
   eventType: string;
@@ -31,6 +29,7 @@ export interface CheckoutForm {
   eventTime: string;
   venue: string;
   city: string;
+  state: string;
   pincode: string;
   guestCount: string;
   name: string;
@@ -40,20 +39,38 @@ export interface CheckoutForm {
   agreed: boolean;
 }
 
+export const NOTES_LIMIT = 2000;
+
+export const isPastDay = (date: Dayjs): boolean =>
+  date.isBefore(dayjs(), 'day');
+
+/** What the first service in the cart is usually booked for. */
+const SUGGESTED_EVENT_TYPE: Record<CatalogEventType, string> = {
+  wedding: 'Wedding',
+  birthday: 'Birthday',
+  anniversary: 'Anniversary',
+  'baby-shower': 'Baby Shower',
+  corporate: 'Corporate Event',
+  'home-decoration': 'Other',
+};
+
 export type CheckoutFieldKey =
   | 'eventDate'
   | 'venue'
   | 'city'
+  | 'state'
+  | 'pincode'
   | 'name'
   | 'phone'
   | 'agreed';
 
 export const EMPTY_CHECKOUT_FORM: CheckoutForm = {
-  eventType: 'Wedding',
+  eventType: '',
   eventDate: '',
   eventTime: '',
   venue: '',
   city: '',
+  state: '',
   pincode: '',
   guestCount: '',
   name: '',
@@ -87,6 +104,12 @@ export function validateCheckoutForm(
   if (!form.city.trim()) {
     errors.city = 'storefront.checkoutCityRequired';
   }
+  if (!form.state) {
+    errors.state = 'storefront.checkoutStateRequired';
+  }
+  if (!PINCODE_PATTERN.test(form.pincode)) {
+    errors.pincode = 'storefront.checkoutPincodeRequired';
+  }
   if (!form.name.trim()) {
     errors.name = 'storefront.checkoutNameRequired';
   }
@@ -101,28 +124,27 @@ export function validateCheckoutForm(
 
 export function useCheckoutPage() {
   const { t } = useTranslation();
-  const { lines, totals, basket } = useCartLines();
+  const { lines, totals, basket, isLoading, isError, retry } = useCartLines();
+  const { eventDate, setEventDate } = basket;
   const { session, isLoading: authLoading } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<CheckoutForm>(() => ({
+  const [typed, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_CHECKOUT_FORM,
-    ...(readCheckoutDraft<CheckoutForm>() ?? {}),
+    ...readCheckoutDraft<CheckoutForm>(),
   }));
+  const form = useMemo(() => ({ ...typed, eventDate }), [typed, eventDate]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
   const [selectedAddressObj, setSelectedAddressObj] =
     useState<CustomerAddress | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [bookingId, setBookingId] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [placed, setPlaced] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const placingLockRef = useRef(false);
-
-  useBodyScrollLock(confirming);
 
   // Enforce mandatory mobile number collection and prefill stored contact details.
   useEffect(() => {
@@ -144,13 +166,14 @@ export function useCheckoutPage() {
   const setField = useCallback(
     <K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) => {
       setFailureMessage(null);
+      if (key === 'eventDate') setEventDate(String(value));
       setForm(prev => {
         const next = { ...prev, [key]: value };
         saveCheckoutDraft(next);
         return next;
       });
     },
-    [],
+    [setEventDate],
   );
 
   const selectSavedAddress = useCallback((address: CustomerAddress) => {
@@ -162,6 +185,7 @@ export function useCheckoutPage() {
         ...prev,
         venue: formatVenueStreetFromAddress(address),
         city: address.city,
+        state: address.state,
         pincode: address.pincode,
         name: address.fullName || prev.name,
         phone: address.mobileNumber || prev.phone,
@@ -182,9 +206,99 @@ export function useCheckoutPage() {
     [allFieldErrors, submitAttempted],
   );
   const isValid = Object.keys(allFieldErrors).length === 0;
-  const error = submitAttempted && !isValid;
+  const eventType =
+    form.eventType ||
+    (lines[0] ? SUGGESTED_EVENT_TYPE[lines[0].service.eventType] : 'Other');
 
-  /** Step 1: ensure signed-in and validate required fields before confirmation modal. */
+  /** The lock stops a double click from booking twice. */
+  const placeOrder = useCallback(async () => {
+    if (placingLockRef.current || !session?.user?.id || lines.length === 0) {
+      return;
+    }
+
+    placingLockRef.current = true;
+    setPlacing(true);
+    setFailureMessage(null);
+
+    try {
+      const parsedGuests = Number.parseInt(form.guestCount.trim(), 10);
+      const addrPayload = buildBookingAddressPayload(selectedAddressObj, {
+        fullName: form.name,
+        mobileNumber: form.phone,
+        venueAddress: form.venue,
+        city: form.city,
+        state: form.state,
+        pincode: form.pincode,
+      });
+
+      const res = await bookingService.createConsolidatedBooking({
+        source_mode: 'cart',
+        event_type: eventType,
+        event_date: form.eventDate,
+        event_time: form.eventTime || null,
+        address_id: addrPayload.address_id,
+        address_snapshot: addrPayload.address_snapshot,
+        venue_address: form.venue.trim().slice(0, 300) || null,
+        location: placeLabel(form.city, form.state).slice(0, 255),
+        pincode: form.pincode.trim().slice(0, 20) || null,
+        guest_count:
+          Number.isFinite(parsedGuests) && parsedGuests > 0
+            ? parsedGuests
+            : null,
+        requirements: form.notes.trim().slice(0, NOTES_LIMIT) || null,
+        contact_name: form.name.trim().slice(0, 255) || null,
+        contact_phone: form.phone.trim().slice(0, 255) || null,
+        contact_email: form.email.trim().slice(0, 255) || null,
+        items: lines.map(line => ({
+          service_id: line.service.id,
+          addons: line.addons?.length
+            ? line.addons.map(a => ({
+                addon_id: a.addonId,
+                quantity: a.quantity,
+              }))
+            : undefined,
+        })),
+      });
+
+      if (res.error || !res.data) {
+        setFailureMessage(res.error || t('storefront.checkoutFailed'));
+        return;
+      }
+
+      const refCode = res.data.reference_code || bookingReference(res.data.id);
+      setPlaced(true);
+      clearCheckoutDraft();
+      basket.clearCart();
+      for (const queryKey of [
+        ['customer-consolidated-bookings'],
+        ['customer-bookings'],
+        ['notifications'],
+      ]) {
+        void qc.invalidateQueries({ queryKey });
+      }
+      navigate(
+        `${ROUTES.CUSTOMER_BOOKINGS}?confirmed=${encodeURIComponent(refCode)}`,
+        {
+          state: { confirmedBooking: res.data },
+        },
+      );
+    } finally {
+      placingLockRef.current = false;
+      setPlacing(false);
+    }
+  }, [
+    basket,
+    eventType,
+    form,
+    lines,
+    navigate,
+    qc,
+    selectedAddressObj,
+    session,
+    t,
+  ]);
+
+  /** Sends signed-out customers to login, points at missing fields, then places the booking. */
   const submit = useCallback(
     (event?: { preventDefault?: () => void }) => {
       event?.preventDefault?.();
@@ -220,145 +334,33 @@ export function useCheckoutPage() {
 
       setSubmitAttempted(false);
       setFailureMessage(null);
-      setConfirming(true);
+      void placeOrder();
     },
-    [form, isValid, lines.length, navigate, placing, session],
-  );
-
-  /** Step 2: confirm modal submission -> call consolidated booking endpoint with duplicate lock. */
-  const confirmOrder = useCallback(async () => {
-    if (placingLockRef.current || !session?.user?.id || lines.length === 0) {
-      return;
-    }
-
-    placingLockRef.current = true;
-    setPlacing(true);
-    setFailureMessage(null);
-
-    try {
-      const parsedGuests = Number.parseInt(form.guestCount.trim(), 10);
-      const addrPayload = buildBookingAddressPayload(selectedAddressObj, {
-        fullName: form.name,
-        mobileNumber: form.phone,
-        venueAddress: form.venue,
-        city: form.city,
-        pincode: form.pincode,
-      });
-
-      const res = await bookingService.createConsolidatedBooking({
-        source_mode: 'cart',
-        event_type: form.eventType.trim() || 'Wedding',
-        event_date: form.eventDate,
-        event_time: form.eventTime || null,
-        address_id: addrPayload.address_id,
-        address_snapshot: addrPayload.address_snapshot,
-        venue_address: form.venue.trim().slice(0, 300) || null,
-        location: form.city.trim().slice(0, 255),
-        pincode: form.pincode.trim().slice(0, 20) || null,
-        guest_count:
-          Number.isFinite(parsedGuests) && parsedGuests > 0
-            ? parsedGuests
-            : null,
-        requirements: form.notes.trim().slice(0, 2000) || null,
-        contact_name: form.name.trim().slice(0, 255) || null,
-        contact_phone: form.phone.trim().slice(0, 255) || null,
-        contact_email: form.email.trim().slice(0, 255) || null,
-        items: lines.map(line => ({
-          service_id: line.service.id,
-          addons: line.addons?.length
-            ? line.addons.map(a => ({
-                addon_id: a.addonId,
-                quantity: a.quantity,
-              }))
-            : undefined,
-          customizations: line.customization
-            ? {
-                image_id: line.customization.imageId,
-                combination_name: line.customization.combinationName,
-                selections: line.customization.selections,
-                preview_url: line.customization.previewUrl.startsWith('http')
-                  ? line.customization.previewUrl
-                  : undefined,
-                disclaimer_acknowledged: true,
-              }
-            : undefined,
-        })),
-      });
-
-      if (res.error || !res.data) {
-        const errMsg = res.error || 'We could not place this booking.';
-        setFailureMessage(errMsg);
-        message.error(errMsg);
-        return;
-      }
-
-      const refCode = res.data.reference_code || bookingReference(res.data.id);
-      setConfirming(false);
-      setBookingId(refCode);
-      clearCheckoutDraft();
-      basket.clearCart();
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['customer-consolidated-bookings'] }),
-        qc.invalidateQueries({ queryKey: ['customer-bookings'] }),
-        qc.invalidateQueries({ queryKey: ['vendor-bookings'] }),
-        qc.invalidateQueries({ queryKey: ['vendor-dashboard'] }),
-        qc.invalidateQueries({ queryKey: ['admin', 'bookings'] }),
-      ]);
-      message.success(t('storefront.checkoutSuccessTitle'));
-      navigate(
-        `${ROUTES.CUSTOMER_BOOKINGS}?confirmed=${encodeURIComponent(refCode)}`,
-        {
-          state: { confirmedBooking: res.data },
-        },
-      );
-    } finally {
-      placingLockRef.current = false;
-      setPlacing(false);
-    }
-  }, [basket, form, lines, navigate, qc, selectedAddressObj, session, t]);
-
-  const serviceIds = lines.map(l => l.service.id);
-  const firstCategorySlug = lines[0]?.service.categorySlug;
-  const { data: rawRecommendations } = useQuery({
-    queryKey: ['storefront', 'checkout-recommendations', serviceIds],
-    queryFn: async () =>
-      (
-        await catalogService.getBatchRecommendations(
-          serviceIds,
-          4,
-          firstCategorySlug,
-        )
-      ).data ?? [],
-    enabled: serviceIds.length > 0,
-    placeholderData: keepPreviousData,
-  });
-  const recommendations = (rawRecommendations ?? []).filter(
-    rec => !basket.cart.some(line => line.serviceSlug === rec.service.slug),
+    [form, isValid, lines.length, navigate, placeOrder, placing, session],
   );
 
   return {
     lines,
     totals,
-    recommendations,
+    isLoading,
+    isError,
+    retry,
     form,
     setField,
+    eventType,
+    eventTypeOptions: EVENT_TYPE_OPTIONS.map(({ value, labelKey }) => ({
+      value: value as string,
+      label: t(labelKey),
+    })),
     selectedAddressId,
-    selectedAddressObj,
     selectSavedAddress,
     clearSavedAddress,
     submit,
-    error,
     fieldErrors: visibleErrors,
-    bookingId,
-    isValid,
     isSignedIn: Boolean(session),
-    authLoading,
-    confirming,
-    confirmOrder,
-    placing,
+    hasTypedAddress: Boolean(form.venue.trim() || form.city.trim()),
+    placed,
+    placing: placing || authLoading,
     failureMessage,
-    cancelConfirm: () => {
-      if (!placingLockRef.current) setConfirming(false);
-    },
   };
 }
