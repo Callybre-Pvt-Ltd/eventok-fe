@@ -215,6 +215,35 @@ export const Arrow = styled.button`
   ${iconButton}
 `;
 
+export const ManageLink = styled(Link)`
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: ${radii.full};
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-text);
+  font-family: ${fontFamily.body};
+  font-size: ${fontSizes.caption};
+  font-weight: 700;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.18s ease, background-color 0.18s ease,
+    color 0.18s ease;
+
+  &:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    color: var(--color-primary-hover);
+  }
+`;
+
 export const PromoStack = styled.div`
   display: grid;
   gap: 1rem;

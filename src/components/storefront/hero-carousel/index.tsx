@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { photography } from '@/design-system/tokens/photography';
+import { useAuth } from '@/hooks/auth/use-auth';
 import { useTheme } from '@/theme/useTheme';
 import { photoProps } from '@/utils/images';
 import { useHeroCarousel } from './helper';
@@ -17,6 +18,7 @@ import {
   HeroBento,
   HeroSection,
   HeroWrap,
+  ManageLink,
   OfferBg,
   OfferBody,
   OfferCard,
@@ -65,37 +67,61 @@ export function HeroCarousel() {
   const { t } = useTranslation();
   const hero = useHeroCarousel();
   const { mode } = useTheme();
+  const { session } = useAuth();
+  const canManageHero =
+    session?.user.role === 'admin' || session?.user.role === 'super_admin';
 
   return (
     <HeroSection>
       <HeroBento>
         <HeroWrap>
+          {canManageHero && (
+            <ManageLink to={ROUTES.ADMIN_HERO_SLIDES}>
+              <ImagePlus size={14} aria-hidden="true" />
+              {t('storefront.heroManageSlides')}
+            </ManageLink>
+          )}
           {hero.slides.map((slide, position) => {
             const heroImage =
               mode === 'light'
                 ? slide.imageLight || slide.image
                 : slide.imageDark || slide.image;
+            const altText =
+              [
+                slide.eyebrow,
+                slide.titleLead,
+                slide.titleAccent,
+                slide.titleTrail,
+              ]
+                .filter(Boolean)
+                .join(' ') || t('storefront.heroExplore');
 
             return (
               <Slide key={slide.id} $active={position === hero.index}>
                 {hero.hasPhoto(position) && (
                   <SlideImage
                     {...photoProps(heroImage, 'main')}
-                    alt={`${slide.titleLead} ${slide.titleAccent} ${slide.titleTrail}`}
+                    alt={altText}
                     fetchPriority={position === 0 ? 'high' : 'low'}
                     $position={slide.objectPosition}
                   />
                 )}
                 <Scrim />
                 <Content>
-                  <Eyebrow>{slide.eyebrow}</Eyebrow>
-                  <Title>
-                    {slide.titleLead}
-                    <Accent>
-                      {slide.titleAccent} {slide.titleTrail}
-                    </Accent>
-                  </Title>
-                  <Subtitle>{slide.subtitle}</Subtitle>
+                  {slide.eyebrow && <Eyebrow>{slide.eyebrow}</Eyebrow>}
+                  {(slide.titleLead ||
+                    slide.titleAccent ||
+                    slide.titleTrail) && (
+                    <Title>
+                      {slide.titleLead}
+                      {(slide.titleAccent || slide.titleTrail) && (
+                        <Accent>
+                          {slide.titleAccent} {slide.titleTrail}
+                        </Accent>
+                      )}
+                    </Title>
+                  )}
+                  {slide.subtitle && <Subtitle>{slide.subtitle}</Subtitle>}
 
                   <Buttons>
                     <PrimaryCta to={slide.ctaHref}>

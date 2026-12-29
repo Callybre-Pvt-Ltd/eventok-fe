@@ -1,3 +1,4 @@
+import { apiRequest } from '@/api/client';
 import { CATALOG_MAX_PRICE, DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { photography } from '@/design-system/tokens/photography';
 import {
@@ -388,53 +389,84 @@ export const catalogService = {
   },
 
   async getHeroSlides(): Promise<ServiceResponse<HeroSlide[]>> {
-    return {
-      data: [
+    const defaults: HeroSlide[] = [
+      {
+        id: 'hero-1',
+        eyebrow: 'We design. You celebrate.',
+        titleLead: 'Perfect Events,',
+        titleAccent: 'Beautiful',
+        titleTrail: 'Memories',
+        subtitle:
+          'Browse decoration categories and book services created by verified vendors.',
+        image: photography.hero.wedding,
+        imageLight: photography.hero.weddingLight,
+        imageDark: photography.hero.weddingDark,
+        objectPosition: 'center 45%',
+        ctaHref: '/shop?event=wedding',
+      },
+      {
+        id: 'hero-3',
+        eyebrow: 'Birthdays & milestones',
+        titleLead: 'Magical Birthdays,',
+        titleAccent: 'Crafted With',
+        titleTrail: 'Joy',
+        subtitle:
+          'Theme decorations, balloon styling and complete birthday setups.',
+        image: photography.hero.birthday,
+        imageLight: photography.hero.birthdayLight,
+        imageDark: photography.hero.birthdayDark,
+        objectPosition: 'center 35%',
+        ctaHref: '/shop?event=birthday',
+      },
+      {
+        id: 'hero-4',
+        eyebrow: 'Corporate events & conferences',
+        titleLead: 'Flawless Corporate,',
+        titleAccent: 'Professional',
+        titleTrail: 'Staging',
+        subtitle:
+          'Stages, backdrops and sound for office parties, launches and conferences.',
+        image: photography.hero.corporate,
+        imageLight: photography.hero.corporateLight,
+        imageDark: photography.hero.corporateDark,
+        objectPosition: 'center 40%',
+        ctaHref: '/shop?event=corporate',
+      },
+    ];
+
+    try {
+      const remote = await apiRequest<
         {
-          id: 'hero-1',
-          eyebrow: 'We design. You celebrate.',
-          titleLead: 'Perfect Events,',
-          titleAccent: 'Beautiful',
-          titleTrail: 'Memories',
-          subtitle:
-            'Browse decoration categories and book services created by verified vendors.',
-          image: photography.hero.wedding,
-          imageLight: photography.hero.weddingLight,
-          imageDark: photography.hero.weddingDark,
-          objectPosition: 'center 45%',
-          ctaHref: '/shop?event=wedding',
-        },
-        {
-          id: 'hero-3',
-          eyebrow: 'Birthdays & milestones',
-          titleLead: 'Magical Birthdays,',
-          titleAccent: 'Crafted With',
-          titleTrail: 'Joy',
-          subtitle:
-            'Theme decorations, balloon styling and complete birthday setups.',
-          image: photography.hero.birthday,
-          imageLight: photography.hero.birthdayLight,
-          imageDark: photography.hero.birthdayDark,
-          objectPosition: 'center 35%',
-          ctaHref: '/shop?event=birthday',
-        },
-        {
-          id: 'hero-4',
-          eyebrow: 'Corporate events & conferences',
-          titleLead: 'Flawless Corporate,',
-          titleAccent: 'Professional',
-          titleTrail: 'Staging',
-          subtitle:
-            'Stages, backdrops and sound for office parties, launches and conferences.',
-          image: photography.hero.corporate,
-          imageLight: photography.hero.corporateLight,
-          imageDark: photography.hero.corporateDark,
-          objectPosition: 'center 40%',
-          ctaHref: '/shop?event=corporate',
-        },
-      ],
-      error: null,
-    };
+          id: string;
+          eyebrow: string;
+          title_lead: string;
+          title_accent: string;
+          title_trail: string;
+          subtitle: string;
+          cta_href: string;
+          object_position: string;
+          image_url: string;
+        }[]
+      >('/hero-slides', { auth: false });
+      const customSlides: HeroSlide[] = (remote ?? [])
+        .filter(item => Boolean(item.image_url))
+        .map(item => ({
+          id: `custom-${item.id}`,
+          eyebrow: item.eyebrow,
+          titleLead: item.title_lead,
+          titleAccent: item.title_accent,
+          titleTrail: item.title_trail,
+          subtitle: item.subtitle,
+          image: item.image_url,
+          imageLight: item.image_url,
+          imageDark: item.image_url,
+          objectPosition: item.object_position || 'center 40%',
+          ctaHref: item.cta_href || '/shop',
+        }));
+      return { data: [...customSlides, ...defaults], error: null };
+    } catch {
+      return { data: defaults, error: null };
+    }
   },
 
   /**

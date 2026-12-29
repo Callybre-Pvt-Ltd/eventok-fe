@@ -1,6 +1,7 @@
 import {
   Banknote,
   Calendar,
+  Image as ImageIcon,
   IndianRupee,
   ShieldCheck,
   Star,
@@ -116,6 +117,11 @@ export default function AdminDashboardPage() {
       to: ROUTES.ADMIN_SERVICES,
       icon: Wrench,
       label: t('admin.services'),
+    },
+    {
+      to: ROUTES.ADMIN_HERO_SLIDES,
+      icon: ImageIcon,
+      label: t('admin.heroSlides'),
     },
   ];
 

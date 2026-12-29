@@ -8,6 +8,7 @@ import { RouteSeo } from '@/routes/RouteSeo';
 import { ScrollToTop } from '@/routes/ScrollToTop';
 import { LoadingState } from '@/components/global/loading-state';
 import {
+  loadBecomeVendorPage,
   loadCartPage,
   loadHomePage,
   loadOneClickBookingPage,
@@ -56,12 +57,13 @@ const VendorPackagesPage = lazy(() => import('@/pages/vendor/packages'));
 const VendorBookingsPage = lazy(() => import('@/pages/vendor/bookings'));
 const VendorEarningsPage = lazy(() => import('@/pages/vendor/earnings'));
 const VendorProfilePage = lazy(() => import('@/pages/vendor/profile'));
-const BecomeVendorPage = lazy(() => import('@/pages/become-vendor'));
+const BecomeVendorPage = lazy(loadBecomeVendorPage);
 
 const AdminDashboardPage = lazy(() => import('@/pages/admin/dashboard'));
 const AdminCustomersPage = lazy(() => import('@/pages/admin/customers'));
 const AdminVendorsPage = lazy(() => import('@/pages/admin/vendors'));
 const AdminCategoriesPage = lazy(() => import('@/pages/admin/categories'));
+const AdminHeroSlidesPage = lazy(() => import('@/pages/admin/hero-slides'));
 const AdminBookingsPage = lazy(() => import('@/pages/admin/bookings'));
 const AdminPaymentsPage = lazy(() => import('@/pages/admin/payments'));
 const FaqPage = lazy(() => import('@/pages/faq'));
@@ -251,6 +253,7 @@ export function AppRouter() {
               <Route path="customers" element={<AdminCustomersPage />} />
               <Route path="vendors" element={<AdminVendorsPage />} />
               <Route path="categories" element={<AdminCategoriesPage />} />
+              <Route path="hero-slides" element={<AdminHeroSlidesPage />} />
               <Route path="bookings" element={<AdminBookingsPage />} />
               <Route path="payments" element={<AdminPaymentsPage />} />
               <Route path="refunds" element={<AdminRefundsPage />} />

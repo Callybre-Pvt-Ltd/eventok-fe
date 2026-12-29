@@ -48,6 +48,7 @@ export const ROUTES = {
   ADMIN_CUSTOMERS: '/admin/customers',
   ADMIN_VENDORS: '/admin/vendors',
   ADMIN_CATEGORIES: '/admin/categories',
+  ADMIN_HERO_SLIDES: '/admin/hero-slides',
   ADMIN_BOOKINGS: '/admin/bookings',
   ADMIN_PAYMENTS: '/admin/payments',
   ADMIN_REFUNDS: '/admin/refunds',

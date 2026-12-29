@@ -34,12 +34,14 @@ function resolveEmail(
 interface ProfileMenuProps {
   tone?: 'dark' | 'light';
   onOpenBecomeVendor?: () => void;
+  onPreloadBecomeVendor?: () => void;
 }
 
 /** Compact circle — click to see email / portals / logout. */
 export function ProfileMenu({
   tone = 'dark',
   onOpenBecomeVendor,
+  onPreloadBecomeVendor,
 }: ProfileMenuProps) {
   const { session, isSignedIn, logout } = useAuth();
   const { user: clerkUser, isLoaded: clerkUserLoaded } = useUser();
@@ -133,6 +135,8 @@ export function ProfileMenu({
             <MenuItemButton
               role="menuitem"
               type="button"
+              onMouseEnter={onPreloadBecomeVendor}
+              onFocus={onPreloadBecomeVendor}
               onClick={() => {
                 setOpen(false);
                 onOpenBecomeVendor();

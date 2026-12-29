@@ -23,7 +23,7 @@ export default function HomePage() {
 
         <FeaturedShowcase />
 
-        <CategoryTiles limit={11} />
+        <CategoryTiles autoMove />
 
         <HomeIntro />
       </PageWrap>
