@@ -198,9 +198,32 @@ export const authService = {
   async getPhoneVerificationStatus(): Promise<
     ServiceResponse<PhoneVerificationStatus>
   > {
-    return wrap(() =>
-      apiRequest<PhoneVerificationStatus>('/users/me/phone/status'),
-    );
+    try {
+      return {
+        data: await apiRequest<PhoneVerificationStatus>(
+          '/users/me/phone/status',
+        ),
+        error: null,
+      };
+    } catch (error) {
+      if (error instanceof ApiError && [404, 405, 501].includes(error.status)) {
+        return {
+          data: {
+            phone: null,
+            phone_masked: null,
+            phone_verified: false,
+            phone_verified_at: null,
+            sms_configured: false,
+            missing_config: ['SMS_PROVIDER'],
+          },
+          error: null,
+        };
+      }
+      return {
+        data: null,
+        error: error instanceof ApiError ? error.message : 'Request failed',
+      };
+    }
   },
 
   async sendPhoneOtp(

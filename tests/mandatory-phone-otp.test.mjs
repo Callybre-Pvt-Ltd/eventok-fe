@@ -281,4 +281,39 @@ test('registration, login, auth-continue, checkout, and profile separate email O
   );
   assert.match(otpIndex, /smsMissingVarsHint/);
   assert.match(otpIndex, /checkSmsAvailability\(true\)/);
+  assert.match(authSvc, /\[404,\s*405,\s*501\]\.includes\(error\.status\)/);
+});
+
+test('getPhoneVerificationStatus falls back cleanly on 404 while surfacing server errors', async () => {
+  class MockApiError extends Error {
+    constructor(message, code = 'UNKNOWN', status = 0) {
+      super(message);
+      this.code = code;
+      this.status = status;
+    }
+  }
+
+  const makeAuthService = handler =>
+    loadTsModule('src/services/authService.ts', {
+      '@/utils/auth/post-auth': postAuth,
+      '@/api/client': {
+        ApiError: MockApiError,
+        apiRequest: handler,
+      },
+    }).authService;
+
+  const missingEndpointSvc = makeAuthService(async () => {
+    throw new MockApiError('Not Found', 'HTTP_404', 404);
+  });
+  const missingRes = await missingEndpointSvc.getPhoneVerificationStatus();
+  assert.equal(missingRes.error, null);
+  assert.equal(missingRes.data.sms_configured, false);
+  assert.deepEqual(missingRes.data.missing_config, ['SMS_PROVIDER']);
+
+  const serverErrorSvc = makeAuthService(async () => {
+    throw new MockApiError('Internal Server Error', 'HTTP_500', 500);
+  });
+  const errorRes = await serverErrorSvc.getPhoneVerificationStatus();
+  assert.equal(errorRes.data, null);
+  assert.equal(errorRes.error, 'Internal Server Error');
 });

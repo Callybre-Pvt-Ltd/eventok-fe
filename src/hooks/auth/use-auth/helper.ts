@@ -11,7 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ApiError, setAuthTokenProvider } from '@/api/client';
+import { ApiError, setAuthTokenProvider, warmUpApi } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 import i18n from '@/i18n';
 import { withNextPath } from '@/utils/auth/auth-return';
@@ -141,6 +141,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setAuthTokenProvider(resolveToken);
   }, [resolveToken]);
+
+  useEffect(() => {
+    void warmUpApi();
+  }, []);
 
   const refreshSession = useCallback(async (): Promise<Session | null> => {
     if (!clerkLoaded) return null;

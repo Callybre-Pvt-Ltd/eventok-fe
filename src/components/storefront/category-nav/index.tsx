@@ -10,11 +10,11 @@ const CategoryNavMenu = lazy(
 
 export function CategoryNav() {
   const { t } = useTranslation();
-  const { groups, current, hasMenus } = useCategoryNav();
+  const { groups, current, hasMenus, navRef } = useCategoryNav();
 
   return (
     <NavBar aria-label={t('storefront.navAllServices')}>
-      <NavScroller>
+      <NavScroller ref={navRef}>
         {groups.map(group => {
           const opensMenu = hasMenus && group.children.length > 0;
           const trigger = (

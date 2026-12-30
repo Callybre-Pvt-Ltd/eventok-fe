@@ -1,4 +1,4 @@
-import type { ChipGroupProps } from './helper';
+import { useChipGroup, type ChipGroupProps } from './helper';
 import { Chip, ChipRow } from './styled';
 
 /** Pick exactly one of a few short choices. Use `FilterSelect` for longer lists. */
@@ -8,9 +8,12 @@ export function ChipGroup<T extends string>({
   value,
   onChange,
   wrap = false,
+  autoScroll = true,
 }: ChipGroupProps<T>) {
+  const rowRef = useChipGroup(wrap, autoScroll);
+
   return (
-    <ChipRow role="group" aria-label={label} $wrap={wrap}>
+    <ChipRow ref={rowRef} role="group" aria-label={label} $wrap={wrap}>
       {options.map(option => (
         <Chip
           key={option.value}

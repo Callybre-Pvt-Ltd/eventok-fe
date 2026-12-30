@@ -22,6 +22,7 @@ export const NavScroller = styled.div`
   }
   ${pageWidth}
   overflow-x: auto;
+  scroll-behavior: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 

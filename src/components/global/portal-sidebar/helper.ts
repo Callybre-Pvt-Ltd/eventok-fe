@@ -4,6 +4,7 @@ import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import {
   Banknote,
   BarChart3,
+  Image as ImageIcon,
   LayoutDashboard,
   LayoutGrid,
   RotateCcw,
@@ -92,6 +93,12 @@ const adminNav: NavItem[] = [
     labelKey: 'admin.categories',
     groupKey: 'admin.navCatalogue',
     icon: LayoutGrid,
+  },
+  {
+    path: ROUTES.ADMIN_HERO_SLIDES,
+    labelKey: 'admin.heroSlides',
+    groupKey: 'admin.navCatalogue',
+    icon: ImageIcon,
   },
   {
     path: ROUTES.ADMIN_BOOKINGS,

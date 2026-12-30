@@ -1,6 +1,7 @@
 import { apiRequest, apiRequestPaginated } from '@/api/client';
 import { ADMIN_PAGE_SIZE, FILTER_ALL } from '@/constants/admin';
 import type { UserRole } from '@/types';
+import { compressImage } from '@/utils/compress-image';
 import { fetchAllPages } from '@/utils/fetch-all-pages';
 
 /** Unlike the older services these calls throw, so a failure reaches the query's `error`. */
@@ -88,6 +89,34 @@ export interface AdminReview {
   comment: string | null;
   status: 'PENDING' | 'PUBLISHED' | 'REJECTED';
   created_at: string;
+}
+
+export interface AdminHeroSlide {
+  id: string;
+  eyebrow: string;
+  title_lead: string;
+  title_accent: string;
+  title_trail: string;
+  subtitle: string;
+  cta_href: string;
+  object_position: string;
+  image_url: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HeroSlideFormInput {
+  eyebrow: string;
+  title_lead: string;
+  title_accent: string;
+  title_trail: string;
+  subtitle: string;
+  cta_href: string;
+  object_position: string;
+  display_order: number;
+  is_active: boolean;
 }
 
 interface ApiAdminUser {
@@ -269,6 +298,50 @@ export const adminService = {
     return apiRequest(`/admin/reviews/${id}`, {
       method: 'PATCH',
       body: { status },
+    });
+  },
+
+  listHeroSlides() {
+    return apiRequest<AdminHeroSlide[]>('/admin/hero-slides');
+  },
+
+  async createHeroSlide(payload: HeroSlideFormInput, file: File) {
+    const formData = new FormData();
+    formData.append('file', await compressImage(file));
+    formData.append('eyebrow', payload.eyebrow);
+    formData.append('title_lead', payload.title_lead);
+    formData.append('title_accent', payload.title_accent);
+    formData.append('title_trail', payload.title_trail);
+    formData.append('subtitle', payload.subtitle);
+    formData.append('cta_href', payload.cta_href);
+    formData.append('object_position', payload.object_position);
+    formData.append('display_order', String(payload.display_order));
+    formData.append('is_active', String(payload.is_active));
+    return apiRequest<AdminHeroSlide>('/admin/hero-slides', {
+      method: 'POST',
+      formData,
+    });
+  },
+
+  updateHeroSlide(id: string, payload: Partial<HeroSlideFormInput>) {
+    return apiRequest<AdminHeroSlide>(`/admin/hero-slides/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  },
+
+  async replaceHeroSlideImage(id: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', await compressImage(file));
+    return apiRequest<AdminHeroSlide>(`/admin/hero-slides/${id}/image`, {
+      method: 'PUT',
+      formData,
+    });
+  },
+
+  deleteHeroSlide(id: string) {
+    return apiRequest<null>(`/admin/hero-slides/${id}`, {
+      method: 'DELETE',
     });
   },
 };

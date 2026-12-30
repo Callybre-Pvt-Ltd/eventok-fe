@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useAutoScroll } from '@/hooks/use-auto-scroll';
 import { catalogService } from '@/services';
 
 export function useServiceRail() {
@@ -43,6 +44,7 @@ export function useServiceRail() {
   }, [categories, t]);
 
   const services = useMemo(() => data ?? [], [data]);
+  const tabRef = useAutoScroll<HTMLDivElement>(tabs.length > 1);
 
   const scrollBy = (direction: 1 | -1) => {
     railRef.current?.scrollBy({
@@ -60,6 +62,7 @@ export function useServiceRail() {
     isError: isError && !data,
     retry: () => void refetch(),
     railRef,
+    tabRef,
     scrollBy,
   };
 }

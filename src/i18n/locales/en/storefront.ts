@@ -52,6 +52,7 @@ export const storefront = {
   heroExplore: 'Browse all services',
   heroHowItWorks: 'How It Works',
   heroSlideLabel: 'Go to slide {{index}}',
+  heroManageSlides: 'Manage hero images',
 
   bookNow: 'Book Now',
   viewAll: 'View All',
@@ -101,6 +102,8 @@ export const storefront = {
   budgetUnder1l: 'Under ₹1,00,000',
   categoriesTitle: 'Browse by category',
   categoriesAll: 'All categories',
+  categoriesPause: 'Pause auto-scroll',
+  categoriesPlay: 'Resume auto-scroll',
   categoriesExploreTitle: 'Explore all categories',
   categoriesExploreText:
     'Compare verified decorators, caterers, and venues across our catalog.',

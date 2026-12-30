@@ -107,9 +107,11 @@ export function useMobileOtpPanel({
       const res = await authService.sendPhoneOtp(normalized);
       if (res.error || !res.data) {
         const errMsg = res.error ?? t('common.error');
+        const lower = errMsg.toLowerCase();
         const isUnconfigured =
-          errMsg.toLowerCase().includes('sms_provider') ||
-          errMsg.toLowerCase().includes('not configured');
+          lower.includes('sms_provider') ||
+          lower.includes('not configured') ||
+          lower.includes('not found');
         setSmsUnconfigured(isUnconfigured);
         setError(isUnconfigured ? null : errMsg);
         return;

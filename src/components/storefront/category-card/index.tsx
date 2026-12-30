@@ -5,11 +5,19 @@ import { Name, NameText, Photo, PhotoWrap, Root } from './styled';
 
 interface CategoryCardProps {
   category: Pick<CatalogCategory, 'name' | 'slug'>;
+  decorative?: boolean;
 }
 
-export function CategoryCard({ category }: CategoryCardProps) {
+export function CategoryCard({
+  category,
+  decorative = false,
+}: CategoryCardProps) {
   return (
-    <Root to={`/category/${category.slug}`}>
+    <Root
+      to={`/category/${category.slug}`}
+      tabIndex={decorative ? -1 : undefined}
+      aria-hidden={decorative || undefined}
+    >
       <PhotoWrap>
         <Photo
           {...photoProps(getCategoryPhoto(category.slug), 'card')}

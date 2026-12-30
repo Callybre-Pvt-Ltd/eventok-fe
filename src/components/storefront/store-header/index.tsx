@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import { Menu, Package, ShoppingBag, User } from 'lucide-react';
+import { Tooltip } from 'antd';
+import { Menu, Package, ShoppingBag, Store, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProfileMenu } from '@/components/auth/profile-menu';
 import { BrandLogo } from '@/components/global/brand-logo';
@@ -30,12 +30,7 @@ import {
 export function StoreHeader() {
   const { t } = useTranslation();
   const header = useStoreHeader();
-  const navigate = useNavigate();
-  const { session, isSignedIn } = useAuth();
-
-  const isVendor =
-    session?.user.role === 'vendor' || Boolean(session?.user.vendorId);
-  const openVendorApplication = () => navigate(ROUTES.BECOME_VENDOR);
+  const { isSignedIn } = useAuth();
 
   return (
     <HeaderRoot>
@@ -47,10 +42,18 @@ export function StoreHeader() {
 
           <Actions>
             <DesktopOnly>
-              {!isVendor ? (
-                <VendorButton type="button" onClick={openVendorApplication}>
-                  {t('storefront.becomeVendor')}
-                </VendorButton>
+              {!header.isVendor ? (
+                <Tooltip title={t('storefront.becomeVendor')}>
+                  <VendorButton
+                    type="button"
+                    onClick={header.openVendorApplication}
+                    onMouseEnter={header.preloadBecomeVendor}
+                    onFocus={header.preloadBecomeVendor}
+                    aria-label={t('storefront.becomeVendor')}
+                  >
+                    <Store size={19} aria-hidden="true" />
+                  </VendorButton>
+                </Tooltip>
               ) : null}
             </DesktopOnly>
 
@@ -75,7 +78,8 @@ export function StoreHeader() {
               {isSignedIn ? (
                 <ProfileMenu
                   tone="light"
-                  onOpenBecomeVendor={openVendorApplication}
+                  onOpenBecomeVendor={header.openVendorApplication}
+                  onPreloadBecomeVendor={header.preloadBecomeVendor}
                 />
               ) : (
                 <LoginButton to={header.loginPath}>
@@ -103,7 +107,7 @@ export function StoreHeader() {
         onClose={header.closeMenu}
         loginPath={header.loginPath}
         bookingsPath={header.bookingsPath}
-        onOpenBecomeVendor={openVendorApplication}
+        onOpenBecomeVendor={header.openVendorApplication}
       />
     </HeaderRoot>
   );

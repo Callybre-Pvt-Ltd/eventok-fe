@@ -49,7 +49,7 @@ export default function BecomeVendorPage() {
             {page.isLoading ? (
               <LoadingState />
             ) : page.error ? (
-              <ErrorState onRetry={page.retry} />
+              <ErrorState message={page.errorMessage} onRetry={page.retry} />
             ) : page.isGuest ? (
               <>
                 <GuestCard>

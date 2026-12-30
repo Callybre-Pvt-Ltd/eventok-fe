@@ -111,22 +111,12 @@ export const VendorLink = styled(Link)`
 `;
 
 export const VendorButton = styled.button`
-  display: none;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0 0.25rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #1c1917;
-  white-space: nowrap;
+  ${iconButton}
 
-  ${media.xl} {
-    display: inline;
-  }
-
-  &:hover {
-    color: #ea580c;
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    color: var(--color-primary-hover);
   }
 `;
 

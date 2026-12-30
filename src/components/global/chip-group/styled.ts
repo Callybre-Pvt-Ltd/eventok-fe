@@ -7,6 +7,7 @@ export const ChipRow = styled.div<{ $wrap: boolean }>`
   gap: 0.5rem;
   min-width: 0;
   overflow-x: ${({ $wrap }) => ($wrap ? 'visible' : 'auto')};
+  scroll-behavior: auto;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
