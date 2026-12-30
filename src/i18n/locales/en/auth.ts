@@ -125,4 +125,6 @@ export const auth = {
   signingIn: 'Signing you in…',
   portalUnavailable:
     'We could not reach EventOK right now. Please try again in a moment.',
+  phoneAlreadyRegisteredHint:
+    'This mobile number is already linked to another EventOK account. Sign in with that account or enter a different mobile number.',
 };

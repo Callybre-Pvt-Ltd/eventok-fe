@@ -11,6 +11,20 @@ import {
 
 export type OtpPanelStep = 'phone' | 'code';
 
+export function formatPhoneSubmitError(
+  rawMessage: string | undefined,
+  t: (key: string) => string,
+): string {
+  const messageText = rawMessage?.trim();
+  if (!messageText) {
+    return t('common.error');
+  }
+  if (messageText.toLowerCase().includes('already registered')) {
+    return t('auth.phoneAlreadyRegisteredHint');
+  }
+  return messageText;
+}
+
 export interface UseMobileOtpPanelOptions {
   phone: string;
   onPhoneChange: (next: string) => void;
@@ -113,7 +127,11 @@ export function useMobileOtpPanel({
           lower.includes('not configured') ||
           lower.includes('not found');
         setSmsUnconfigured(isUnconfigured);
-        setError(isUnconfigured ? null : errMsg);
+        setError(
+          isUnconfigured
+            ? null
+            : formatPhoneSubmitError(res.error ?? undefined, t),
+        );
         return;
       }
 
@@ -166,7 +184,7 @@ export function useMobileOtpPanel({
       const normalized = normalizeIndianOrE164Phone(cleanPhone);
       const res = await authService.verifyPhoneOtp(normalized, cleanCode);
       if (res.error || !res.data) {
-        setError(res.error ?? t('common.error'));
+        setError(formatPhoneSubmitError(res.error ?? undefined, t));
         return;
       }
       message.success(t('auth.verifyPhoneSuccess'));
@@ -208,7 +226,7 @@ export function useMobileOtpPanel({
       const normalized = normalizeIndianOrE164Phone(cleanPhone);
       const res = await authService.updateMe({ phone: normalized });
       if (res.error || !res.data) {
-        setError(res.error ?? t('common.error'));
+        setError(formatPhoneSubmitError(res.error ?? undefined, t));
         return;
       }
 

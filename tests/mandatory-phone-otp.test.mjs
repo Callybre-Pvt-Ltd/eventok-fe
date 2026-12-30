@@ -317,3 +317,56 @@ test('getPhoneVerificationStatus falls back cleanly on 404 while surfacing serve
   assert.equal(errorRes.data, null);
   assert.equal(errorRes.error, 'Internal Server Error');
 });
+
+test('formatPhoneSubmitError gives actionable guidance on duplicate mobile conflict errors', () => {
+  const noop = () => {};
+  const { formatPhoneSubmitError } = loadTsModule(
+    'src/components/auth/mobile-otp-panel/helper.ts',
+    {
+      react: {
+        useCallback: fn => fn,
+        useEffect: noop,
+        useRef: v => ({ current: v }),
+        useState: v => [v, noop],
+      },
+      antd: { message: { success: noop } },
+      'react-i18next': { useTranslation: () => ({ t: k => k }) },
+      '@/services/authService': { authService: {} },
+      '@/theme': { useTheme: () => ({ palette: {} }) },
+      '@/utils/auth/post-auth': postAuth,
+    },
+  );
+
+  const authLocale = fs.readFileSync(
+    path.join(ROOT, 'src/i18n/locales/en/auth.ts'),
+    'utf8',
+  );
+  assert.match(authLocale, /phoneAlreadyRegisteredHint/);
+
+  const t = key => `i18n:${key}`;
+  assert.equal(
+    formatPhoneSubmitError('Phone number is already registered', t),
+    'i18n:auth.phoneAlreadyRegisteredHint',
+  );
+  assert.equal(
+    formatPhoneSubmitError(
+      'This mobile number is already registered to another account',
+      t,
+    ),
+    'i18n:auth.phoneAlreadyRegisteredHint',
+  );
+  assert.equal(
+    formatPhoneSubmitError('OTP verification failed', t),
+    'OTP verification failed',
+  );
+  assert.equal(formatPhoneSubmitError('   ', t), 'i18n:common.error');
+
+  const otpHelperSrc = fs.readFileSync(
+    path.join(ROOT, 'src/components/auth/mobile-otp-panel/helper.ts'),
+    'utf8',
+  );
+  assert.equal(
+    (otpHelperSrc.match(/formatPhoneSubmitError\(/g) || []).length >= 4,
+    true,
+  );
+});
