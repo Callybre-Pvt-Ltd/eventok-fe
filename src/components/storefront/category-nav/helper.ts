@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { DEFAULT_CATEGORY_TILES } from '@/constants/catalog';
 import { ROUTES } from '@/constants/routes';
+import { useAutoScroll } from '@/hooks/use-auto-scroll';
 import { catalogService } from '@/services';
 import { breakpoints } from '@/theme';
 import type { CatalogEventType } from '@/types/catalog';
@@ -90,6 +91,7 @@ export function useCategoryNav() {
   );
 
   const { pathname, search } = useLocation();
+  const navRef = useAutoScroll<HTMLDivElement>(true);
 
   // Menus open by pointing, so touch screens keep plain links and never load the menu code.
   const [hasMenus, setHasMenus] = useState(false);
@@ -102,5 +104,5 @@ export function useCategoryNav() {
     return () => window.clearTimeout(id);
   }, []);
 
-  return { groups, current: `${pathname}${search}`, hasMenus };
+  return { groups, current: `${pathname}${search}`, hasMenus, navRef };
 }

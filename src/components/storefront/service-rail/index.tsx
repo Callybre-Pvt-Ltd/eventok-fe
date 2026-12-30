@@ -68,7 +68,7 @@ export function ServiceRail() {
           </HeadActions>
         </SectionHead>
 
-        <TabRow role="tablist">
+        <TabRow ref={rail.tabRef} role="tablist">
           {rail.tabs.map(item => (
             <TabItem
               key={item.value}

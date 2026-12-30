@@ -69,14 +69,19 @@ export const Input = styled.input`
   font-weight: 600;
   color: var(--color-text);
 
-  ${media.belowSm} {
-    min-height: 30px;
-    font-size: ${fontSizes.md};
-  }
-
   &::placeholder {
     color: var(--color-text-muted);
+    font-size: ${fontSizes.caption};
     font-weight: 500;
+  }
+
+  ${media.belowSm} {
+    min-height: 30px;
+    font-size: ${fontSizes.sm};
+
+    &::placeholder {
+      font-size: ${fontSizes.xs};
+    }
   }
 `;
 

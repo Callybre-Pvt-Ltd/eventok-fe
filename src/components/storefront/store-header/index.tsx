@@ -107,7 +107,7 @@ export function StoreHeader() {
         onClose={header.closeMenu}
         loginPath={header.loginPath}
         bookingsPath={header.bookingsPath}
-        onOpenBecomeVendor={openVendorApplication}
+        onOpenBecomeVendor={header.openVendorApplication}
       />
     </HeaderRoot>
   );

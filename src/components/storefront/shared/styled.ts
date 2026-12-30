@@ -106,6 +106,7 @@ export const TabRow = styled.div`
   align-items: center;
   gap: 1.5rem;
   overflow-x: auto;
+  scroll-behavior: auto;
   border-bottom: 1px solid var(--color-border);
   margin-bottom: 1.25rem;
   scrollbar-width: none;

@@ -113,3 +113,106 @@ test('catalogService.getHeroSlides combines manual backend banners with default 
   assert.equal(fallback.data.length, 3);
   assert.equal(fallback.data[0].id, 'hero-1');
 });
+
+test('computeNextAutoScrollStep pans overflowing horizontal strips cleanly and wires into nav, chips, and rail tabs', () => {
+  const { computeNextAutoScrollStep } = loadTsModule(
+    'src/hooks/use-auto-scroll/helper.ts',
+    {
+      react: { useEffect: () => undefined, useRef: () => ({ current: null }) },
+    },
+  );
+
+  // Does nothing when all items fit inside the container
+  assert.deepEqual(
+    computeNextAutoScrollStep({
+      position: 0,
+      maxScroll: 0,
+      direction: 1,
+      deltaMs: 16,
+      pauseUntil: 0,
+      now: 1000,
+    }),
+    { position: 0, direction: 1, pauseUntil: 0, moved: false },
+  );
+
+  // Advances right smoothly when overflowing
+  const step1 = computeNextAutoScrollStep({
+    position: 0,
+    maxScroll: 200,
+    direction: 1,
+    deltaMs: 50,
+    pauseUntil: 0,
+    now: 1000,
+    speedPxPerSec: 40,
+  });
+  assert.equal(step1.position, 2);
+  assert.equal(step1.direction, 1);
+  assert.equal(step1.moved, true);
+
+  // Hits maxScroll, reverses direction, and sets an edge dwell
+  const hitEnd = computeNextAutoScrollStep({
+    position: 199,
+    maxScroll: 200,
+    direction: 1,
+    deltaMs: 50,
+    pauseUntil: 0,
+    now: 2000,
+    speedPxPerSec: 40,
+    edgePauseMs: 900,
+  });
+  assert.deepEqual(hitEnd, {
+    position: 200,
+    direction: -1,
+    pauseUntil: 2900,
+    moved: true,
+  });
+
+  // Waits during edge dwell, then scrolls back left toward 0
+  const dwelling = computeNextAutoScrollStep({
+    position: hitEnd.position,
+    maxScroll: 200,
+    direction: hitEnd.direction,
+    deltaMs: 50,
+    pauseUntil: hitEnd.pauseUntil,
+    now: 2500,
+    speedPxPerSec: 40,
+  });
+  assert.equal(dwelling.moved, false);
+  assert.equal(dwelling.position, 200);
+
+  const returning = computeNextAutoScrollStep({
+    position: 200,
+    maxScroll: 200,
+    direction: -1,
+    deltaMs: 50,
+    pauseUntil: 2900,
+    now: 2950,
+    speedPxPerSec: 40,
+  });
+  assert.equal(returning.position, 198);
+  assert.equal(returning.direction, -1);
+  assert.equal(returning.moved, true);
+
+  const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+  assert.match(
+    read('src/components/storefront/category-nav/index.tsx'),
+    /<NavScroller\s+ref=\{navRef\}>/,
+  );
+  assert.match(
+    read('src/components/global/chip-group/index.tsx'),
+    /<ChipRow\s+ref=\{rowRef\}/,
+  );
+  assert.match(
+    read('src/components/global/chip-group/helper.ts'),
+    /useAutoScroll<HTMLDivElement>\(!wrap && autoScroll\)/,
+  );
+  assert.match(
+    read('src/components/storefront/service-rail/index.tsx'),
+    /<TabRow\s+ref=\{rail\.tabRef}/,
+  );
+
+  const headerSearchStyled = read(
+    'src/components/storefront/header-search/styled.ts',
+  );
+  assert.match(headerSearchStyled, /&::placeholder\s*\{[\s\S]*fontSizes\.xs/);
+});

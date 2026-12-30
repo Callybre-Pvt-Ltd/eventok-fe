@@ -163,5 +163,8 @@ test('become-vendor chunk is preloaded, API warmup starts with auth, and verific
   const storeHeader = read('src/components/storefront/store-header/index.tsx');
   assert.match(storeHeader, /onMouseEnter=\{header\.preloadBecomeVendor\}/);
   assert.match(storeHeader, /onFocus=\{header\.preloadBecomeVendor\}/);
+  assert.match(
+    storeHeader,
+    /<MobileMenu[\s\S]*onOpenBecomeVendor=\{header\.openVendorApplication\}/,
+  );
 });
-
