@@ -63,7 +63,6 @@ export function MobileOtpPanel({
     error,
     setError,
     smsUnconfigured,
-    missingConfigKeys,
     checkSmsAvailability,
     sendOtp,
     saveMobileOnly,
@@ -85,23 +84,6 @@ export function MobileOtpPanel({
 
       {checkingStatus && !statusResolved && (
         <NoticeBox $palette={palette}>{t('auth.smsCheckingStatus')}</NoticeBox>
-      )}
-
-      {smsUnconfigured && (
-        <NoticeBox $palette={palette}>
-          <div>
-            {allowSaveWithoutSms
-              ? t('auth.smsPendingSaveNotice')
-              : t('auth.smsNotConfiguredNotice')}
-          </div>
-          {!allowSaveWithoutSms && missingConfigKeys.length > 0 && (
-            <div>
-              {t('auth.smsMissingVarsHint', {
-                vars: missingConfigKeys.join(', '),
-              })}
-            </div>
-          )}
-        </NoticeBox>
       )}
 
       {step === 'phone' ? (

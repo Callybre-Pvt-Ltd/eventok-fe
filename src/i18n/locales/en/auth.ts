@@ -77,16 +77,10 @@ export const auth = {
   saveMobileUnverified: 'Save mobile & continue',
   mobileSavedPendingOtp:
     'Mobile number saved! Verification remains pending until SMS OTP verification is completed.',
-  smsPendingSaveNotice:
-    'SMS OTP delivery is not configured on the backend yet. Saving now stores your mobile number in EventOk and keeps verification pending until an SMS provider verifies it.',
   completeProfileNameLabel: 'Full name *',
   completeProfilePhoneLabel: 'Mobile number *',
   completeProfilePhoneHint:
     'Stored securely on your EventOK profile. Verified via SMS OTP once an SMS gateway is active.',
-  smsNotConfiguredNotice:
-    'SMS OTP delivery is not active yet because no SMS provider is configured on the backend server.',
-  smsMissingVarsHint:
-    'Set {{vars}} in EventOk-BE/.env (recommended: msg91 or twilio, or webhook) and restart the backend API.',
   smsCheckingStatus: 'Checking SMS verification availability…',
   smsRecheckStatus: 'Recheck SMS availability',
   smsAvailableNow: 'SMS verification is now available!',

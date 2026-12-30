@@ -267,6 +267,7 @@ test('registration, login, auth-continue, checkout, and profile separate email O
 
   const otpHelper = read('src/components/auth/mobile-otp-panel/helper.ts');
   const otpIndex = read('src/components/auth/mobile-otp-panel/index.tsx');
+  const authLocale = read('src/i18n/locales/en/auth.ts');
   assert.match(otpHelper, /getPhoneVerificationStatus/);
   assert.match(otpHelper, /saveMobileOnly/);
   assert.match(otpHelper, /statusResolved/);
@@ -274,12 +275,20 @@ test('registration, login, auth-continue, checkout, and profile separate email O
   assert.match(otpHelper, /smsAvailableNow/);
   assert.match(otpHelper, /smsStillUnavailable/);
   assert.match(otpIndex, /allowSaveWithoutSms/);
-  assert.match(otpIndex, /smsPendingSaveNotice/);
+  assert.equal(otpIndex.includes('smsPendingSaveNotice'), false);
+  assert.equal(otpIndex.includes('smsNotConfiguredNotice'), false);
+  assert.equal(otpIndex.includes('smsMissingVarsHint'), false);
+  assert.equal(authLocale.includes('smsPendingSaveNotice'), false);
+  assert.equal(
+    authLocale.includes(
+      'SMS OTP delivery is not configured on the backend yet',
+    ),
+    false,
+  );
   assert.match(
     otpIndex,
     /disabled=\{smsUnconfigured \|\| \(checkingStatus && !statusResolved\)\}/,
   );
-  assert.match(otpIndex, /smsMissingVarsHint/);
   assert.match(otpIndex, /checkSmsAvailability\(true\)/);
   assert.match(authSvc, /\[404,\s*405,\s*501\]\.includes\(error\.status\)/);
 });
